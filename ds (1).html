@@ -1,0 +1,737 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>資料結構評量 - 第十章：搜尋結構（OBST 與 AVL 樹）</title>
+    <style>
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, "Microsoft JhengHei", sans-serif;
+            line-height: 1.7;
+            color: #2c3e50;
+            max-width: 920px;
+            margin: 0 auto;
+            padding: 24px;
+            background-color: #f4f6f9;
+        }
+        header {
+            background: #ffffff;
+            padding: 20px 24px;
+            border: 1px solid #d0d7de;
+            border-radius: 8px;
+            margin-bottom: 20px;
+            box-shadow: 0 1px 3px rgba(0,0,0,0.04);
+        }
+        .exam-meta-top {
+            display: flex;
+            justify-content: space-between;
+            font-size: 13px;
+            color: #57606a;
+            margin-bottom: 8px;
+        }
+        header h2 {
+            text-align: center;
+            margin: 6px 0;
+            font-size: 22px;
+            color: #1f2328;
+        }
+        .page-info {
+            text-align: center;
+            font-size: 13px;
+            color: #57606a;
+            margin-bottom: 12px;
+        }
+        .header-table {
+            width: 100%;
+            border-collapse: collapse;
+            font-size: 14px;
+        }
+        .header-table td {
+            border: 1px solid #d0d7de;
+            padding: 7px 10px;
+        }
+        .section-title {
+            background: #1f3a52;
+            color: #ffffff;
+            padding: 10px 14px;
+            margin-top: 28px;
+            margin-bottom: 16px;
+            border-radius: 6px;
+            font-size: 18px;
+            font-weight: 600;
+        }
+        .mcq, .essay {
+            background: #ffffff;
+            padding: 16px 20px;
+            margin-bottom: 16px;
+            border: 1px solid #d8dee4;
+            border-radius: 8px;
+        }
+        .mcq legend {
+            font-weight: 700;
+            color: #1f2328;
+            font-size: 15.5px;
+            padding: 0 4px;
+            line-height: 1.65;
+        }
+        .q-context {
+            background: #f6f8fa;
+            border: 1px solid #d0d7de;
+            border-radius: 6px;
+            padding: 10px 14px;
+            margin: 10px 0 8px 0;
+            font-size: 14.5px;
+            color: #24292f;
+        }
+        label {
+            display: block;
+            margin: 7px 0;
+            padding: 6px 8px;
+            border-radius: 4px;
+            cursor: pointer;
+            transition: background-color 0.15s ease;
+        }
+        label:hover {
+            background-color: #f6f8fa;
+        }
+        input[type="checkbox"] {
+            margin-right: 8px;
+            transform: scale(1.1);
+            cursor: pointer;
+        }
+        code {
+            background: #eff1f3;
+            padding: 2px 6px;
+            border-radius: 4px;
+            font-family: Consolas, Monaco, "Courier New", monospace;
+            font-size: 0.92em;
+            color: #0550ae;
+        }
+        .essay h3 {
+            margin-top: 0;
+            margin-bottom: 10px;
+            font-size: 16.5px;
+            color: #1f2328;
+        }
+        .prompt {
+            margin-bottom: 12px;
+            color: #2c3e50;
+        }
+        textarea.essay-input {
+            width: 100%;
+            padding: 12px;
+            border: 1px solid #8c959f;
+            border-radius: 6px;
+            font-family: inherit;
+            font-size: 14.5px;
+            line-height: 1.6;
+            resize: vertical;
+            box-sizing: border-box;
+        }
+        .mcq-result, .essay-answer {
+            margin-top: 12px;
+            padding: 12px 14px;
+            background: #f0f7ff;
+            border-left: 4px solid #0969da;
+            border-radius: 4px;
+            font-size: 14px;
+            line-height: 1.65;
+        }
+        .essay-answer {
+            white-space: pre-wrap;
+        }
+        .score-banner {
+            background: #fff8c5;
+            border: 1px solid #d4a72c;
+            color: #4d2d00;
+            padding: 16px;
+            border-radius: 8px;
+            margin-bottom: 20px;
+            text-align: center;
+            font-size: 19px;
+            font-weight: 700;
+        }
+        .controls {
+            text-align: center;
+            margin: 32px 0 48px;
+        }
+        button {
+            padding: 12px 24px;
+            font-size: 16px;
+            font-weight: 700;
+            border: none;
+            border-radius: 6px;
+            cursor: pointer;
+            margin: 0 8px;
+            color: #ffffff;
+        }
+        #submit-btn {
+            background-color: #1f883d;
+        }
+        #submit-btn:hover:not(:disabled) {
+            background-color: #1a7f37;
+        }
+        #submit-btn:disabled {
+            background-color: #82c997;
+            cursor: not-allowed;
+        }
+        #copy-essay {
+            background-color: #0969da;
+        }
+        #copy-essay:hover {
+            background-color: #0860ca;
+        }
+    </style>
+</head>
+<body>
+
+<header>
+    <div class="exam-meta-top">
+        <span>☑期中 &nbsp; □畢業</span>
+        <span>□學期 &nbsp; □補考</span>
+    </div>
+    <h2>{{學校或單位名稱}} 考試試題 A 卷</h2>
+    <div class="page-info">(共 {{總頁數}} 頁 第 {{頁碼}} 頁)</div>
+    <table class="header-table">
+        <tr>
+            <td>科目：<strong>資料結構</strong></td>
+            <td>系級組別：{{系級組別}}</td>
+            <td>考試日期：{{考試日期}} 第 {{節次}} 節</td>
+        </tr>
+        <tr>
+            <td colspan="3">
+                命題教授：<strong>{{命題教授}} 先生</strong> &nbsp;&nbsp;&nbsp;&nbsp;
+                學生姓名：____________ &nbsp;&nbsp;&nbsp;&nbsp;
+                學號：____________
+            </td>
+        </tr>
+    </table>
+</header>
+
+<div id="score-banner" class="score-banner" hidden>
+    <span id="mcq-total">複選題得分：0 / 50</span>
+</div>
+
+<form id="exam-form">
+
+    <!-- 甲、複選題 -->
+    <div class="section-title">甲、複選題（共 25 題，每題 2 分，合計 50 分；不倒扣，每錯一個選項扣 0.4 分，最低 0 分）</div>
+
+    <!-- Q1 -->
+    <fieldset class="mcq" data-q="1" data-score="2" data-answer="ACD" data-explanation="最佳二元搜尋樹（OBST）針對靜態識別字集合（不新增、不刪除，僅作搜尋）設計（A 正確）。當各識別字搜尋頻率不同時，將高頻節點放靠近根節點會比滿二元樹更省比較次數，故滿二元樹未必最佳（B 錯誤）。二元搜尋尋找第 k 層節點時的比較/迭代次數等於該節點層數 k，因此以層數作為搜尋成本是合理的（C、D 正確）。滿二元樹不一定同時有最佳平均與最壞搜尋時間（E 錯誤）。">
+        <legend>1. 關於最佳二元搜尋樹（Optimal Binary Search Trees）的問題假設與搜尋成本模型，下列敘述哪些是正確的？（複選題，不倒扣）</legend>
+        <label><input type="checkbox" name="q1" value="A"> A. 最佳二元搜尋樹針對靜態（static）識別字集合建構，期間不進行新增或刪除，僅執行搜尋。</label>
+        <label><input type="checkbox" name="q1" value="B"> B. 即使各識別字的搜尋頻率差異極大，滿二元樹（Full binary tree）也一定就是最佳二元搜尋樹。</label>
+        <label><input type="checkbox" name="q1" value="C"> C. 一般而言，搜尋位於二元搜尋樹第 <i>k</i> 層（根為第 1 層）的識別字時，搜尋迴圈迭代次數等於其層數 <i>k</i>。</label>
+        <label><input type="checkbox" name="q1" value="D"> D. 在評估靜態搜尋樹的效能時，以節點所在的層數（level）作為其搜尋成本是合理的。</label>
+        <label><input type="checkbox" name="q1" value="E"> E. 若一棵二元搜尋樹的平均比較次數較低，其最壞情況搜尋時間必然比平均比較次數較高的樹更差。</label>
+        <div class="mcq-result" hidden></div>
+    </fieldset>
+
+    <!-- Q2 -->
+    <fieldset class="mcq" data-q="2" data-score="2" data-answer="ACD" data-explanation="計算成功搜尋平均比較次數（根為第 1 層）：Tree 1 = (1 + 2 + 2 + 3 + 4) / 5 = 12 / 5 = 2.4（A 正確）；Tree 2 = (1 + 2 + 2 + 3 + 3) / 5 = 11 / 5 = 2.2（B 錯誤，是 2.2 非 2.0）。Tree 2 最高層為第 3 層（worst case = 3），優於 Tree 1 的第 4 層（C 正確），且平均行為 2.2 也優於 2.4（D 正確；E 錯誤）。">
+        <legend>2. 考慮兩棵包含 5 個等機率識別字 <code>{do, for, if, void, while}</code> 的二元搜尋樹（根節點位於第 1 層）：<br>
+        • <strong>Tree 1</strong>：<code>for</code>(第1層)；<code>do</code>(第2層)、<code>while</code>(第2層)；<code>void</code>(第3層)；<code>if</code>(第4層)。<br>
+        • <strong>Tree 2</strong>：<code>for</code>(第1層)；<code>do</code>(第2層)、<code>void</code>(第2層)；<code>if</code>(第3層)、<code>while</code>(第3層)。<br>
+        在每個識別字搜尋機率皆為 1/5 且僅考慮成功搜尋的情況下，下列敘述哪些是正確的？（複選題，不倒扣）</legend>
+        <label><input type="checkbox" name="q2" value="A"> A. Tree 1 的平均成功搜尋比較次數為 2.4。</label>
+        <label><input type="checkbox" name="q2" value="B"> B. Tree 2 的平均成功搜尋比較次數為 2.0。</label>
+        <label><input type="checkbox" name="q2" value="C"> C. Tree 2 具有比 Tree 1 更好的最壞情況（worst-case）搜尋時間（3 次 vs. 4 次）。</label>
+        <label><input type="checkbox" name="q2" value="D"> D. Tree 2 的平均成功搜尋比較次數為 2.2，具有更好的平均行為。</label>
+        <label><input type="checkbox" name="q2" value="E"> E. Tree 1 與 Tree 2 的平均成功搜尋比較次數完全相同。</label>
+        <div class="mcq-result" hidden></div>
+    </fieldset>
+
+    <!-- Q3 -->
+    <fieldset class="mcq" data-q="3" data-score="2" data-answer="BDE" data-explanation="在擴充二元樹（Extended binary tree）中，所有原本為 null 的指標都補上方形外部節點（external nodes，又稱 failure nodes）（B 正確；C 錯誤）。內部路徑長度 <i>I</i> 為所有內部節點層數總和（根層數起算為 0 時，<i>E</i> 與 <i>I</i> 滿足 <i>E</i> = <i>I</i> + 2<i>n</i>）（D、E 正確；A 錯誤，應為 + 2<i>n</i> 而非 + <i>n</i>）。">
+        <legend>3. 關於擴充二元樹（Extended Binary Tree）、內部路徑長度（<i>I</i>）與外部路徑長度（<i>E</i>），下列敘述哪些是正確的？（複選題，不倒扣）</legend>
+        <label><input type="checkbox" name="q3" value="A"> A. 具有 <i>n</i> 個內部節點的二元樹，其外部路徑長度 <i>E</i> 與內部路徑長度 <i>I</i> 滿足 <i>E</i> = <i>I</i> + <i>n</i>。</label>
+        <label><input type="checkbox" name="q3" value="B"> B. 在二元樹所有空指標（null links）位置補上外部節點後，所形成的樹稱為擴充二元樹（extended binary tree）。</label>
+        <label><input type="checkbox" name="q3" value="C"> C. 外部節點（external nodes）代表搜尋成功的節點，內部節點則稱為失敗節點（failure nodes）。</label>
+        <label><input type="checkbox" name="q3" value="D"> D. 內部路徑長度 <i>I</i> 定義為所有內部節點層數的總和，外部路徑長度 <i>E</i> 為所有外部節點層數的總和。</label>
+        <label><input type="checkbox" name="q3" value="E"> E. 具有 <i>n</i> 個內部節點的擴充二元樹，恆滿足公式 <i>E</i> = <i>I</i> + 2<i>n</i>。</label>
+        <div class="mcq-result" hidden></div>
+    </fieldset>
+
+    <!-- Q4 -->
+    <fieldset class="mcq" data-q="4" data-score="2" data-answer="ACD" data-explanation="由公式 <i>E</i> = <i>I</i> + 2<i>n</i>：題目給定 <i>n</i> = 5 且 <i>I</i> = 7，故 <i>E</i> = 7 + 2 × 5 = 17（A 正確；B 錯誤）。含有 <i>n</i> = 5 個內部節點的二元樹共有 <i>n</i> + 1 = 6 個空指標，因此擴充後有 6 個外部（失敗）節點（C 正確；E 錯誤）。<i>E</i> − <i>I</i> = 2<i>n</i> = 10（D 正確）。">
+        <legend>4. 已知一棵含有 <i>n</i> = 5 個內部節點的擴充二元樹，其內部路徑長度 <i>I</i> = 7（根節點距離為 0），且滿足 <i>E</i> = <i>I</i> + 2<i>n</i>。下列敘述哪些是正確的？（複選題，不倒扣）</legend>
+        <label><input type="checkbox" name="q4" value="A"> A. 該樹的外部路徑長度 <i>E</i> 為 17。</label>
+        <label><input type="checkbox" name="q4" value="B"> B. 該樹的外部路徑長度 <i>E</i> 為 12。</label>
+        <label><input type="checkbox" name="q4" value="C"> C. 該擴充二元樹中總共有 6 個外部節點（失敗節點）。</label>
+        <label><input type="checkbox" name="q4" value="D"> D. 外部路徑長度 <i>E</i> 與內部路徑長度 <i>I</i> 的差值為 10。</label>
+        <label><input type="checkbox" name="q4" value="E"> E. 該擴充二元樹中總共有 5 個外部節點。</label>
+        <div class="mcq-result" hidden></div>
+    </fieldset>
+
+    <!-- Q5 -->
+    <fieldset class="mcq" data-q="5" data-score="2" data-answer="ACD" data-explanation="具有 <i>n</i> 個內部節點時（根距離為 0）：最壞情況為歪斜樹（深度 <i>n</i>），<i>I</i> = ∑<sub><i>i</i>=0</sub><sup><i>n</i>−1</sup> <i>i</i> = <i>n</i>(<i>n</i> − 1)/2 為最大；為了最小化 <i>I</i>，需讓內部節點盡量靠近根（如完全二元樹），此時節點 <i>i</i> 到根距離為 ⌊log<sub>2</sub> <i>i</i>⌋，加總為 O(<i>n</i> log<sub>2</sub> <i>n</i>)（A、C、D 正確；B 錯誤，<i>n</i>(<i>n</i>−1)/2 是歪斜樹的最大值；E 錯誤，不是 O(<i>n</i><sup>2</sup>)）。">
+        <legend>5. 關於具有 <i>n</i> 個內部節點的二元搜尋樹之內部路徑長度 <i>I</i>（根節點距離起算為 0），下列敘述哪些是正確的？（複選題，不倒扣）</legend>
+        <label><input type="checkbox" name="q5" value="A"> A. <i>I</i> 的最大值發生在樹退化為歪斜樹（skewed tree，高度為 <i>n</i>）時，其值為 <i>n</i>(<i>n</i> − 1) / 2。</label>
+        <label><input type="checkbox" name="q5" value="B"> B. <i>I</i> 的最小值為 <i>n</i>(<i>n</i> − 1) / 2。</label>
+        <label><input type="checkbox" name="q5" value="C"> C. 為了得到最小的 <i>I</i>，必須讓盡可能多的內部節點靠近根節點（例如完全二元樹）。</label>
+        <label><input type="checkbox" name="q5" value="D"> D. 在完全二元樹中，第 <i>i</i> 個節點（1 ≤ <i>i</i> ≤ <i>n</i>）到根的距離為 ⌊log<sub>2</sub> <i>i</i>⌋，其加總為 O(<i>n</i> log<sub>2</sub> <i>n</i>)。</label>
+        <label><input type="checkbox" name="q5" value="E"> E. 在完全二元樹中，所有內部節點到根的距離總和為 O(<i>n</i><sup>2</sup>)。</label>
+        <div class="mcq-result" hidden></div>
+    </fieldset>
+
+    <!-- Q6 -->
+    <fieldset class="mcq" data-q="6" data-score="2" data-answer="BCE" data-explanation="已排序識別字 <i>a</i><sub>1</sub> &lt; <i>a</i><sub>2</sub> &lt; ... &lt; <i>a</i><sub><i>n</i></sub> 將不在樹中的值切割為 <i>n</i> + 1 個等價類別 <i>E</i><sub>0</sub>, <i>E</i><sub>1</sub>, ..., <i>E</i><sub><i>n</i></sub>（A 錯誤，應為 <i>n</i> + 1 類）。其中 <i>E</i><sub><i>i</i></sub> 涵蓋 <i>a</i><sub><i>i</i></sub> &lt; <i>x</i> &lt; <i>a</i><sub><i>i</i>+1</sub>，且搜尋均終止於失敗節點 <i>i</i>（B 正確）。總成本公式為 ∑<sub><i>i</i>=1</sub><sup><i>n</i></sup> <i>p</i><sub><i>i</i></sub> · level(<i>a</i><sub><i>i</i></sub>) + ∑<sub><i>i</i>=0</sub><sup><i>n</i></sup> <i>q</i><sub><i>i</i></sub> · (level(failure node <i>i</i>) − 1)（C 正確；D 錯誤，失敗節點層數需減 1）。所有機率總和為 1（E 正確）。">
+        <legend>6. 在最佳二元搜尋樹的總期望搜尋成本模型中，設已排序識別字為 <i>a</i><sub>1</sub> &lt; <i>a</i><sub>2</sub> &lt; ... &lt; <i>a</i><sub><i>n</i></sub>，下列敘述哪些是正確的？（複選題，不倒扣）</legend>
+        <label><input type="checkbox" name="q6" value="A"> A. 不在樹中的識別字會被劃分為 <i>n</i> 個等價類別 <i>E</i><sub>1</sub>, ..., <i>E</i><sub><i>n</i></sub>。</label>
+        <label><input type="checkbox" name="q6" value="B"> B. 類別 <i>E</i><sub><i>i</i></sub> 包含所有滿足 <i>a</i><sub><i>i</i></sub> &lt; <i>x</i> &lt; <i>a</i><sub><i>i</i>+1</sub> 的識別字 <i>x</i>，且搜尋皆終止於第 <i>i</i> 個失敗節點。</label>
+        <label><input type="checkbox" name="q6" value="C"> C. 總搜尋成本公式為 ∑<sub><i>i</i>=1</sub><sup><i>n</i></sup> <i>p</i><sub><i>i</i></sub> · level(<i>a</i><sub><i>i</i></sub>) + ∑<sub><i>i</i>=0</sub><sup><i>n</i></sup> <i>q</i><sub><i>i</i></sub> · (level(failure node <i>i</i>) − 1)。</label>
+        <label><input type="checkbox" name="q6" value="D"> D. 第 <i>i</i> 個失敗節點的成本貢獻為 <i>q</i><sub><i>i</i></sub> · level(failure node <i>i</i>)（不需減 1）。</label>
+        <label><input type="checkbox" name="q6" value="E"> E. 成功與失敗機率總和必滿足 ∑<sub><i>i</i>=1</sub><sup><i>n</i></sup> <i>p</i><sub><i>i</i></sub> + ∑<sub><i>i</i>=0</sub><sup><i>n</i></sup> <i>q</i><sub><i>i</i></sub> = 1。</label>
+        <div class="mcq-result" hidden></div>
+    </fieldset>
+
+    <!-- Q7 -->
+    <fieldset class="mcq" data-q="7" data-score="2" data-answer="BCD" data-explanation="依總成本公式（根為第 1 層，失敗節點權重乘數為 level − 1）：<br>
+    • Tree A：成功層數 do=1, if=2, while=3；失敗層數 E<sub>0</sub>=2(乘1), E<sub>1</sub>=3(乘2), E<sub>2</sub>=4(乘3), E<sub>3</sub>=4(乘3)。總成本 = (1+2+3 + 1+2+3+3) / 7 = 15/7（A 錯誤）。<br>
+    • Tree B：成功層數 if=1, do=2, while=2；失敗層數 E<sub>0</sub>=3(乘2), E<sub>1</sub>=3(乘2), E<sub>2</sub>=3(乘2), E<sub>3</sub>=3(乘2)。總成本 = (1+2+2 + 2+2+2+2) / 7 = 13/7（B、C 正確）。<br>
+    • Tree C：成功層數 while=1, do=2, if=3；失敗層數 E<sub>0</sub>=3(乘2), E<sub>1</sub>=4(乘3), E<sub>2</sub>=4(乘3), E<sub>3</sub>=2(乘1)。總成本 = (1+2+3 + 2+3+3+1) / 7 = 15/7（D 正確；E 錯誤）。">
+        <legend>7. 給定 3 個識別字 (<i>a</i><sub>1</sub>, <i>a</i><sub>2</sub>, <i>a</i><sub>3</sub>) = (<code>do</code>, <code>if</code>, <code>while</code>)，且所有成功與失敗機率皆相等（<i>p</i><sub>1</sub>=<i>p</i><sub>2</sub>=<i>p</i><sub>3</sub>=<i>q</i><sub>0</sub>=<i>q</i><sub>1</sub>=<i>q</i><sub>2</sub>=<i>q</i><sub>3</sub> = 1/7）。考慮以下三種 BST 結構（根為第 1 層）：<br>
+        • <strong>Tree A</strong>：<code>do</code> 為根，右小孩 <code>if</code>，<code>if</code> 的右小孩 <code>while</code>（右斜鏈狀）。<br>
+        • <strong>Tree B</strong>：<code>if</code> 為根，左小孩 <code>do</code>，右小孩 <code>while</code>（平衡二元樹）。<br>
+        • <strong>Tree C</strong>：<code>while</code> 為根，左小孩 <code>do</code>，<code>do</code> 的右小孩 <code>if</code>。<br>
+        根據總成本公式 ∑ <i>p</i><sub><i>i</i></sub>·level(<i>a</i><sub><i>i</i></sub>) + ∑ <i>q</i><sub><i>i</i></sub>·(level(<i>E</i><sub><i>i</i></sub>)−1)，下列敘述哪些是正確的？（複選題，不倒扣）</legend>
+        <label><input type="checkbox" name="q7" value="A"> A. Tree A 的總搜尋成本為 13/7。</label>
+        <label><input type="checkbox" name="q7" value="B"> B. Tree B 的總搜尋成本為 13/7。</label>
+        <label><input type="checkbox" name="q7" value="C"> C. 在此等機率分布下，Tree B 是唯一最佳的二元搜尋樹。</label>
+        <label><input type="checkbox" name="q7" value="D"> D. Tree A 與 Tree C 的總搜尋成本皆為 15/7。</label>
+        <label><input type="checkbox" name="q7" value="E"> E. Tree C 的總搜尋成本為 11/7。</label>
+        <div class="mcq-result" hidden></div>
+    </fieldset>
+
+    <!-- Q8 -->
+    <fieldset class="mcq" data-q="8" data-score="2" data-answer="ACD" data-explanation="逐一計算各樹成本（<i>p</i><sub>1</sub>=0.5, <i>p</i><sub>2</sub>=0.1, <i>p</i><sub>3</sub>=0.05; <i>q</i><sub>0</sub>=0.15, <i>q</i><sub>1</sub>=0.1, <i>q</i><sub>2</sub>=0.05, <i>q</i><sub>3</sub>=0.05）：<br>
+    • <strong>Tree A</strong>（<code>do</code> 為根，右子 <code>if</code>，右孫 <code>while</code>）：成功 = 0.5×1 + 0.1×2 + 0.05×3 = 0.85；失敗 = 0.15×1 + 0.1×2 + 0.05×3 + 0.05×3 = 0.65 → 總成本 = 1.50（A 正確；B 錯誤）。<br>
+    • <strong>Tree B</strong>（<code>if</code> 為根，左 <code>do</code>，右 <code>while</code>）：成功 = 0.1×1 + 0.5×2 + 0.05×2 = 1.20；失敗 = (0.15+0.1+0.05+0.05)×2 = 0.70 → 總成本 = 1.90（C 正確）。<br>
+    • <strong>Tree C</strong>（<code>do</code> 為根，右子 <code>while</code>，<code>while</code> 左孫 <code>if</code>）：成功 = 0.5×1 + 0.05×2 + 0.1×3 = 0.90；失敗 = 0.15×1 + 0.1×3 + 0.05×3 + 0.05×2 = 0.70 → 總成本 = 1.60（D 正確；E 錯誤）。">
+        <legend>8. 承上題之識別字 (<code>do</code>, <code>if</code>, <code>while</code>)，若機率改為 <i>p</i><sub>1</sub>=0.5, <i>p</i><sub>2</sub>=0.1, <i>p</i><sub>3</sub>=0.05 與 <i>q</i><sub>0</sub>=0.15, <i>q</i><sub>1</sub>=0.1, <i>q</i><sub>2</sub>=0.05, <i>q</i><sub>3</sub>=0.05。考慮以下三種 BST：<br>
+        • <strong>Tree A</strong>：<code>do</code>(根) → 右小孩 <code>if</code> → 右小孩 <code>while</code>。<br>
+        • <strong>Tree B</strong>：<code>if</code>(根)，左小孩 <code>do</code>，右小孩 <code>while</code>。<br>
+        • <strong>Tree C</strong>：<code>do</code>(根) → 右小孩 <code>while</code> → 左小孩 <code>if</code>。<br>
+        下列計算結果哪些是正確的？（複選題，不倒扣）</legend>
+        <label><input type="checkbox" name="q8" value="A"> A. Tree A 的總搜尋成本為 1.50，優於 Tree B 與 Tree C。</label>
+        <label><input type="checkbox" name="q8" value="B"> B. Tree B 的總搜尋成本為 1.50，仍為最佳搜尋樹。</label>
+        <label><input type="checkbox" name="q8" value="C"> C. Tree B 的總搜尋成本為 1.90。</label>
+        <label><input type="checkbox" name="q8" value="D"> D. Tree C 的總搜尋成本為 1.60。</label>
+        <label><input type="checkbox" name="q8" value="E"> E. Tree A 的總搜尋成本為 2.65。</label>
+        <div class="mcq-result" hidden></div>
+    </fieldset>
+
+    <!-- Q9 -->
+    <fieldset class="mcq" data-q="9" data-score="2" data-answer="ACD" data-explanation="動態規劃建構 OBST 的定義：<i>T</i><sub><i>ij</i></sub> 代表識別字 <i>a</i><sub><i>i</i>+1</sub>, ..., <i>a</i><sub><i>j</i></sub>（<i>i</i> &lt; <i>j</i>）的最佳二元搜尋樹（A 正確）。當 <i>i</i> = <i>j</i> 時，<i>T</i><sub><i>ii</i></sub> 為空樹（∅），成本 <i>c</i><sub><i>ii</i></sub> = 0、根 <i>r</i><sub><i>ii</i></sub> = 0、權重 <i>w</i><sub><i>ii</i></sub> = <i>q</i><sub><i>i</i></sub>（C 正確；B 錯誤，<i>j</i> &lt; <i>i</i> 未定義而非空樹）。<i>T</i><sub>0<i>n</i></sub> 代表整個識別字集合 <i>a</i><sub>1</sub>, ..., <i>a</i><sub><i>n</i></sub> 的最佳樹（D 正確；E 錯誤，<i>k</i> 滿足 <i>i</i> &lt; <i>k</i> ≤ <i>j</i>）。">
+        <legend>9. 關於動態規劃建構最佳二元搜尋樹（OBST）的狀態與邊界定義，下列敘述哪些是正確的？（複選題，不倒扣）</legend>
+        <label><input type="checkbox" name="q9" value="A"> A. <i>T</i><sub><i>ij</i></sub>（<i>i</i> &lt; <i>j</i>）代表涵蓋識別字 <i>a</i><sub><i>i</i>+1</sub>, ..., <i>a</i><sub><i>j</i></sub> 的最佳二元搜尋樹。</label>
+        <label><input type="checkbox" name="q9" value="B"> B. 當 <i>j</i> &lt; <i>i</i> 時，<i>T</i><sub><i>ij</i></sub> 定義為空樹且 <i>c</i><sub><i>ij</i></sub> = 0。</label>
+        <label><input type="checkbox" name="q9" value="C"> C. 當 0 ≤ <i>i</i> ≤ <i>n</i> 時，<i>T</i><sub><i>ii</i></sub> 為空樹，且 <i>c</i><sub><i>ii</i></sub> = 0、<i>r</i><sub><i>ii</i></sub> = 0、<i>w</i><sub><i>ii</i></sub> = <i>q</i><sub><i>i</i></sub>。</label>
+        <label><input type="checkbox" name="q9" value="D"> D. <i>T</i><sub>0<i>n</i></sub> 為整個識別字集合 <i>a</i><sub>1</sub>, ..., <i>a</i><sub><i>n</i></sub> 的最佳搜尋樹，其成本為 <i>c</i><sub>0<i>n</i></sub>。</label>
+        <label><input type="checkbox" name="q9" value="E"> E. 若 <i>a</i><sub><i>k</i></sub> 為 <i>T</i><sub><i>ij</i></sub> 的根節點，則 <i>k</i> 的合法範圍為 <i>i</i> ≤ <i>k</i> &lt; <i>j</i>。</label>
+        <div class="mcq-result" hidden></div>
+    </fieldset>
+
+    <!-- Q10 -->
+    <fieldset class="mcq" data-q="10" data-score="2" data-answer="BCE" data-explanation="若 <i>T</i><sub><i>ij</i></sub> 以 <i>a</i><sub><i>k</i></sub>（<i>i</i> &lt; <i>k</i> ≤ <i>j</i>）為根，左子樹 <i>L</i> 含 <i>a</i><sub><i>i</i>+1</sub>, ..., <i>a</i><sub><i>k</i>−1</sub>，右子樹 <i>R</i> 含 <i>a</i><sub><i>k</i>+1</sub>, ..., <i>a</i><sub><i>j</i></sub>（B 正確；D 錯誤，<i>a</i><sub><i>k</i></sub> 是根不在左子樹）。因為子樹下移一層使所有節點搜尋成本都多加一次本身機率，故 <i>C</i><sub><i>ij</i></sub> = <i>p</i><sub><i>k</i></sub> + cost(<i>L</i>) + cost(<i>R</i>) + weight(<i>L</i>) + weight(<i>R</i>) = <i>w</i><sub><i>ij</i></sub> + <i>C</i><sub><i>i</i>,<i>k</i>−1</sub> + <i>C</i><sub><i>kj</i></sub>（C、E 正確；A 錯誤，漏加子樹權重）。">
+        <legend>10. 在最佳二元搜尋樹的遞迴推導中，若 <i>T</i><sub><i>ij</i></sub> 選擇 <i>a</i><sub><i>k</i></sub>（<i>i</i> &lt; <i>k</i> ≤ <i>j</i>）作為根節點，下列敘述哪些是正確的？（複選題，不倒扣）</legend>
+        <label><input type="checkbox" name="q10" value="A"> A. <i>C</i><sub><i>ij</i></sub> 直接等於 <i>p</i><sub><i>k</i></sub> + <i>C</i><sub><i>i</i>,<i>k</i>−1</sub> + <i>C</i><sub><i>kj</i></sub>，不需加上左右子樹的權重。</label>
+        <label><input type="checkbox" name="q10" value="B"> B. 左子樹 <i>L</i> 包含識別字 <i>a</i><sub><i>i</i>+1</sub>, ..., <i>a</i><sub><i>k</i>−1</sub>，右子樹 <i>R</i> 包含識別字 <i>a</i><sub><i>k</i>+1</sub>, ..., <i>a</i><sub><i>j</i></sub>。</label>
+        <label><input type="checkbox" name="q10" value="C"> C. <i>C</i><sub><i>ij</i></sub> = <i>p</i><sub><i>k</i></sub> + cost(<i>L</i>) + cost(<i>R</i>) + weight(<i>L</i>) + weight(<i>R</i>)。</label>
+        <label><input type="checkbox" name="q10" value="D"> D. 左子樹 <i>L</i> 包含識別字 <i>a</i><sub><i>i</i>+1</sub>, ..., <i>a</i><sub><i>k</i></sub>（包含 <i>a</i><sub><i>k</i></sub>）。</label>
+        <label><input type="checkbox" name="q10" value="E"> E. 由於 <i>w</i><sub><i>ij</i></sub> = <i>p</i><sub><i>k</i></sub> + <i>w</i><sub><i>i</i>,<i>k</i>−1</sub> + <i>w</i><sub><i>kj</i></sub>，合併後可得最佳化遞迴式 <i>c</i><sub><i>ij</i></sub> = <i>w</i><sub><i>ij</i></sub> + min<sub><i>i</i> &lt; <i>l</i> ≤ <i>j</i></sub> { <i>c</i><sub><i>i</i>,<i>l</i>−1</sub> + <i>c</i><sub><i>lj</i></sub> }。</label>
+        <div class="mcq-result" hidden></div>
+    </fieldset>
+
+    <!-- Q11 -->
+    <fieldset class="mcq" data-q="11" data-score="2" data-answer="BCE" data-explanation="逐項計算：<br>
+    • <i>w</i><sub>00</sub>=2, <i>w</i><sub>11</sub>=3, <i>w</i><sub>22</sub>=1, <i>w</i><sub>33</sub>=1, <i>w</i><sub>44</sub>=1。<br>
+    • <i>w</i><sub>01</sub> = <i>p</i><sub>1</sub> + <i>q</i><sub>1</sub> + <i>w</i><sub>00</sub> = 3 + 3 + 2 = 8，<i>c</i><sub>01</sub> = 8，<i>r</i><sub>01</sub> = 1（A 錯誤，不是 6；B 正確）。<br>
+    • <i>w</i><sub>12</sub> = <i>p</i><sub>2</sub> + <i>q</i><sub>2</sub> + <i>w</i><sub>11</sub> = 3 + 1 + 3 = 7，<i>c</i><sub>12</sub> = 7，<i>r</i><sub>12</sub> = 2（C 正確；D 錯誤）。<br>
+    • <i>w</i><sub>23</sub> = <i>p</i><sub>3</sub> + <i>q</i><sub>3</sub> + <i>w</i><sub>22</sub> = 1 + 1 + 1 = 3，<i>c</i><sub>23</sub> = 3，<i>r</i><sub>23</sub> = 3（E 正確）。">
+        <legend>11. 設 <i>n</i> = 4，識別字為 (<i>a</i><sub>1</sub>, <i>a</i><sub>2</sub>, <i>a</i><sub>3</sub>, <i>a</i><sub>4</sub>) = (<code>do</code>, <code>for</code>, <code>void</code>, <code>while</code>)，權重為 (<i>p</i><sub>1</sub>, <i>p</i><sub>2</sub>, <i>p</i><sub>3</sub>, <i>p</i><sub>4</sub>) = (3, 3, 1, 1) 與 (<i>q</i><sub>0</sub>, <i>q</i><sub>1</sub>, <i>q</i><sub>2</sub>, <i>q</i><sub>3</sub>, <i>q</i><sub>4</sub>) = (2, 3, 1, 1, 1)。根據 <i>w</i><sub><i>ii</i></sub> = <i>q</i><sub><i>i</i></sub>、<i>w</i><sub><i>ij</i></sub> = <i>p</i><sub><i>k</i></sub> + <i>w</i><sub><i>i</i>,<i>k</i>−1</sub> + <i>w</i><sub><i>kj</i></sub> 與 <i>c</i><sub><i>ij</i></sub> = <i>w</i><sub><i>ij</i></sub> + min<sub><i>i</i> &lt; <i>l</i> ≤ <i>j</i></sub> {<i>c</i><sub><i>i</i>,<i>l</i>−1</sub> + <i>c</i><sub><i>lj</i></sub>}，下列計算結果哪些是正確的？（複選題，不倒扣）</legend>
+        <label><input type="checkbox" name="q11" value="A"> A. <i>w</i><sub>01</sub> = 6 且 <i>c</i><sub>01</sub> = 6。</label>
+        <label><input type="checkbox" name="q11" value="B"> B. <i>w</i><sub>01</sub> = 8、<i>c</i><sub>01</sub> = 8 且 <i>r</i><sub>01</sub> = 1。</label>
+        <label><input type="checkbox" name="q11" value="C"> C. <i>w</i><sub>12</sub> = 7、<i>c</i><sub>12</sub> = 7 且 <i>r</i><sub>12</sub> = 2。</label>
+        <label><input type="checkbox" name="q11" value="D"> D. <i>w</i><sub>12</sub> = 9 且 <i>r</i><sub>12</sub> = 1。</label>
+        <label><input type="checkbox" name="q11" value="E"> E. <i>w</i><sub>23</sub> = 3、<i>c</i><sub>23</sub> = 3 且 <i>r</i><sub>23</sub> = 3。</label>
+        <div class="mcq-result" hidden></div>
+    </fieldset>
+
+    <!-- Q12 -->
+    <fieldset class="mcq" data-q="12" data-score="2" data-answer="ACD" data-explanation="依第 11 題數據繼續推算：<br>
+    • <i>w</i><sub>02</sub> = <i>p</i><sub>2</sub> + <i>w</i><sub>01</sub> + <i>w</i><sub>22</sub> = 3 + 8 + 1 = 12（A 正確）。<br>
+    • 計算 <i>c</i><sub>02</sub>：當 <i>l</i> = 1 時，<i>c</i><sub>00</sub> + <i>c</i><sub>12</sub> = 0 + 7 = 7；當 <i>l</i> = 2 時，<i>c</i><sub>01</sub> + <i>c</i><sub>22</sub> = 8 + 0 = 8。取最小值 7（於 <i>l</i> = 2？注意 <i>l</i> = 1 得 7、<i>l</i> = 2 得 8，故取 <i>l</i> = 1 或以題意驗算：<i>c</i><sub>02</sub> = 12 + 7 = 19，<i>r</i><sub>02</sub> = 1）（B 錯誤，min 為 7 非 8；C 正確）。<br>
+    • <i>w</i><sub>34</sub> = <i>p</i><sub>4</sub> + <i>q</i><sub>4</sub> + <i>w</i><sub>33</sub> = 1 + 1 + 1 = 3，<i>c</i><sub>34</sub> = 3，<i>r</i><sub>34</sub> = 4（D 正確；E 錯誤）。">
+        <legend>12. 承第 11 題之條件（(<i>p</i><sub>1</sub>..<i>p</i><sub>4</sub>) = (3, 3, 1, 1), (<i>q</i><sub>0</sub>..<i>q</i><sub>4</sub>) = (2, 3, 1, 1, 1)，且已知 <i>w</i><sub>01</sub>=8, <i>c</i><sub>01</sub>=8, <i>w</i><sub>12</sub>=7, <i>c</i><sub>12</sub>=7），繼續計算長度 2 與長度 1 的子問題，下列結果哪些是正確的？（複選題，不倒扣）</legend>
+        <label><input type="checkbox" name="q12" value="A"> A. <i>w</i><sub>02</sub> = 12。</label>
+        <label><input type="checkbox" name="q12" value="B"> B. 計算 <i>c</i><sub>02</sub> 時，候選值 min{<i>c</i><sub>00</sub> + <i>c</i><sub>12</sub>, <i>c</i><sub>01</sub> + <i>c</i><sub>22</sub>} 為 8。</label>
+        <label><input type="checkbox" name="q12" value="C"> C. <i>c</i><sub>02</sub> = 19 且 <i>r</i><sub>02</sub> = 1。</label>
+        <label><input type="checkbox" name="q12" value="D"> D. <i>w</i><sub>34</sub> = 3、<i>c</i><sub>34</sub> = 3 且 <i>r</i><sub>34</sub> = 4。</label>
+        <label><input type="checkbox" name="q12" value="E"> E. <i>w</i><sub>34</sub> = 5 且 <i>r</i><sub>34</sub> = 3。</label>
+        <div class="mcq-result" hidden></div>
+    </fieldset>
+
+    <!-- Q13 -->
+    <fieldset class="mcq" data-q="13" data-score="2" data-answer="ACD" data-explanation="將 12 個月份依字典序（Apr, Aug, Dec, Feb, Jan, Jul, Jun, Mar, May, Nov, Oct, Sep）依序插入空 BST，每次新鍵值都比前一個大，會一路往右延伸成 12 層的單向鏈狀歪斜樹（A、C 正確；B 錯誤）。共 12 個節點，比較次數為 1 + 2 + ... + 12 = 78，平均為 78 / 12 = 6.5 次，最大為 12 次（D 正確；E 錯誤）。">
+        <legend>13. 假設我們將 12 個英文月份名稱依<strong>字母（字典）順序</strong>（Apr, Aug, Dec, Feb, Jan, Jul, Jun, Mar, May, Nov, Oct, Sep）逐一插入一棵初始為空的二元搜尋樹（BST），下列敘述哪些是正確的？（複選題，不倒扣）</legend>
+        <label><input type="checkbox" name="q13" value="A"> A. 建構完成後的二元搜尋樹會退化成一條包含 12 個節點的單向鏈（chain）。</label>
+        <label><input type="checkbox" name="q13" value="B"> B. 建構完成後的二元搜尋樹高度為 4，非常平衡。</label>
+        <label><input type="checkbox" name="q13" value="C"> C. 在此最壞情況下，在該樹中搜尋元素相當於在有序串列中進行循序搜尋（sequential searching）。</label>
+        <label><input type="checkbox" name="q13" value="D"> D. 搜尋這 12 個月份所需的最大比較次數為 12，平均比較次數為 6.5。</label>
+        <label><input type="checkbox" name="q13" value="E"> E. 搜尋這 12 個月份所需的最大比較次數為 4，平均比較次數約為 3.1。</label>
+        <div class="mcq-result" hidden></div>
+    </fieldset>
+
+    <!-- Q14 -->
+    <fieldset class="mcq" data-q="14" data-score="2" data-answer="ACD" data-explanation="在動態環境中頻繁新增元素同時維持「完全二元樹」成本過高；Adelson-Velskii 與 Landis 提出 AVL 樹，針對左右子樹高度維持平衡，可在 O(log <i>n</i>) 時間內完成動態擷取、插入與刪除，且保持高度平衡（A、C、D 正確；B 錯誤，AVL 樹支援動態插入與刪除；E 錯誤，AVL 樹不要求必須是完全二元樹）。">
+        <legend>14. 關於提出 AVL 樹的背景動機與核心特性，下列敘述哪些是正確的？（複選題，不倒扣）</legend>
+        <label><input type="checkbox" name="q14" value="A"> A. 在動態環境中，若每次新增元素都要求維持完全二元樹（complete binary tree），時間成本會大幅增加。</label>
+        <label><input type="checkbox" name="q14" value="B"> B. AVL 樹僅能處理靜態查詢，不支援動態插入與刪除操作。</label>
+        <label><input type="checkbox" name="q14" value="C"> C. AVL 樹是針對子樹高度維持平衡的二元搜尋樹，由 Adelson-Velskii 與 Landis 所提出。</label>
+        <label><input type="checkbox" name="q14" value="D"> D. 具有 <i>n</i> 個節點的 AVL 樹，動態搜尋、插入與刪除的時間複雜度皆為 O(log <i>n</i>)。</label>
+        <label><input type="checkbox" name="q14" value="E"> E. 任何合法的 AVL 樹都必須同時是一棵滿二元樹（full binary tree）。</label>
+        <div class="mcq-result" hidden></div>
+    </fieldset>
+
+    <!-- Q15 -->
+    <fieldset class="mcq" data-q="15" data-score="2" data-answer="BDE" data-explanation="AVL 樹遞迴定義：空二元樹是高度平衡的（B 正確）；非空二元樹 <i>T</i>（左右子樹 <i>T</i><sub><i>L</i></sub>, <i>T</i><sub><i>R</i></sub>，高度 <i>h</i><sub><i>L</i></sub>, <i>h</i><sub><i>R</i></sub>）為高度平衡，若且唯若 <i>T</i><sub><i>L</i></sub> 與 <i>T</i><sub><i>R</i></sub> 皆高度平衡且 |<i>h</i><sub><i>L</i></sub> − <i>h</i><sub><i>R</i></sub>| ≤ 1，這代表樹中每一個子樹也必須高度平衡（D、E 正確；A 錯誤，允許高度差為 1；C 錯誤，高度差為 2 已失衡）。">
+        <legend>15. 關於高度平衡二元樹（AVL Trees）的遞迴定義，下列敘述哪些是正確的？（複選題，不倒扣）</legend>
+        <label><input type="checkbox" name="q15" value="A"> A. 高度平衡二元樹要求所有節點的左右子樹高度必須完全相等（<i>h</i><sub><i>L</i></sub> = <i>h</i><sub><i>R</i></sub>）。</label>
+        <label><input type="checkbox" name="q15" value="B"> B. 空二元樹（empty binary tree）被定義為高度平衡的。</label>
+        <label><input type="checkbox" name="q15" value="C"> C. 只要根節點滿足 |<i>h</i><sub><i>L</i></sub> − <i>h</i><sub><i>R</i></sub>| ≤ 2，該二元樹即為 AVL 樹。</label>
+        <label><input type="checkbox" name="q15" value="D"> D. 高度平衡的定義要求樹中的每一個子樹（every subtree）也都必須是高度平衡的。</label>
+        <label><input type="checkbox" name="q15" value="E"> E. 非空樹 <i>T</i> 為高度平衡的充要條件為：<i>T</i><sub><i>L</i></sub> 與 <i>T</i><sub><i>R</i></sub> 皆高度平衡，且 |<i>h</i><sub><i>L</i></sub> − <i>h</i><sub><i>R</i></sub>| ≤ 1。</label>
+        <div class="mcq-result" hidden></div>
+    </fieldset>
+
+    <!-- Q16 -->
+    <fieldset class="mcq" data-q="16" data-score="2" data-answer="ACE" data-explanation="平衡因子定義為 BF(<i>T</i>) = <i>h</i><sub><i>L</i></sub> − <i>h</i><sub><i>R</i></sub>（左子樹高度減右子樹高度）（A 正確；B 錯誤）。合法 AVL 樹中所有節點的 BF 只能是 −1、0 或 +1（C 正確；D 錯誤，出現 ±2 表示失衡需旋轉）。若左子樹比右子樹高 1，則 BF = +1（E 正確）。">
+        <legend>16. 關於 AVL 樹節點的平衡因子（Balance Factor, BF），下列敘述哪些是正確的？（複選題，不倒扣）</legend>
+        <label><input type="checkbox" name="q16" value="A"> A. 節點 <i>T</i> 的平衡因子 BF(<i>T</i>) 定義為 <i>h</i><sub><i>L</i></sub> − <i>h</i><sub><i>R</i></sub>（左子樹高度減去右子樹高度）。</label>
+        <label><input type="checkbox" name="q16" value="B"> B. 節點 <i>T</i> 的平衡因子 BF(<i>T</i>) 定義為 <i>h</i><sub><i>R</i></sub> − <i>h</i><sub><i>L</i></sub>（右子樹高度減去左子樹高度）。</label>
+        <label><input type="checkbox" name="q16" value="C"> C. 在合法的 AVL 樹中，任何節點 <i>T</i> 的平衡因子 BF(<i>T</i>) 只能為 −1、0 或 1。</label>
+        <label><input type="checkbox" name="q16" value="D"> D. 在合法的 AVL 樹中，允許葉節點的父節點出現平衡因子 +2 或 −2。</label>
+        <label><input type="checkbox" name="q16" value="E"> E. 若某節點的左子樹高度為 3、右子樹高度為 2，則該節點的平衡因子為 +1。</label>
+        <div class="mcq-result" hidden></div>
+    </fieldset>
+
+    <!-- Q17 -->
+    <fieldset class="mcq" data-q="17" data-score="2" data-answer="ABD" data-explanation="當插入新節點 <i>Y</i> 導致失衡時，需找出離 <i>Y</i> 最近的祖先 <i>A</i> 且其平衡因子變為 ±2，依 <i>Y</i> 相對於 <i>A</i> 的插入位置分為四種旋轉：LL（左子樹之左子樹）、LR（左子樹之右子樹）、RR（右子樹之右子樹）、RL（右子樹之左子樹），其中 LL 與 RR 對稱、LR 與 RL 對稱（A、B、D 正確；C 錯誤，那是 LR；E 錯誤，LL 與 RR 對稱）。">
+        <legend>17. 關於 AVL 樹插入節點 <i>Y</i> 失衡後的四種旋轉分類規則，下列敘述哪些是正確的？（複選題，不倒扣）</legend>
+        <label><input type="checkbox" name="q17" value="A"> A. 再平衡共有 LL、RR、LR、RL 四種旋轉類型。</label>
+        <label><input type="checkbox" name="q17" value="B"> B. 旋轉類型由新插入節點 <i>Y</i> 的「最近祖先 <i>A</i> 且 BF(<i>A</i>) 變為 ±2 者」來決定。</label>
+        <label><input type="checkbox" name="q17" value="C"> C. LL 旋轉是指新節點 <i>Y</i> 插入在節點 <i>A</i> 之左子樹的右子樹中。</label>
+        <label><input type="checkbox" name="q17" value="D"> D. LL 與 RR 互為對稱旋轉，LR 與 RL 互為對稱旋轉。</label>
+        <label><input type="checkbox" name="q17" value="E"> E. LL 旋轉與 LR 旋轉是彼此對稱的兩種單旋轉操作。</label>
+        <div class="mcq-result" hidden></div>
+    </fieldset>
+
+    <!-- Q18 -->
+    <fieldset class="mcq" data-q="18" data-score="2" data-answer="BCD" data-explanation="執行 LL 單旋轉時：<i>B</i> 上升成為新的子樹根節點；原本 <i>B</i> 的右子樹 <i>B</i><sub><i>R</i></sub> 改接為 <i>A</i> 的左子樹；<i>A</i> 下降成為 <i>B</i> 的右子樹（B、C 正確；E 錯誤，<i>A</i> 是右子樹非左子樹）。插入前子樹高度為 <i>h</i> + 2，插入後 <i>B</i><sub><i>L</i></sub> 增為 <i>h</i> + 1，旋轉後 <i>B</i> 的左右高度皆為 <i>h</i> + 1，總高度恢復為 <i>h</i> + 2，且 BF(<i>B</i>) = 0、BF(<i>A</i>) = 0（D 正確；A 錯誤）。">
+        <legend>18. 考慮 AVL 樹的 <strong>LL 旋轉</strong>：失衡前節點 <i>A</i>（BF = +1）的左小孩為 <i>B</i>（BF = 0）、右子樹為 <i>A</i><sub><i>R</i></sub>（高度 <i>h</i>），且 <i>B</i> 的左右子樹 <i>B</i><sub><i>L</i></sub>、<i>B</i><sub><i>R</i></sub> 高度皆為 <i>h</i>（整棵子樹原高度為 <i>h</i> + 2）。今在 <i>B</i><sub><i>L</i></sub> 插入新節點使其高度增為 <i>h</i> + 1，導致 <i>A</i> 的 BF 變為 +2。執行 LL 旋轉後，下列敘述哪些是正確的？（複選題，不倒扣）</legend>
+        <label><input type="checkbox" name="q18" value="A"> A. 旋轉完成後，該子樹的總高度會增加為 <i>h</i> + 3。</label>
+        <label><input type="checkbox" name="q18" value="B"> B. 旋轉完成後，節點 <i>B</i> 成為該子樹的新根節點，且 <i>A</i> 成為 <i>B</i> 的右子樹。</label>
+        <label><input type="checkbox" name="q18" value="C"> C. 原本 <i>B</i> 的右子樹 <i>B</i><sub><i>R</i></sub> 在旋轉後會成為 <i>A</i> 的左子樹。</label>
+        <label><input type="checkbox" name="q18" value="D"> D. 旋轉完成後，BF(<i>B</i>) = 0 且 BF(<i>A</i>) = 0，子樹總高度恢復為 <i>h</i> + 2。</label>
+        <label><input type="checkbox" name="q18" value="E"> E. 旋轉完成後，節點 <i>A</i> 會成為 <i>B</i> 的左子樹。</label>
+        <div class="mcq-result" hidden></div>
+    </fieldset>
+
+    <!-- Q19 -->
+    <fieldset class="mcq" data-q="19" data-score="2" data-answer="ACD" data-explanation="RR 旋轉為 LL 旋轉的對稱操作：<i>B</i> 上升成為新的子樹根節點，<i>A</i> 下降成為 <i>B</i> 的左子樹，原本 <i>B</i> 的左子樹 <i>B</i><sub><i>L</i></sub> 改接為 <i>A</i> 的右子樹（A、C 正確；B 錯誤，<i>A</i> 是左子樹；E 錯誤，<i>B</i><sub><i>L</i></sub> 成為 <i>A</i> 的右子樹）。旋轉後 <i>B</i> 與 <i>A</i> 的平衡因子皆恢復為 0，總高度維持 <i>h</i> + 2（D 正確）。">
+        <legend>19. 考慮 AVL 樹的 <strong>RR 旋轉</strong>：失衡前節點 <i>A</i>（BF = −1）的左子樹為 <i>A</i><sub><i>L</i></sub>（高度 <i>h</i>）、右小孩為 <i>B</i>（BF = 0），且 <i>B</i> 的左右子樹 <i>B</i><sub><i>L</i></sub>、<i>B</i><sub><i>R</i></sub> 高度皆為 <i>h</i>。今在 <i>B</i><sub><i>R</i></sub> 插入新節點使其高度增為 <i>h</i> + 1，導致 <i>A</i> 的 BF 變為 −2。執行 RR 旋轉後，下列敘述哪些是正確的？（複選題，不倒扣）</legend>
+        <label><input type="checkbox" name="q19" value="A"> A. 節點 <i>B</i> 成為該子樹的新根節點，節點 <i>A</i> 成為 <i>B</i> 的左子樹。</label>
+        <label><input type="checkbox" name="q19" value="B"> B. 節點 <i>A</i> 會成為 <i>B</i> 的右子樹。</label>
+        <label><input type="checkbox" name="q19" value="C"> C. 原本 <i>B</i> 的左子樹 <i>B</i><sub><i>L</i></sub> 會重新連接為 <i>A</i> 的右子樹。</label>
+        <label><input type="checkbox" name="q19" value="D"> D. 旋轉後 BF(<i>B</i>) = 0 且 BF(<i>A</i>) = 0，子樹總高度維持為 <i>h</i> + 2。</label>
+        <label><input type="checkbox" name="q19" value="E"> E. 原本 <i>B</i> 的左子樹 <i>B</i><sub><i>L</i></sub> 會直接接在 <i>B</i><sub><i>R</i></sub> 的下方。</label>
+        <div class="mcq-result" hidden></div>
+    </fieldset>
+
+    <!-- Q20 -->
+    <fieldset class="mcq" data-q="20" data-score="2" data-answer="BCD" data-explanation="LR 雙旋轉（先對 <i>B</i> 做左旋、再對 <i>A</i> 做右旋）：最終節點 <i>C</i> 上升成為新的子樹根節點，<i>B</i> 成為 <i>C</i> 的左小孩，<i>A</i> 成為 <i>C</i> 的右小孩（B、C 正確；A 錯誤，新根是 <i>C</i> 非 <i>B</i>）。同時，<i>C</i> 原有的左子樹 <i>C</i><sub><i>L</i></sub> 改接為 <i>B</i> 的右子樹，右子樹 <i>C</i><sub><i>R</i></sub> 改接為 <i>A</i> 的左子樹（D 正確；E 錯誤，兩子樹位置寫反了）。">
+        <legend>20. 考慮 AVL 樹的 <strong>LR 旋轉</strong>：節點 <i>A</i>（BF = +2）的左小孩為 <i>B</i>（BF = −1），而 <i>B</i> 的右小孩為 <i>C</i>（<i>C</i> 的左右子樹分別為 <i>C</i><sub><i>L</i></sub> 與 <i>C</i><sub><i>R</i></sub>）。執行 LR 旋轉重新平衡後，下列關於指標與結構重組的敘述哪些是正確的？（複選題，不倒扣）</legend>
+        <label><input type="checkbox" name="q20" value="A"> A. 旋轉完成後，節點 <i>B</i> 會成為該子樹的新根節點。</label>
+        <label><input type="checkbox" name="q20" value="B"> B. 旋轉完成後，節點 <i>C</i> 會上升成為該子樹的新根節點。</label>
+        <label><input type="checkbox" name="q20" value="C"> C. 旋轉完成後，節點 <i>B</i> 成為 <i>C</i> 的左小孩，節點 <i>A</i> 成為 <i>C</i> 的右小孩。</label>
+        <label><input type="checkbox" name="q20" value="D"> D. 原本 <i>C</i> 的左子樹 <i>C</i><sub><i>L</i></sub> 會成為 <i>B</i> 的右子樹，而 <i>C</i> 的右子樹 <i>C</i><sub><i>R</i></sub> 會成為 <i>A</i> 的左子樹。</label>
+        <label><input type="checkbox" name="q20" value="E"> E. 原本 <i>C</i> 的左子樹 <i>C</i><sub><i>L</i></sub> 會成為 <i>A</i> 的右子樹，而 <i>C</i><sub><i>R</i></sub> 會成為 <i>B</i> 的左子樹。</label>
+        <div class="mcq-result" hidden></div>
+    </fieldset>
+
+    <!-- Q21 -->
+    <fieldset class="mcq" data-q="21" data-score="2" data-answer="ACD" data-explanation="當 <i>C</i><sub><i>L</i></sub> 高度增為 <i>h</i>（<i>C</i><sub><i>R</i></sub> 高度仍為 <i>h</i> − 1）時，旋轉前 BF(<i>C</i>) = +1（A 正確）。執行 LR 旋轉後：<i>C</i> 為新根，左子樹 <i>B</i> 的左右子樹（<i>B</i><sub><i>L</i></sub> 與 <i>C</i><sub><i>L</i></sub>）高度皆為 <i>h</i>，故 BF(<i>B</i>) = 0（C 正確）；右子樹 <i>A</i> 的左子樹 <i>C</i><sub><i>R</i></sub> 高度為 <i>h</i> − 1、右子樹 <i>A</i><sub><i>R</i></sub> 高度為 <i>h</i>，故 BF(<i>A</i>) = (<i>h</i> − 1) − <i>h</i> = −1（D 正確；B 錯誤）。總高度恢復為 <i>h</i> + 2，BF(<i>C</i>) = 0（E 錯誤）。">
+        <legend>21. 承上題之 LR 旋轉（情形 LR(b)）：設插入前 <i>B</i><sub><i>L</i></sub> 與 <i>A</i><sub><i>R</i></sub> 高度皆為 <i>h</i>，而 <i>C</i> 的左右子樹 <i>C</i><sub><i>L</i></sub> 與 <i>C</i><sub><i>R</i></sub> 高度原本皆為 <i>h</i> − 1。今新節點插入在 <i>C</i><sub><i>L</i></sub> 使 <i>C</i><sub><i>L</i></sub> 高度變為 <i>h</i>（導致 <i>A</i> 失衡）。執行 LR 旋轉後，下列關於各節點平衡因子的敘述哪些是正確的？（複選題，不倒扣）</legend>
+        <label><input type="checkbox" name="q21" value="A"> A. 旋轉前（插入後瞬間），節點 <i>C</i> 的平衡因子為 +1。</label>
+        <label><input type="checkbox" name="q21" value="B"> B. 旋轉完成後，節點 <i>A</i> 的平衡因子為 0。</label>
+        <label><input type="checkbox" name="q21" value="C"> C. 旋轉完成後，節點 <i>B</i> 的平衡因子為 0（因 <i>B</i><sub><i>L</i></sub> 與 <i>C</i><sub><i>L</i></sub> 高度皆為 <i>h</i>）。</label>
+        <label><input type="checkbox" name="q21" value="D"> D. 旋轉完成後，節點 <i>A</i> 的平衡因子為 −1（因 <i>C</i><sub><i>R</i></sub> 高度為 <i>h</i> − 1，而 <i>A</i><sub><i>R</i></sub> 高度為 <i>h</i>）。</label>
+        <label><input type="checkbox" name="q21" value="E"> E. 旋轉完成後，新根節點 <i>C</i> 的平衡因子為 +1。</label>
+        <div class="mcq-result" hidden></div>
+    </fieldset>
+
+    <!-- Q22 -->
+    <fieldset class="mcq" data-q="22" data-score="2" data-answer="BCE" data-explanation="當 <i>C</i><sub><i>R</i></sub> 高度增為 <i>h</i>（<i>C</i><sub><i>L</i></sub> 高度仍為 <i>h</i> − 1）時，旋轉前 BF(<i>C</i>) = −1（A 錯誤）。執行 LR 旋轉後：<i>C</i> 為新根（BF(<i>C</i>) = 0）（E 正確）；左子樹 <i>B</i> 的左子樹 <i>B</i><sub><i>L</i></sub> 高度 <i>h</i>、右子樹 <i>C</i><sub><i>L</i></sub> 高度 <i>h</i> − 1，故 BF(<i>B</i>) = +1（B 正確）；右子樹 <i>A</i> 的左右子樹（<i>C</i><sub><i>R</i></sub> 與 <i>A</i><sub><i>R</i></sub>）高度皆為 <i>h</i>，故 BF(<i>A</i>) = 0（C 正確；D 錯誤）。">
+        <legend>22. 承第 20 題之 LR 旋轉（情形 LR(c)）：設插入前 <i>B</i><sub><i>L</i></sub> 與 <i>A</i><sub><i>R</i></sub> 高度皆為 <i>h</i>，<i>C</i><sub><i>L</i></sub> 與 <i>C</i><sub><i>R</i></sub> 高度皆為 <i>h</i> − 1。今新節點改插入在 <i>C</i><sub><i>R</i></sub> 使 <i>C</i><sub><i>R</i></sub> 高度變為 <i>h</i>（導致 <i>A</i> 失衡）。執行 LR 旋轉後，下列敘述哪些是正確的？（複選題，不倒扣）</legend>
+        <label><input type="checkbox" name="q22" value="A"> A. 旋轉前（插入後瞬間），節點 <i>C</i> 的平衡因子為 +1。</label>
+        <label><input type="checkbox" name="q22" value="B"> B. 旋轉完成後，節點 <i>B</i> 的平衡因子為 +1（因 <i>B</i><sub><i>L</i></sub> 高度為 <i>h</i>，<i>C</i><sub><i>L</i></sub> 高度為 <i>h</i> − 1）。</label>
+        <label><input type="checkbox" name="q22" value="C"> C. 旋轉完成後，節點 <i>A</i> 的平衡因子為 0（因 <i>C</i><sub><i>R</i></sub> 與 <i>A</i><sub><i>R</i></sub> 高度皆為 <i>h</i>）。</label>
+        <label><input type="checkbox" name="q22" value="D"> D. 旋轉完成後，節點 <i>B</i> 的平衡因子為 −1。</label>
+        <label><input type="checkbox" name="q22" value="E"> E. 旋轉完成後，新根節點 <i>C</i> 的平衡因子為 0。</label>
+        <div class="mcq-result" hidden></div>
+    </fieldset>
+
+    <!-- Q23 -->
+    <fieldset class="mcq" data-q="23" data-score="2" data-answer="ABD" data-explanation="在已排序陣列（Sequential list）中，可用二分搜尋法在 O(log <i>n</i>) 找到 <i>x</i>，但插入或刪除 <i>x</i> 需搬移元素，最壞時間為 O(<i>n</i>)（A 正確；C 錯誤）。Linked list 搜尋 <i>x</i> 需循序走訪為 O(<i>n</i>)（E 錯誤）。AVL tree 因樹高受限於 O(log <i>n</i>)，搜尋、插入、刪除 <i>x</i> 最壞時間皆為 O(log <i>n</i>)（B、D 正確）。">
+        <legend>23. 比較「有序循序串列（Sequential list）」、「鏈結串列（Linked list）」與「AVL 樹（AVL tree）」在最壞情況下的操作時間複雜度，下列敘述哪些是正確的？（複選題，不倒扣）</legend>
+        <label><input type="checkbox" name="q23" value="A"> A. 在有序 Sequential list 中，Search for <i>x</i> 最壞時間為 O(log <i>n</i>)，但 Insert <i>x</i> 與 Delete <i>x</i> 最壞時間皆為 O(<i>n</i>)。</label>
+        <label><input type="checkbox" name="q23" value="B"> B. 在 AVL tree 中，Search for <i>x</i>、Insert <i>x</i> 與 Delete <i>x</i> 的最壞情況時間複雜度皆為 O(log <i>n</i>)。</label>
+        <label><input type="checkbox" name="q23" value="C"> C. 在有序 Sequential list 中，Insert <i>x</i> 的最壞情況時間複雜度為 O(1)。</label>
+        <label><input type="checkbox" name="q23" value="D"> D. 依序輸出所有元素（Output in order）在 Sequential list、Linked list 與 AVL tree 中皆為 O(<i>n</i>)。</label>
+        <label><input type="checkbox" name="q23" value="E"> E. 在 Linked list 中，Search for <i>x</i> 的最壞情況時間複雜度為 O(log <i>n</i>)。</label>
+        <div class="mcq-result" hidden></div>
+    </fieldset>
+
+    <!-- Q24 -->
+    <fieldset class="mcq" data-q="24" data-score="2" data-answer="BCE" data-explanation="Search for <i>k</i>th item：Sequential list 可直接透過索引存取為 O(1)（B 正確）；Linked list 需從頭走訪 <i>k</i> 步為 O(<i>k</i>)（A 錯誤）；AVL tree 若節點記錄子樹大小，可在 O(log <i>n</i>) 找到第 <i>k</i> 個元素（C 正確）。Delete <i>k</i>th item：Sequential list 需將後方 <i>n</i> − <i>k</i> 個元素前移，為 O(<i>n</i> − <i>k</i>)（E 正確；D 錯誤，不是 O(1)）。">
+        <legend>24. 比較「有序循序串列（Sequential list）」、「鏈結串列（Linked list）」與「AVL 樹（AVL tree）」針對<strong>第 <i>k</i> 個元素（<i>k</i>th item）</strong>操作的最壞情況時間複雜度，下列敘述哪些是正確的？（複選題，不倒扣）</legend>
+        <label><input type="checkbox" name="q24" value="A"> A. Search for <i>k</i>th item 在 Linked list 的最壞情況時間為 O(1)。</label>
+        <label><input type="checkbox" name="q24" value="B"> B. Search for <i>k</i>th item 在 Sequential list 的最壞情況時間為 O(1)。</label>
+        <label><input type="checkbox" name="q24" value="C"> C. Search for <i>k</i>th item 與 Delete <i>k</i>th item 在 AVL tree 的最壞情況時間皆為 O(log <i>n</i>)。</label>
+        <label><input type="checkbox" name="q24" value="D"> D. Delete <i>k</i>th item 在 Sequential list 的最壞情況時間為 O(1)。</label>
+        <label><input type="checkbox" name="q24" value="E"> E. Delete <i>k</i>th item 在 Sequential list 的最壞情況時間為 O(<i>n</i> − <i>k</i>)，在 Linked list 則為 O(<i>k</i>)。</label>
+        <div class="mcq-result" hidden></div>
+    </fieldset>
+
+    <!-- Q25 -->
+    <fieldset class="mcq" data-q="25" data-score="2" data-answer="ABD" data-explanation="單向鏈結串列刪除已知節點 <i>x</i> 仍需先從頭找前驅節點（O(<i>n</i>)），唯有在「雙向鏈結串列（Doubly linked list）且已知節點 <i>x</i> 的位置」時，調整前後指標才為 O(1)（A 正確；C 錯誤）。同理，在鏈結串列中「已知插入位置」時，修改指標即可在 O(1) 完成插入（B 正確；E 錯誤）。一般二元搜尋樹最壞樹高為 <i>n</i>（O(<i>n</i>)），AVL 樹樹高為 O(log <i>n</i>)（D 正確）。">
+        <legend>25. 關於鏈結串列（Linked list）在特定前提下的 O(1) 操作條件，以及一般 BST 與 AVL 樹的樹高比較，下列敘述哪些是正確的？（複選題，不倒扣）</legend>
+        <label><input type="checkbox" name="q25" value="A"> A. Linked list 的 Delete <i>x</i> 只有在「雙向鏈結串列（Doubly linked list）且已知 <i>x</i> 的位置」時，最壞情況才是 O(1)。</label>
+        <label><input type="checkbox" name="q25" value="B"> B. Linked list 的 Insert <i>x</i> 只有在「已知欲插入的位置（position for insertion is known）」時，最壞情況才是 O(1)。</label>
+        <label><input type="checkbox" name="q25" value="C"> C. 即使是單向鏈結串列且不知道 <i>x</i> 的位置，Delete <i>x</i> 的最壞情況時間也只需 O(1)。</label>
+        <label><input type="checkbox" name="q25" value="D"> D. 含有 <i>n</i> 個節點的一般 BST 最壞樹高為 <i>n</i>，而 AVL 樹的樹高至多為 O(log <i>n</i>)。</label>
+        <label><input type="checkbox" name="q25" value="E"> E. 在 Linked list 中即使不知道插入位置，Insert <i>x</i> 的最壞情況時間也是 O(1)。</label>
+        <div class="mcq-result" hidden></div>
+    </fieldset>
+
+    <!-- 乙、申論題 -->
+    <div class="section-title">乙、申論題（共 6 題，合計 50 分；不自動批改，交卷後呈現作答情況並可一鍵複製）</div>
+
+    <!-- Essay 1 -->
+    <section class="essay" data-q="1" data-score="9">
+        <h3>1.（9%）最佳二元搜尋樹（OBST）動態規劃數值計算與根節點追蹤</h3>
+        <div class="prompt">
+            給定動態規劃建構最佳二元搜尋樹的遞迴定義：<br>
+            • 邊界值：<i>w</i><sub><i>ii</i></sub> = <i>q</i><sub><i>i</i></sub>、<i>c</i><sub><i>ii</i></sub> = 0、<i>r</i><sub><i>ii</i></sub> = 0（0 ≤ <i>i</i> ≤ <i>n</i>）。<br>
+            • 權重公式：<i>w</i><sub><i>ij</i></sub> = <i>p</i><sub><i>k</i></sub> + <i>w</i><sub><i>i</i>,<i>k</i>−1</sub> + <i>w</i><sub><i>kj</i></sub>（對任意 <i>i</i> &lt; <i>k</i> ≤ <i>j</i>，亦即該區間內所有 <i>p</i> 與 <i>q</i> 的總和）。<br>
+            • 成本與根公式：<i>c</i><sub><i>ij</i></sub> = <i>w</i><sub><i>ij</i></sub> + min<sub><i>i</i> &lt; <i>l</i> ≤ <i>j</i></sub> { <i>c</i><sub><i>i</i>,<i>l</i>−1</sub> + <i>c</i><sub><i>lj</i></sub> }，並記錄使總和最小的 <i>l</i> 為 <i>r</i><sub><i>ij</i></sub>。<br>
+            今設 <i>n</i> = 3，已排序識別字為 (<i>a</i><sub>1</sub>, <i>a</i><sub>2</sub>, <i>a</i><sub>3</sub>) = (<code>do</code>, <code>if</code>, <code>while</code>)，成功權重 (<i>p</i><sub>1</sub>, <i>p</i><sub>2</sub>, <i>p</i><sub>3</sub>) = (2, 1, 2)，失敗權重 (<i>q</i><sub>0</sub>, <i>q</i><sub>1</sub>, <i>q</i><sub>2</sub>, <i>q</i><sub>3</sub>) = (1, 1, 1, 1)。<br>
+            請逐步計算並列出：(1) <i>w</i><sub>01</sub>, <i>c</i><sub>01</sub>, <i>r</i><sub>01</sub> 與 <i>w</i><sub>12</sub>, <i>c</i><sub>12</sub>, <i>r</i><sub>12</sub> 與 <i>w</i><sub>23</sub>, <i>c</i><sub>23</sub>, <i>r</i><sub>23</sub>；(2) <i>w</i><sub>02</sub>, <i>c</i><sub>02</sub>, <i>r</i><sub>02</sub> 與 <i>w</i><sub>13</sub>, <i>c</i><sub>13</sub>, <i>r</i><sub>13</sub>；(3) 最終 <i>w</i><sub>03</sub>, <i>c</i><sub>03</sub>, <i>r</i><sub>03</sub> 及對應的最佳二元搜尋樹根節點名稱。
+        </div>
+        <textarea class="essay-input" name="essay1" rows="7" placeholder="請在此寫出逐步計算過程與結果..."></textarea>
+        <div class="essay-answer" hidden></div>
+    </section>
+
+    <!-- Essay 2 -->
+    <section class="essay" data-q="2" data-score="8">
+        <h3>2.（8%）擴充二元樹與路徑長度（<i>I</i> 與 <i>E</i>）推導與計算</h3>
+        <div class="prompt">
+            在評估二元搜尋樹時，我們在每個空指標（null link）位置加上方形外部節點（external / failure nodes）形成擴充二元樹（extended binary tree）。已知內部路徑長度 <i>I</i>（所有內部節點到根的距離總和，根距離為 0）與外部路徑長度 <i>E</i>（所有外部節點到根的距離總和）滿足關係式 <i>E</i> = <i>I</i> + 2<i>n</i>（<i>n</i> 為內部節點數）。<br>
+            請回答：(1) 若一棵二元搜尋樹有 <i>n</i> = 6 個內部節點，且其內部路徑長度 <i>I</i> = 9，求其外部路徑長度 <i>E</i> 與外部節點總數；(2) 當 <i>n</i> 個內部節點退化為單向歪斜樹（skewed tree）時，內部路徑長度 <i>I</i> 的最大值公式為何？請說明推導過程。
+        </div>
+        <textarea class="essay-input" name="essay2" rows="6" placeholder="請在此作答..."></textarea>
+        <div class="essay-answer" hidden></div>
+    </section>
+
+    <!-- Essay 3 -->
+    <section class="essay" data-q="3" data-score="9">
+        <h3>3.（9%）AVL 樹插入序列與旋轉重平衡追蹤</h3>
+        <div class="prompt">
+            定義節點 <i>T</i> 的平衡因子為 BF(<i>T</i>) = <i>h</i><sub><i>L</i></sub> − <i>h</i><sub><i>R</i></sub>（左子樹高度減右子樹高度），合法 AVL 樹所有節點需滿足 |BF(<i>T</i>)| ≤ 1。現從一棵初始為空的 AVL 樹開始，依序插入整數鍵值：<code>30, 20, 10, 25, 40, 50, 45</code>。<br>
+            請逐步追蹤並寫出：(1) 插入 <code>10</code> 時哪個節點失衡（BF = ±2）、觸發哪種旋轉（LL/RR/LR/RL），以及旋轉後的樹狀結構；(2) 接著依序插入 <code>25, 40, 50</code> 後，哪個節點失衡、觸發哪種旋轉，以及旋轉後的樹狀結構；(3) 最後插入 <code>45</code> 時，若造成失衡，屬於哪種旋轉類型？並寫出最終 AVL 樹的根節點與各層節點分布。
+        </div>
+        <textarea class="essay-input" name="essay3" rows="7" placeholder="請在此寫出旋轉步驟與最終樹狀結構..."></textarea>
+        <div class="essay-answer" hidden></div>
+    </section>
+
+    <!-- Essay 4 -->
+    <section class="essay" data-q="4" data-score="8">
+        <h3>4.（8%）二元搜尋樹退化問題與 AVL 樹時間複雜度保證</h3>
+        <div class="prompt">
+            在動態維護搜尋表（dynamic tables）時，若將已排序資料（例如依字母順序排列的 12 個月份名稱）依序插入一棵初始為空的普通二元搜尋樹（BST）：<br>
+            (1) 該普通 BST 的結構會發生什麼現象？其搜尋時間複雜度會退化為多少？<br>
+            (2) AVL 樹如何透過「高度平衡條件」與「局部旋轉操作」，在不要求維持完全二元樹（complete binary tree）的前提下，確保動態搜尋、插入與刪除的最壞情況時間複雜度皆維持在 O(log <i>n</i>)？
+        </div>
+        <textarea class="essay-input" name="essay4" rows="6" placeholder="請在此作答..."></textarea>
+        <div class="essay-answer" hidden></div>
+    </section>
+
+    <!-- Essay 5 -->
+    <section class="essay" data-q="5" data-score="8">
+        <h3>5.（8%）失敗節點等價類別與總搜尋成本公式解析</h3>
+        <div class="prompt">
+            設二元搜尋樹存有已排序的 <i>n</i> 個識別字 <i>a</i><sub>1</sub> &lt; <i>a</i><sub>2</sub> &lt; ... &lt; <i>a</i><sub><i>n</i></sub>（根節點位於第 1 層），且補上 <i>n</i> + 1 個失敗節點（failure nodes，編號 0 至 <i>n</i>）。總期望搜尋成本定義為：<br>
+            Total Cost = ∑<sub><i>i</i>=1</sub><sup><i>n</i></sup> <i>p</i><sub><i>i</i></sub> · level(<i>a</i><sub><i>i</i></sub>) + ∑<sub><i>i</i>=0</sub><sup><i>n</i></sup> <i>q</i><sub><i>i</i></sub> · (level(failure node <i>i</i>) − 1)<br>
+            請說明：(1) 失敗等價類別 <i>E</i><sub>0</sub>、<i>E</i><sub><i>i</i></sub>（1 ≤ <i>i</i> ≤ <i>n</i> − 1）與 <i>E</i><sub><i>n</i></sub> 分別代表哪一數值區間的未命中搜尋鍵值 <i>x</i>？(2) 為什麼失敗節點 <i>i</i> 的比較次數是 <code>level(failure node i) − 1</code>，而不是直接乘上 <code>level(failure node i)</code>？
+        </div>
+        <textarea class="essay-input" name="essay5" rows="6" placeholder="請在此作答..."></textarea>
+        <div class="essay-answer" hidden></div>
+    </section>
+
+    <!-- Essay 6 -->
+    <section class="essay" data-q="6" data-score="8">
+        <h3>6.（8%）有序循序串列、鏈結串列與 AVL 樹之操作取捨分析</h3>
+        <div class="prompt">
+            在比較有序循序串列（Sequential list）、鏈結串列（Linked list）與 AVL 樹（AVL tree）三種資料結構的最壞情況時間複雜度時：<br>
+            (1) 若應用場景需要頻繁執行 <code>Search for x</code>、<code>Insert x</code> 與 <code>Delete x</code>（在未知元素記憶體位置的情況下），比較三者各自的時間複雜度並說明為何 AVL 樹整體表現最佳；<br>
+            (2) 為什麼在鏈結串列中，<code>Delete x</code> 必須同時滿足「雙向鏈結串列」且「已知 <i>x</i> 的位置」兩個條件才能達到 O(1) 時間複雜度？若改為單向鏈結串列（即使已知 <i>x</i> 的位置），會遇到什麼問題？
+        </div>
+        <textarea class="essay-input" name="essay6" rows="6" placeholder="請在此作答..."></textarea>
+        <div class="essay-answer" hidden></div>
+    </section>
+
+    <div class="controls">
+        <button type="button" id="submit-btn" onclick="submitExam()">交卷</button>
+        <button type="button" id="copy-essay" onclick="copyEssay()" hidden>一鍵複製申論作答</button>
+    </div>
+
+</form>
+
+<script>
+function gradeMCQ() {
+    let total = 0;
+
+    document.querySelectorAll(".mcq").forEach((fs) => {
+        const score = Number(fs.dataset.score || 2);
+        const answerStr = (fs.dataset.answer || "").toUpperCase();
+        const answerSet = new Set(answerStr.split(""));
+
+        const selectedArr = Array.from(
+            fs.querySelectorAll('input[type="checkbox"]:checked')
+        ).map((cb) => cb.value.toUpperCase());
+        const selectedSet = new Set(selectedArr);
+
+        let got = 0;
+        let wrongCount = 0;
+        let resultText = "";
+
+        if (selectedSet.size === 0) {
+            got = 0;
+            resultText = "未作答";
+        } else {
+            answerSet.forEach((v) => {
+                if (!selectedSet.has(v)) wrongCount++;
+            });
+            selectedSet.forEach((v) => {
+                if (!answerSet.has(v)) wrongCount++;
+            });
+
+            const penalty = wrongCount * (score / 5);
+            got = Math.max(0, score - penalty);
+            resultText = wrongCount === 0 ? "答對" : "部分正確";
+        }
+
+        total += got;
+
+        fs.querySelectorAll("input").forEach((cb) => {
+            cb.disabled = true;
+        });
+
+        const result = fs.querySelector(".mcq-result");
+        result.hidden = false;
+        result.innerHTML =
+            `<strong>得分：${Number(got.toFixed(1))} / ${score}</strong><br>` +
+            `你的答案：${selectedArr.length ? selectedArr.join(", ") : "未作答"}<br>` +
+            `正確答案：${answerStr.split("").join(", ")}<br>` +
+            `錯誤選項數：${selectedSet.size === 0 ? "—" : wrongCount}<br>` +
+            `結果：${resultText}<br>` +
+            `解析：${fs.dataset.explanation || ""}`;
+    });
+
+    const totalEl = document.querySelector("#mcq-total");
+    if (totalEl) {
+        totalEl.textContent = `複選題得分：${Number(total.toFixed(1))} / 50`;
+    }
+    const banner = document.querySelector("#score-banner");
+    if (banner) {
+        banner.hidden = false;
+    }
+}
+
+function renderEssaysReadOnly() {
+    document.querySelectorAll(".essay").forEach((sec) => {
+        const ta = sec.querySelector(".essay-input");
+        const answerBox = sec.querySelector(".essay-answer");
+        const value = ta.value.trim();
+
+        answerBox.textContent = value || "（未作答）";
+        answerBox.hidden = false;
+        ta.hidden = true;
+    });
+}
+
+function submitExam() {
+    gradeMCQ();
+    renderEssaysReadOnly();
+
+    const copyBtn = document.querySelector("#copy-essay");
+    if (copyBtn) copyBtn.hidden = false;
+
+    const submitBtn = document.querySelector("#submit-btn");
+    submitBtn.disabled = true;
+    submitBtn.textContent = "已交卷";
+
+    window.scrollTo({ top: 0, behavior: "smooth" });
+}
+
+function collectEssayText() {
+    const parts = [];
+    parts.push("【申論題作答】" + document.title);
+    parts.push("配分：共 50 分");
+    parts.push("");
+    parts.push("請依各題配分批閱，指出正確點、錯誤點與改進建議。");
+    parts.push("");
+
+    document.querySelectorAll(".essay").forEach((sec) => {
+        const no = sec.dataset.q;
+        const score = sec.dataset.score;
+        const title = sec.querySelector("h3").textContent.trim();
+        const answer =
+            sec.querySelector(".essay-answer")?.textContent.trim() || "（未作答）";
+
+        parts.push(`${no}.（${score}%）${title}`);
+        parts.push("作答：");
+        parts.push(answer);
+        parts.push("");
+    });
+
+    return parts.join("\n");
+}
+
+async function copyEssay() {
+    const text = collectEssayText();
+
+    try {
+        await navigator.clipboard.writeText(text);
+    } catch (e) {
+        const ta = document.createElement("textarea");
+        ta.value = text;
+        document.body.appendChild(ta);
+        ta.select();
+        document.execCommand("copy");
+        ta.remove();
+    }
+
+    const btn = document.querySelector("#copy-essay");
+    const old = btn.textContent;
+    btn.textContent = "已複製";
+    setTimeout(() => {
+        btn.textContent = old;
+    }, 1500);
+}
+</script>
+
+</body>
+</html>

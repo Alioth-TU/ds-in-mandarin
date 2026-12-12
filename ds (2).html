@@ -1,0 +1,661 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+    <meta charset="UTF-8">
+    <title>資料結構期中評量 - 第五章：樹與進階資料結構</title>
+    <style>
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, "Microsoft JhengHei", sans-serif;
+            line-height: 1.7;
+            color: #333;
+            max-width: 900px;
+            margin: 0 auto;
+            padding: 20px;
+            background-color: #f9f9f9;
+        }
+        header {
+            background: #fff;
+            padding: 20px;
+            border: 1px solid #ddd;
+            border-radius: 6px;
+            margin-bottom: 20px;
+        }
+        h1, h2, h3 {
+            color: #2c3e50;
+        }
+        .header-table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 10px;
+        }
+        .header-table td {
+            padding: 6px 10px;
+            border: 1px solid #ccc;
+            font-size: 14px;
+        }
+        .section-title {
+            background: #2c3e50;
+            color: #fff;
+            padding: 8px 12px;
+            margin-top: 30px;
+            margin-bottom: 15px;
+            border-radius: 4px;
+            font-size: 18px;
+        }
+        .mcq, .essay {
+            background: #fff;
+            padding: 15px 20px;
+            margin-bottom: 15px;
+            border: 1px solid #e1e4e8;
+            border-radius: 6px;
+        }
+        .mcq legend {
+            font-weight: bold;
+            color: #333;
+        }
+        label {
+            display: block;
+            margin: 6px 0;
+            cursor: pointer;
+        }
+        input[type="checkbox"] {
+            margin-right: 8px;
+        }
+        code {
+            background: #f4f4f4;
+            padding: 2px 5px;
+            border-radius: 3px;
+            font-family: Consolas, Monaco, monospace;
+            font-size: 0.95em;
+        }
+        .math {
+            font-family: "Times New Roman", Times, serif;
+            font-style: italic;
+        }
+        textarea.essay-input {
+            width: 100%;
+            padding: 10px;
+            border: 1px solid #ccc;
+            border-radius: 4px;
+            font-family: inherit;
+            resize: vertical;
+            box-sizing: border-box;
+        }
+        .mcq-result, .essay-answer {
+            margin-top: 10px;
+            padding: 12px;
+            background: #f1f8ff;
+            border-left: 4px solid #0366d6;
+            font-size: 14px;
+            line-height: 1.6;
+        }
+        .essay-answer {
+            white-space: pre-wrap;
+        }
+        .controls {
+            text-align: center;
+            margin: 30px 0;
+        }
+        button {
+            background: #2ea44f;
+            color: white;
+            border: none;
+            padding: 10px 20px;
+            font-size: 16px;
+            font-weight: bold;
+            border-radius: 6px;
+            cursor: pointer;
+            margin: 0 10px;
+        }
+        button:hover {
+            background: #2c974b;
+        }
+        button:disabled {
+            background: #94d3a2;
+            cursor: not-allowed;
+        }
+        #copy-essay {
+            background: #0366d6;
+        }
+        #copy-essay:hover {
+            background: #005cc5;
+        }
+        .score-summary {
+            background: #fff8c4;
+            border: 1px solid #ffe58f;
+            padding: 15px;
+            border-radius: 6px;
+            margin-bottom: 20px;
+            font-weight: bold;
+            text-align: center;
+            font-size: 18px;
+        }
+    </style>
+</head>
+<body>
+
+<header>
+    <div style="text-align: right; font-size: 12px; color: #666;">☑期中 □畢業</div>
+    <h2 style="text-align: center; margin: 5px 0;">{{學校或單位名稱}} 考試試題 A 卷</h2>
+    <div style="text-align: center; font-size: 13px; color: #555;">(共 6 頁 第 1 頁)</div>
+    <table class="header-table">
+        <tr>
+            <td>科目：<strong>資料結構</strong></td>
+            <td>系級組別：{{系級組別}}</td>
+            <td>考試日期：{{考試日期}} 第 {{節次}} 節</td>
+        </tr>
+        <tr>
+            <td colspan="3">
+                命題教授：<strong>{{命題教授}} 先生</strong> &nbsp;&nbsp;&nbsp;&nbsp;
+                學生姓名：____________ &nbsp;&nbsp;&nbsp;&nbsp;
+                學號：____________
+            </td>
+        </tr>
+    </table>
+</header>
+
+<div id="score-banner" class="score-summary" hidden>
+    <span id="mcq-total">複選題得分：0 / 50</span>
+</div>
+
+<form id="exam-form">
+
+    <!-- 甲、複選題 -->
+    <div class="section-title">甲、複選題（共 25 題，每題 2 分，合計 50 分；不倒扣，每錯一個選項扣 0.4 分，最低 0 分）</div>
+
+    <!-- Q1 -->
+    <fieldset class="mcq" data-q="1" data-score="2" data-answer="ACD" data-explanation="依課件 Lemma 5.1 與 Lemma 5.2：非空二元樹中，若 n<sub>0</sub> 為葉節點數、n<sub>2</sub> 為度數 2 的節點數，則 n<sub>0</sub> = n<sub>2</sub> + 1（故 B 錯誤）。滿二元樹（Full Binary Tree）深度 k 共有 2<sup>k</sup> − 1 個節點（故 E 錯誤）。第 i 層最大節點數為 2<sup>i−1</sup>（A 正確）。完全二元樹高度為 ⌈log<sub>2</sub>(n + 1)⌉（C 正確）。完全二元樹節點對應於滿二元樹編號 1 到 n（D 正確）。">
+        <legend>1. 關於二元樹（Binary Trees）的基本性質與相關 Lemma，下列敘述哪些是正確的？（複選題，不倒扣）</legend>
+        <label><input type="checkbox" name="q1" value="A"> A. 深度 <i>i</i> ≥ 1 的二元樹，第 <i>i</i> 層的最大節點數為 2<sup><i>i</i>−1</sup>。</label>
+        <label><input type="checkbox" name="q1" value="B"> B. 對於任意非空二元樹，葉節點數 <i>n</i><sub>0</sub> 恆等於度數為 1 的節點數加 1（<i>n</i><sub>0</sub> = <i>n</i><sub>1</sub> + 1）。</label>
+        <label><input type="checkbox" name="q1" value="C"> C. 具有 <i>n</i> 個節點的完全二元樹，其高度（深度）為 ⌈log<sub>2</sub>(<i>n</i> + 1)⌉。</label>
+        <label><input type="checkbox" name="q1" value="D"> D. 具有 <i>n</i> 個節點且深度為 <i>k</i> 的二元樹為完全二元樹，若且唯若其節點對應到深度 <i>k</i> 之滿二元樹編號 1 到 <i>n</i> 的節點。</label>
+        <label><input type="checkbox" name="q1" value="E"> E. 深度為 <i>k</i> 的滿二元樹（Full Binary Tree）總節點數為 2<sup><i>k</i></sup>。</label>
+        <div class="mcq-result" hidden></div>
+    </fieldset>
+
+    <!-- Q2 -->
+    <fieldset class="mcq" data-q="2" data-score="2" data-answer="BDE" data-explanation="依 Lemma 5.3 循序儲存（陣列表示）的完全二元樹，索引 i (1 ≤ i ≤ n)：若 i ≠ 1，其 parent 在 ⌊i / 2⌋（A 錯誤，⌈i / 2⌉ 錯）；左小孩在 2i（若 2i ≤ n）（B 正確）；右小孩在 2i + 1（若 2i + 1 ≤ n）（D 正確）；若 2i &gt; n 則無左小孩（C 錯誤，應為無左小孩）；陣列表示法對歪斜樹（Skewed Tree）在最壞情況下會浪費大量空間（E 正確）。">
+        <legend>2. 當完全二元樹以陣列（循序儲存）表示時，針對任意節點索引 <i>i</i>（1 ≤ <i>i</i> ≤ <i>n</i>），下列敘述哪些是正確的？（複選題，不倒扣）</legend>
+        <label><input type="checkbox" name="q2" value="A"> A. 若 <i>i</i> ≠ 1，其 parent 節點必定位於 ⌈<i>i</i> / 2⌉。</label>
+        <label><input type="checkbox" name="q2" value="B"> B. 若 2<i>i</i> ≤ <i>n</i>，其左小孩（LeftChild）位於索引 2<i>i</i>。</label>
+        <label><input type="checkbox" name="q2" value="C"> C. 若 2<i>i</i> &gt; <i>n</i>，則代表節點 <i>i</i> 沒有右小孩。</label>
+        <label><input type="checkbox" name="q2" value="D"> D. 若 2<i>i</i> + 1 ≤ <i>n</i>，其右小孩（RightChild）位於索引 2<i>i</i> + 1。</label>
+        <label><input type="checkbox" name="q2" value="E"> E. 陣列表示法在處理深度為 <i>k</i> 的歪斜樹時，最壞情況會浪費 2<sup><i>k</i></sup> − 1 − <i>k</i> 個儲存空間。</label>
+        <div class="mcq-result" hidden></div>
+    </fieldset>
+
+    <!-- Q3 -->
+    <fieldset class="mcq" data-q="3" data-score="2" data-answer="ABD" data-explanation="二元樹走訪方式主要有 Inorder (LVR)、Preorder (VLR)、Postorder (LRV) 以及 Level-order（故 A、B、D 正確）。C 選項 VRL 不符合優先走訪左子樹的慣例。E 選項非遞迴 Inorder 走訪需要使用堆疊（Stack）而非佇列（Queue）。">
+        <legend>3. 關於二元樹的走訪（Traversals）與實作方式，下列敘述哪些是正確的？（複選題，不倒扣）</legend>
+        <label><input type="checkbox" name="q3" value="A"> A. Inorder 走訪的順序為 Left-Visit-Right (LVR)。</label>
+        <label><input type="checkbox" name="q3" value="B"> B. Preorder 走訪的順序為 Visit-Left-Right (VLR)。</label>
+        <label><input type="checkbox" name="q3" value="C"> C. 課件指出若採用右子樹優先於左子樹的慣例，合法的基本走訪組合會包含 VRL。</label>
+        <label><input type="checkbox" name="q3" value="D"> D. 層序走訪（Level-order traversal）需要使用佇列（Queue）來實作。</label>
+        <label><input type="checkbox" name="q3" value="E"> E. 非遞迴（Iterative）Inorder 走訪需要使用佇列（Queue）來模擬遞迴。</label>
+        <div class="mcq-result" hidden></div>
+    </fieldset>
+
+    <!-- Q4 -->
+    <fieldset class="mcq" data-q="4" data-score="2" data-answer="ACE" data-explanation="對於有 n 個節點的二元樹鏈結表示法，總指標數為 2n，其中非空指標（邊數）為 n − 1，故 null 指標數為 2n − (n − 1) = n + 1（A 正確，B 錯誤）。執行 Threaded Binary Tree 的目的正是為了利用這些 null 指標（C 正確）。指標中若 left_thread 為 TRUE，代表其指向 Inorder 前驅而非左小孩（D 錯誤）。Threaded Binary Tree 的 Inorder 走訪不需要 Stack（E 正確）。">
+        <legend>4. 關於導線二元樹（Threaded Binary Trees）的特性，下列敘述哪些是正確的？（複選題，不倒扣）</legend>
+        <label><input type="checkbox" name="q4" value="A"> A. 含有 <i>n</i> 個節點的二元樹鏈結表示法中，總共有 2<i>n</i> 個指標欄位。</label>
+        <label><input type="checkbox" name="q4" value="B"> B. 具有 <i>n</i> 個節點的二元樹中，其 null 指標的總數恆為 <i>n</i> − 1 個。</label>
+        <label><input type="checkbox" name="q4" value="C"> C. 導線二元樹利用原本為 null 的指標欄位改存放指向前驅（Predecessor）或後繼（Successor）的導線。</label>
+        <label><input type="checkbox" name="q4" value="D"> D. 若節點的 <code>left_thread</code> 旗標為 TRUE，代表該節點的 <code>left_child</code> 指標指向其左子樹的根節點。</label>
+        <label><input type="checkbox" name="q4" value="E"> E. 導線二元樹的最大優點之一，是可以在不使用堆疊（Stack）的情況下進行 Inorder 走訪。</label>
+        <div class="mcq-result" hidden></div>
+    </fieldset>
+
+    <!-- Q5 -->
+    <fieldset class="mcq" data-q="5" data-score="2" data-answer="BCE" data-explanation="Max Heap 根節點包含最大元素（A 錯誤）。Max Heap 插入新元素的時間複雜度為 O(log<sub>2</sub> n)（B 正確）。Max Heap 的刪除操作（刪除最大值）需將最後一個元素移至根節點並向下調整，時間複雜度為 O(log<sub>2</sub> n)（C 正確）。Heap 不適用於任意元素的任意刪除或尋找，這正是 Binary Search Trees 的強項（D 錯誤，Heap 刪除任意元素為 O(n)）。Heap 常被用來實現 Priority Queues（E 正確）。">
+        <legend>5. 關於堆積（Heaps）與優先權佇列（Priority Queues）的特性，下列敘述哪些是正確的？（複選題，不倒扣）</legend>
+        <label><input type="checkbox" name="q5" value="A"> A. Max Heap 的根節點（Root）總是包含堆積中的最小元素。</label>
+        <label><input type="checkbox" name="q5" value="B"> B. 在 Max Heap 中插入一個新元素的平均與最壞時間複雜度皆為 O(log<sub>2</sub> <i>n</i>)。</label>
+        <label><input type="checkbox" name="q5" value="C"> C. 從 Max Heap 中刪除最大元素（Delete Maximum）的時間複雜度為 O(log<sub>2</sub> <i>n</i>)。</label>
+        <label><input type="checkbox" name="q5" value="D"> D. Heap 非常適合用來支援任意元素的任意刪除（Arbitrary Deletion），時間複雜度為 O(log<sub>2</sub> <i>n</i>)。</label>
+        <label><input type="checkbox" name="q5" value="E"> E. 堆積（Heaps）是實作優先權佇列（Priority Queues）非常常見且有效率的資料結構。</label>
+        <div class="mcq-result" hidden></div>
+    </fieldset>
+
+    <!-- Q6 -->
+    <fieldset class="mcq" data-q="6" data-score="2" data-answer="ABD" data-explanation="課件中優先權佇列實作比較表顯示：Unordered array 的插入為 Θ(1)、刪除為 Θ(n)（A 正確）；Sorted array 的插入為 O(n)、刪除為 Θ(1)（B 正確）；Max heap 的插入與刪除皆為 O(log<sub>2</sub> n)（D 正確）。C 錯誤，Sorted linked list 插入 O(n)、刪除 Θ(1)。E 錯誤，Heap 並非「唯一」可以實作 Priority Queue 的方式。">
+        <legend>6. 根據課件「Heaps vs. Queue」中的優先權佇列實作效能比較表，下列敘述哪些是正確的？（複選題，不倒扣）</legend>
+        <label><input type="checkbox" name="q6" value="A"> A. Unordered array 的插入時間複雜度為 Θ(1)，刪除最高優先權元素為 Θ(<i>n</i>)。</label>
+        <label><input type="checkbox" name="q6" value="B"> B. Sorted array 的插入時間複雜度為 O(<i>n</i>)，刪除最高優先權元素為 Θ(1)。</label>
+        <label><input type="checkbox" name="q6" value="C"> C. Sorted linked list 的插入時間複雜度為 Θ(1)，刪除為 O(<i>n</i>)。</label>
+        <label><input type="checkbox" name="q6" value="D"> D. Max heap 的插入與刪除時間複雜度皆為 O(log<sub>2</sub> <i>n</i>)。</label>
+        <label><input type="checkbox" name="q6" value="E"> E. 堆積（Heaps）是實作優先權佇列唯一可行的方法。</label>
+        <div class="mcq-result" hidden></div>
+    </fieldset>
+
+    <!-- Q7 -->
+    <fieldset class="mcq" data-q="7" data-score="2" data-answer="BCE" data-explanation="BST 定義：左子樹所有鍵值小於根節點，右子樹所有鍵值大於根節點（A 錯誤，BST 鍵值通常唯一且嚴格大小區分）。BST 刪除節點分為三大類：(1) 葉節點直接刪除、(2) 有一個小孩則刪除並將指標指向該小孩、(3) 有兩個小孩則以右子樹最小元素或左子樹最大元素替代（B、C、E 正確）。D 錯誤，BST 尋找任意元素的最壞時間為 O(n)（當樹為歪斜樹時）。">
+        <legend>7. 關於二元搜尋樹（Binary Search Trees, BST）的定義與操作，下列敘述哪些是正確的？（複選題，不倒扣）</legend>
+        <label><input type="checkbox" name="q7" value="A"> A. 二元搜尋樹允許所有節點的鍵值完全重複。</label>
+        <label><input type="checkbox" name="q7" value="B"> B. 二元搜尋樹中，任意節點的左子樹所有鍵值皆小於該節點的鍵值。</label>
+        <label><input type="checkbox" name="q7" value="C"> C. 刪除 BST 中具有兩個小孩的節點時，可以用其右子樹中的最小元素（或左子樹最大元素）來取代之。</label>
+        <label><input type="checkbox" name="q7" value="D"> D. 在任何情況下，BST 搜尋任意元素的最壞時間複雜度保證為 O(log<sub>2</sub> <i>n</i>)。</label>
+        <label><input type="checkbox" name="q7" value="E"> E. BST 中刪除一個只有一個小孩的節點，可以透過調整父節點指標直接跨過該節點指向其唯一小孩。</label>
+        <div class="mcq-result" hidden></div>
+    </fieldset>
+
+    <!-- Q8 -->
+    <fieldset class="mcq" data-q="8" data-score="2" data-answer="ACE" data-explanation="BST 在最壞情況（如完全歪斜樹）下，高度為 n，搜尋、插入、刪除時間複雜度為 O(n)（A、C 正確，B 錯誤）。隨機插入刪除時平均高度為 O(log<sub>2</sub> n)（D 錯誤）。為防止最壞情況，平衡搜尋樹（如 AVL、2-3、Red-black tree）會採用再平衡機制（E 正確）。">
+        <legend>8. 關於二元搜尋樹的效能分析與平衡機制，下列敘述哪些是正確的？（複選題，不倒扣）</legend>
+        <label><input type="checkbox" name="q8" value="A"> A. 含有 <i>n</i> 個節點的二元搜尋樹，其高度在最壞情況（如歪斜樹）下可達到 <i>n</i>。</label>
+        <label><input type="checkbox" name="q8" value="B"> B. 在最壞情況（歪斜樹）下，BST 的搜尋與插入時間複雜度仍維持 O(log<sub>2</sub> <i>n</i>)。</label>
+        <label><input type="checkbox" name="q8" value="C"> C. 當插入與刪除操作隨機進行時，BST 的平均高度為 O(log<sub>2</sub> <i>n</i>)。</label>
+        <label><input type="checkbox" name="q8" value="D"> D. 為了完全避免最壞情況，所有普通的 BST 在每次插入時都會自動進行旋轉平衡。</label>
+        <label><input type="checkbox" name="q8" value="E"> E. 為了將最壞情況高度控制在 O(log<sub>2</sub> <i>n</i>)，常使用如 AVL 樹、2-3 樹或紅黑樹（Red-black tree）等再平衡搜尋樹。</label>
+        <div class="mcq-result" hidden></div>
+    </fieldset>
+
+    <!-- Q9 -->
+    <fieldset class="mcq" data-q="9" data-score="2" data-answer="ABD" data-explanation="選擇樹（Selection Trees）包含贏家樹（Winner Tree）與輸者樹（Loser Tree），用於將 k 個有序序列（runs）合併為單一有序序列（A、B 正確）。直觀比較法需要 k − 1 次比較，而選擇樹重建時間為 O(log<sub>2</sub> k)（D 正確，總合併時間 O(n log<sub>2</sub> k)）。C 錯誤，贏家樹的根節點代表最小值（若為升冪合併）。E 錯誤，輸者樹僅需考慮父節點，相較於贏家樹需比較兄弟節點更為簡便。">
+        <legend>9. 關於選擇樹（Selection Trees，包含贏家樹與輸者樹）的特性，下列敘述哪些是正確的？（複選題，不倒扣）</legend>
+        <label><input type="checkbox" name="q9" value="A"> A. 選擇樹主要用於將 <i>k</i> 個有序序列（runs）合併為單一有序序列。</label>
+        <label><input type="checkbox" name="q9" value="B"> B. 選擇樹分為兩種：贏家樹（Winner trees）與輸者樹（Loser trees）。</label>
+        <label><input type="checkbox" name="q9" value="C"> C. 在贏家樹中，根節點代表的是所有序列中的最大值記錄。</label>
+        <label><input type="checkbox" name="q9" value="D"> D. 使用贏家樹進行合併時，每輸出一個記錄後重新組織樹的時間複雜度為 O(log<sub>2</sub> <i>k</i>)。</label>
+        <label><input type="checkbox" name="q9" value="E"> E. 贏家樹在每一層比較時只需與父節點比較，輸者樹則需與兄弟節點比較。</label>
+        <div class="mcq-result" hidden></div>
+    </fieldset>
+
+    <!-- Q10 -->
+    <fieldset class="mcq" data-q="10" data-score="2" data-answer="BCE" data-explanation="森林（Forest）定義為 n ≥ 0 個互不相交樹的集合（A 錯誤：n ≥ 0）。移除樹的根節點會得到一個森林（B 正確）。將森林轉換為二元樹的演算法中：根為 root(T<sub>1</sub>)（C 正確），左子樹為 B(T<sub>11</sub>, ..., T<sub>1m</sub>)（D 錯誤：左子樹為第一棵樹的子樹轉成的二元樹），右子樹為 B(T<sub>2</sub>, ..., T<sub>n</sub>)（E 正確）。">
+        <legend>10. 關於森林（Forests）及其轉換為二元樹的演算法，下列敘述哪些是正確的？（複選題，不倒扣）</legend>
+        <label><input type="checkbox" name="q10" value="A"> A. 森林定義為一個由 <i>n</i> &gt; 0 個互相相交（disjoint）的樹所組成的集合。</label>
+        <label><input type="checkbox" name="q10" value="B"> B. 當我們移除一棵樹的根節點時，其剩餘子樹會構成一個森林。</label>
+        <label><input type="checkbox" name="q10" value="C"> C. 將森林 <i>T</i><sub>1</sub>, <i>T</i><sub>2</sub>, ..., <i>T</i><sub><i>n</i></sub> 轉換為二元樹 <i>B</i>(<i>T</i><sub>1</sub>, ..., <i>T</i><sub><i>n</i></sub>) 時，新二元樹的根節點等於 root(<i>T</i><sub>1</sub>)。</label>
+        <label><input type="checkbox" name="q10" value="D"> D. 轉換後二元樹的右子樹對應於第一棵樹 <i>T</i><sub>1</sub> 的子樹森林。</label>
+        <label><input type="checkbox" name="q10" value="E"> E. 轉換後二元樹的右子樹對應於剩餘森林 <i>T</i><sub>2</sub>, ..., <i>T</i><sub><i>n</i></sub> 所轉換成的二元樹。</label>
+        <div class="mcq-result" hidden></div>
+    </fieldset>
+
+    <!-- Q11 -->
+    <fieldset class="mcq" data-q="11" data-score="2" data-answer="ACE" data-explanation="Disjoint Set 中，聯集（Union）與尋找（Find）操作可使用樹狀結構以陣列表示（A、C 正確）。初始時每個元素自成一個集合，其 parent 值設為 −1（E 正確）。B 錯誤，Union 只需將其中一個根的 parent 指向另一個根。D 錯誤，Find 操作是從節點順著 parent 鏈結往上追蹤直到找到根節點。">
+        <legend>11. 關於不相交集（Disjoint Sets）與基本 Union-Find 操作，下列敘述哪些是正確的？（複選題，不倒扣）</legend>
+        <label><input type="checkbox" name="q11" value="A"> A. 不相交集的聯集運算（Union）會將兩個不相交的集合合併為一個集合。</label>
+        <label><input type="checkbox" name="q11" value="B"> B. Union 運算必須將兩棵樹的所有節點重新配置並串接在一起。</label>
+        <label><input type="checkbox" name="q11" value="C"> C. 在樹狀陣列表示法中，根節點（Root）通常在 <code>parent</code> 陣列中儲存負數或特定標記。</label>
+        <label><input type="checkbox" name="q11" value="D"> D. Find(<i>i</i>) 操作是從根節點向下尋找包含元素 <i>i</i> 的子節點。</label>
+        <label><input type="checkbox" name="q11" value="E"> E. 初始狀態下若有 <i>n</i> 個元素各自獨立成集，則每個元素的 <code>parent</code> 值皆初始化為 −1。</label>
+        <div class="mcq-result" hidden></div>
+    </fieldset>
+
+    <!-- Q12 -->
+    <fieldset class="mcq" data-q="12" data-score="2" data-answer="BCE" data-explanation="簡單的 Union1 串接可能導致生成退化樹（Degenerate tree / 鏈狀樹），其 Union-Find 序列最壞時間複雜度高達 O(n<sup>2</sup>)（A 錯誤，D 錯誤）。加權聯集規則（Weighted Union）規定：若樹 i 的節點數小於樹 j 的節點數，則使 j 作為 i 的父節點，否則使 i 作為 j 的父節點（B、C 正確）。Lemma 5.5 指出使用 WeightedUnion 建立的 m 節點樹，其高度不超過 ⌊log<sub>2</sub> m⌋ + 1（E 正確）。">
+        <legend>12. 關於不相交集運算的加權聯集規則（Weighting Rule for Union），下列敘述哪些是正確的？（複選題，不倒扣）</legend>
+        <label><input type="checkbox" name="q12" value="A"> A. 未經優化的簡單 Union 運算在連續合併下，最壞時間複雜度可保持在 O(<i>n</i> log<sub>2</sub> <i>n</i>)。</label>
+        <label><input type="checkbox" name="q12" value="B"> B. 加權聯集規則會比較兩棵樹的節點數（或重量），將較小的樹連接到較大的樹根下。</label>
+        <label><input type="checkbox" name="q12" value="C"> C. 根節點儲存的負數絕對值可以用來代表該樹中的節點總數。</label>
+        <label><input type="checkbox" name="q12" value="D"> D. 加權聯集規則保證合併後的樹永遠是一棵完全二元樹。</label>
+        <label><input type="checkbox" name="q12" value="E"> E. 根據 Lemma 5.5，由加權聯集產生且含有 <i>m</i> 個節點的樹，其高度最大不會超過 ⌊log<sub>2</sub> <i>m</i>⌋ + 1。</label>
+        <div class="mcq-result" hidden></div>
+    </fieldset>
+
+    <!-- Q13 -->
+    <fieldset class="mcq" data-q="13" data-score="2" data-answer="ACE" data-explanation="摺疊規則（Collapsing Rule / Path Compression）規定：在從節點 i 到根的尋找路徑上，將遇到的所有節點之 parent 直接指向根節點（A、C 正確）。第一次執行 Find 時會將樹摺疊平坦化（B 錯誤），使得之後對該集合元素的 Find 操作只需向上跳動一步（E 正確）。D 錯誤，摺疊尋找會修改指標，並非唯讀操作。">
+        <legend>13. 關於尋找操作的摺疊規則（Collapsing Rule / 路徑壓縮），下列敘述哪些是正確的？（複選題，不倒扣）</legend>
+        <label><input type="checkbox" name="q13" value="A"> A. 摺疊規則會在執行 Find 期間，把路徑上的所有節點直接連接到根節點上。</label>
+        <label><input type="checkbox" name="q13" value="B"> B. 經過摺疊規則處理後，樹的高度會增加為原本的兩倍。</label>
+        <label><input type="checkbox" name="q13" value="C"> C. 第一次執行的 Find 操作會將整條尋找路徑「摺疊」平坦化。</label>
+        <label><input type="checkbox" name="q13" value="D"> D. 摺疊尋找（CollapsingFind）是一種完全不需要修改任何 <code>parent</code> 陣列值的唯讀演算法。</label>
+        <label><input type="checkbox" name="q13" value="E"> E. 藉由摺疊規則，後續對同一路徑上任何節點的 Find 操作只需要走訪一個鏈結即可找到根。</label>
+        <div class="mcq-result" hidden></div>
+    </fieldset>
+
+    <!-- Q14 -->
+    <fieldset class="mcq" data-q="14" data-score="2" data-answer="BCE" data-explanation="等價類問題（Equivalence Class）若有 n 個元素與 m 個等價對，初始化森林需 O(n)，執行 2m 次 Find 與最多 min(n − 1, m) 次 Union（A 錯誤，應為 2m 次 finds）。使用 WeightedUnion 與 CollapsingFind 可以大幅優化效能（B、C、E 正確）。D 錯誤，該方法空間複雜度比 Section 4.7 更省。">
+        <legend>14. 關於將 Union-Find 應用於等價類（Equivalence Class）問題的分析，下列敘述哪些是正確的？（複選題，不倒扣）</legend>
+        <label><input type="checkbox" name="q14" value="A"> A. 初始化 <i>n</i> 個獨立元素的森林需要 O(<i>n</i> log<sub>2</sub> <i>n</i>) 時間。</label>
+        <label><input type="checkbox" name="q14" value="B"> B. 若給定 <i>m</i> 個等價對，總共需要執行 2<i>m</i> 次 Find 操作。</label>
+        <label><input type="checkbox" name="q14" value="C"> C. 處理等價對時，若兩元素在不同集合則需進行 Union，在同一集合則不需處理。</label>
+        <label><input type="checkbox" name="q14" value="D"> D. 透過森林實作等價類所需的儲存空間遠大於傳統循序表格表示法。</label>
+        <label><input type="checkbox" name="q14" value="E"> E. 結合 WeightedUnion 與 CollapsingFind 可以使等價類演算法在佔用較少空間的同時維持極佳效率。</label>
+        <div class="mcq-result" hidden></div>
+    </fieldset>
+
+    <!-- Q15 -->
+    <fieldset class="mcq" data-q="15" data-score="2" data-answer="BDE" data-explanation="二元樹複製函數 copy 是透過修改 Postorder 走訪來實作，先複製左右子樹再配置根節點（A 錯誤：應用 Postorder 而非 Preorder）。測試相等的函數 equal 會檢查兩棵樹的拓樸結構與對應節點資料是否完全相同（B、D、E 正確）。C 錯誤，equal 在任一指標為空時有對應的邏輯判斷。">
+        <legend>15. 關於二元樹的複製（Copying Binary Trees）與相等性測試（Testing Equality），下列敘述哪些是正確的？（複選題，不倒扣）</legend>
+        <label><input type="checkbox" name="q15" value="A"> A. 二元樹複製函數（Program 5.6）是透過修改 Preorder 走訪演算法來完成的。</label>
+        <label><input type="checkbox" name="q15" value="B"> B. 二元樹複製函數在複製時會先遞迴複製左子樹、再右子樹，最後配置並建立根節點複本。</label>
+        <label><input type="checkbox" name="q15" value="C"> C. 測試兩棵二元樹是否相等的函數 <code>equal</code> 不需要檢查節點是否為空（NULL）。</label>
+        <label><input type="checkbox" name="q15" value="D"> D. 兩棵二元樹被視為相等（Equivalent），若且唯若它們具有相同的拓樸結構且對應節點資料相同。</label>
+        <label><input type="checkbox" name="q15" value="E"> E. 測試相等函數 <code>equal</code>（Program 5.7）利用了類似遞迴走訪的邏輯來比對左右子樹與資料。</label>
+        <div class="mcq-result" hidden></div>
+    </fieldset>
+
+    <!-- Q16 -->
+    <fieldset class="mcq" data-q="16" data-score="2" data-answer="ACE" data-explanation="命題邏輯表達式可透過布林變數與運算子 ∧ (and), ∨ (or), ¬ (not) 構建（A、C 正確）。算符優先權為 ¬ &gt; ∧ &gt; ∨（B 錯誤）。可滿足性問題（Satisfiability problem）是要找出是否存在一組變數賦值使得表達式為真（E 正確）。D 錯誤，含有 n 個變數的表達式有 2<sup>n</sup> 種可能的真假組合。">
+        <legend>16. 關於命題微積分表達式（Propositional Calculus Expressions）與可滿足性問題（Satisfiability Problem），下列敘述哪些是正確的？（複選題，不倒扣）</legend>
+        <label><input type="checkbox" name="q16" value="A"> A. 命題微積分的變數僅能保持兩種可能值：true 或 false。</label>
+        <label><input type="checkbox" name="q16" value="B"> B. 邏輯運算子的預設優先順序為 ∨ &gt; ∧ &gt; ¬。</label>
+        <label><input type="checkbox" name="q16" value="C"> C. 若 <i>x</i> 與 <i>y</i> 是表達式，則 ¬<i>x</i>、<i>x</i> ∧ <i>y</i>、<i>x</i> ∨ <i>y</i> 亦皆為表達式。</label>
+        <label><input type="checkbox" name="q16" value="D"> D. 對於含有 <i>n</i> 個變數的布林表達式，總共只有 <i>n</i><sup>2</sup> 種可能的真假賦值組合。</label>
+        <label><input type="checkbox" name="q16" value="E"> E. 可滿足性問題（Satisfiability）旨在判定是否存在至少一組變數賦值能使表達式評估為 true。</label>
+        <div class="mcq-result" hidden></div>
+    </fieldset>
+
+    <!-- Q17 -->
+    <fieldset class="mcq" data-q="17" data-score="2" data-answer="BDE" data-explanation="一般樹（General Tree）透過左小孩-右兄弟（Left Child-Right Sibling）表示法可以轉換為二元樹（A 錯誤，任意樹皆可轉）。在此表示法中，節點包含資料欄位、左小孩指標與右兄弟指標（B、D、E 正確）。C 錯誤，轉換後的二元樹度數為 2（Binary tree degree is 2）。">
+        <legend>17. 關於一般樹轉換為二元樹的「左小孩-右兄弟（Left Child-Right Sibling）」表示法，下列敘述哪些是正確的？（複選題，不倒扣）</legend>
+        <label><input type="checkbox" name="q17" value="A"> A. 只有度數為 3 的樹才能使用左小孩-右兄弟表示法。</label>
+        <label><input type="checkbox" name="q17" value="B"> B. 每個節點的結構包含一個資料欄位、一個指向其最左小孩的指標，以及一個指向其右兄弟的指標。</label>
+        <label><input type="checkbox" name="q17" value="C"> C. 轉換後得到的二元樹，其節點的最大度數（Degree）變為原樹的最大度數。</label>
+        <label><input type="checkbox" name="q17" value="D"> D. 透過此表示法，任何具有任意分岔數的一般樹或森林都能表示成二元樹。</label>
+        <label><input type="checkbox" name="q17" value="E"> E. 此方法是將一般樹的多路分支結構巧妙對應為二元樹的左子樹與右子樹鏈結。</label>
+        <div class="mcq-result" hidden></div>
+    </fieldset>
+
+    <!-- Q18 -->
+    <fieldset class="mcq" data-q="18" data-score="2" data-answer="ACE" data-explanation="非遞迴 Inorder 走訪（Iterative inorder）利用 Stack 模擬遞迴（A、C 正確）。其時間複雜度為 O(n)，因為每個節點進出 Stack 各一次（E 正確）。B 錯誤，空間複雜度為 O(n) 最壞情況（歪斜樹）而非 O(1)。D 錯誤，走訪順序為 LVR。">
+        <legend>18. 關於非遞迴 Inorder 走訪（Iterative Inorder, Program 5.4）的效能與實作，下列敘述哪些是正確的？（複選題，不倒扣）</legend>
+        <label><input type="checkbox" name="q18" value="A"> A. 演算法使用堆疊（Stack）來明確模擬遞迴呼叫的行為。</label>
+        <label><input type="checkbox" name="q18" value="B"> B. 此非遞迴實作的空間複雜度在任何情況下皆為常數 O(1)。</label>
+        <label><input type="checkbox" name="q18" value="C"> C. 時間複雜度為 O(<i>n</i>)，因為樹中的每一個節點皆被推入與彈出堆疊剛好一次。</label>
+        <label><input type="checkbox" name="q18" value="D"> D. 迴圈內部的執行順序會優先訪問右子樹再訪問根與左子樹。</label>
+        <label><input type="checkbox" name="q18" value="E"> E. 空間複雜度最壞情況下為 O(<i>n</i>)（發生在樹為完全歪斜樹時，與樹高成正比）。</label>
+        <div class="mcq-result" hidden></div>
+    </fieldset>
+
+    <!-- Q19 -->
+    <fieldset class="mcq" data-q="19" data-score="2" data-answer="BCE" data-explanation="層序走訪（Level-order traversal, Program 5.5）需要使用 Queue 來依序存放各層節點（A 錯誤，應為 Queue；B 正確）。其會先訪問根，再依序訪問左小孩與右小孩，逐層由左至右（C、E 正確）。D 錯誤，層序走訪不使用 Stack。">
+        <legend>19. 關於二元樹的層序走訪（Level-order Traversal, Program 5.5），下列敘述哪些是正確的？（複選題，不倒扣）</legend>
+        <label><input type="checkbox" name="q19" value="A"> A. 層序走訪必須使用堆疊（Stack）資料結構才能正確運作。</label>
+        <label><input type="checkbox" name="q19" value="B"> B. 層序走訪必須使用佇列（Queue）資料結構來記錄待訪問的節點。</label>
+        <label><input type="checkbox" name="q19" value="C"> C. 走訪順序是從根節點開始，由上到下、由左至右逐層訪問所有節點。</label>
+        <label><input type="checkbox" name="q19" value="D"> D. 每當從佇列中刪除一個節點時，會立即將其左右小孩推入堆疊中。</label>
+        <label><input type="checkbox" name="q19" value="E"> E. 演算法在遇到空樹指標時會直接返回，若佇列空則結束迴圈。</label>
+        <div class="mcq-result" hidden></div>
+    </fieldset>
+
+    <!-- Q20 -->
+    <fieldset class="mcq" data-q="20" data-score="2" data-answer="BDE" data-explanation="合併 k 個有序序列的 straightforward 方法需要 k − 1 次比較（A 錯誤，B 正確）。使用選擇樹（Selection tree）的比較次數可降至 ⌈log<sub>2</sub> k⌉ + 1（C 錯誤，D 正確）。總合併時間為 O(n log<sub>2</sub> k)（E 正確）。">
+        <legend>20. 關於合併 <i>k</i> 個有序序列（Runs）與選擇樹的效率分析，下列敘述哪些是正確的？（複選題，不倒扣）</legend>
+        <label><input type="checkbox" name="q20" value="A"> A. 直接合併（Straightforward）<i>k</i> 個序列每次選出最小元素需要 <i>k</i> 次比較。</label>
+        <label><input type="checkbox" name="q20" value="B"> B. 直接合併（Straightforward）每次選出最小元素需要 <i>k</i> − 1 次比較。</label>
+        <label><input type="checkbox" name="q20" value="C"> C. 使用選擇樹（Selection tree）進行合併，每次重組的比較次數為 <i>k</i> log<sub>2</sub> <i>k</i>。</label>
+        <label><input type="checkbox" name="q20" value="D"> D. 使用選擇樹進行合併，每次重組（Restructure）的比較次數約為 ⌈log<sub>2</sub> <i>k</i>⌉ + 1。</label>
+        <label><input type="checkbox" name="q20" value="E"> E. 含有 <i>n</i> 個總元素的 <i>k</i> 路合併，使用選擇樹的總合併時間為 O(<i>n</i> log<sub>2</sub> <i>k</i>)。</label>
+        <div class="mcq-result" hidden></div>
+    </fieldset>
+
+    <!-- Q21 -->
+    <fieldset class="mcq" data-q="21" data-score="2" data-answer="ACE" data-explanation="導線二元樹尋找 Inorder 後繼的函數 insucc：若 right_thread 為 TRUE，則後繼直接就是 right_child（A 正確，B 錯誤）。若 right_thread 為 FALSE，則後繼為右子樹中最左邊的節點（沿著 left_child 一路往下直到 left_thread 為 TRUE）（C、E 正確，D 錯誤）。">
+        <legend>21. 關於導線二元樹尋找 Inorder 後繼節點的函數 <code>insucc</code>，下列敘述哪些是正確的？（複選題，不倒扣）</legend>
+        <label><input type="checkbox" name="q21" value="A"> A. 若節點的 <code>right_thread</code> 為 TRUE，則其 Inorder 後繼直接由 <code>right_child</code> 指標給出。</label>
+        <label><input type="checkbox" name="q21" value="B"> B. 若節點的 <code>right_thread</code> 為 TRUE，代表其右小孩是真正的子樹根節點。</label>
+        <label><input type="checkbox" name="q21" value="C"> C. 若節點的 <code>right_thread</code> 為 FALSE，其 Inorder 後繼位於其右子樹中。</label>
+        <label><input type="checkbox" name="q21" value="D"> D. 當 <code>right_thread</code> 為 FALSE 時，尋找後繼必須循著右小孩一路往右下走到底。</label>
+        <label><input type="checkbox" name="q21" value="E"> E. 當 <code>right_thread</code> 為 FALSE 時，必須從右小孩出發，不斷向左尋找（沿 <code>left_child</code>）直到遇到 <code>left_thread == TRUE</code> 為止。</label>
+        <div class="mcq-result" hidden></div>
+    </fieldset>
+
+    <!-- Q22 -->
+    <fieldset class="mcq" data-q="22" data-score="2" data-answer="ACD" data-explanation="Max Heap 插入演算法：新元素先放在樹的底部（陣列最後一個位置 n = n + 1），然後執行 upheap（向上浮動）或 parent sink（父節點下沉交換），直到滿足 Max Heap 條件（A、C、D 正確）。B 錯誤，新元素不是直接加在根。E 錯誤，複雜度為 O(log<sub>2</sub> n)。">
+        <legend>22. 關於 Max Heap 的插入演算法（<code>insert_max_heap</code>, Program 5.13），下列敘述哪些是正確的？（複選題，不倒扣）</legend>
+        <label><input type="checkbox" name="q22" value="A"> A. 新插入的元素最初會被放置在完全二元樹的下一個可用位置（即樹的最後一個葉節點）。</label>
+        <label><input type="checkbox" name="q22" value="B"> B. 新插入的元素會直接置於根節點（Root），再將原根節點往下推擠。</label>
+        <label><input type="checkbox" name="q22" value="C"> C. 演算法透過向上調整（upheap / item upheap）機制，將新鍵值與其父節點比較並向上交換。</label>
+        <label><input type="checkbox" name="q22" value="D"> D. 當新鍵值大於父節點時，父節點值會被下移（parent sink），直到根節點或小於父節點為止。</label>
+        <label><input type="checkbox" name="q22" value="E"> E. 插入操作的時間複雜度在最壞情況下為線性時間 O(<i>n</i>)。</label>
+        <div class="mcq-result" hidden></div>
+    </fieldset>
+
+    <!-- Q23 -->
+    <fieldset class="mcq" data-q="23" data-score="2" data-answer="BCE" data-explanation="BST 插入節點函數 insert_node：若數值已在樹中則不作處理（A 錯誤）。若樹為空或經 modified_search 找到對應插入點，則配置新節點並正確設定左右指標為 NULL（B、C、E 正確）。D 錯誤，新節點總是作為葉節點（Leaf）插入，不會插入在中間強行推移其他內部節點。">
+        <legend>23. 關於二元搜尋樹的插入演算法（<code>insert_node</code>），下列敘述哪些是正確的？（複選題，不倒扣）</legend>
+        <label><input type="checkbox" name="q23" value="A"> A. 若欲插入的數值已經存在於 BST 中，演算法會複製一個相同數值的節點並插入。</label>
+        <label><input type="checkbox" name="q23" value="B"> B. 演算法會先透過 <code>modified_search</code> 尋找適當的插入位置。</label>
+        <label><input type="checkbox" name="q23" value="C"> C. 新配置的節點其左右小孩指標（<code>left_child</code> 與 <code>right_child</code>）會被初始化為 NULL。</label>
+        <label><input type="checkbox" name="q23" value="D"> D. 新節點可能會被插入到樹的中間層，並自動將原本的子樹向下推移。</label>
+        <label><input type="checkbox" name="q23" value="E"> E. 如果初始樹為空（<code>*node</code> 為 NULL），則新節點會直接成為樹的根節點。</label>
+        <div class="mcq-result" hidden></div>
+    </fieldset>
+
+    <!-- Q24 -->
+    <fieldset class="mcq" data-q="24" data-score="2" data-answer="ABD" data-explanation="二元樹採用陣列表示法的缺點：最壞情況（如歪斜樹）浪費大量空間（A 正確）。在樹中間插入或刪除節點需要移動大量陣列元素以維持層級對應（B、D 正確）。C 錯誤，陣列表示不需要額外的指標空間。E 錯誤，完全二元樹使用陣列表示非常高效且不浪費空間。">
+        <legend>24. 關於二元樹採用陣列（循序儲存）表示法的缺點，下列敘述哪些是正確的？（複選題，不倒扣）</legend>
+        <label><input type="checkbox" name="q24" value="A"> A. 在最壞情況下（例如深度為 <i>k</i> 的歪斜樹），會造成大量的記憶體空間浪費。</label>
+        <label><input type="checkbox" name="q24" value="B"> B. 從樹的中間插入或刪除節點時，可能需要搬移大量的節點以維持索引對應關係。</label>
+        <label><input type="checkbox" name="q24" value="C"> C. 陣列表示法需要額外儲存大量的左右指標，導致空間開銷高於鏈結表示法。</label>
+        <label><input type="checkbox" name="q24" value="D"> D. 對於非完全二元樹或稀疏樹，陣列中許多索引位置將呈現空白或未利用狀態。</label>
+        <label><input type="checkbox" name="q24" value="E"> E. 陣列表示法完全無法支援任何二元樹的走訪操作。</label>
+        <div class="mcq-result" hidden></div>
+    </fieldset>
+
+    <!-- Q25 -->
+    <fieldset class="mcq" data-q="25" data-score="2" data-answer="BDE" data-explanation="不相交集（Disjoint Set）初始化時，若有 n 個元素（編號 0 到 n − 1），每個元素各自獨立，則其 parent 陣列全部初始化為 −1（B、E 正確）。合併兩個集合 Union1(i, j) 的基礎操作是將其中一個根的 parent 設為另一個根（D 正確）。A 錯誤，初始 parent 不是 0。C 錯誤，根節點的 parent 儲存負數或特徵值，非 1。">
+        <legend>25. 關於不相交集（Disjoint Sets）的初始化與基礎 Union 運算（<code>Union1</code>），下列敘述哪些是正確的？（複選題，不倒扣）</legend>
+        <label><input type="checkbox" name="q25" value="A"> A. 初始化時，所有元素的 <code>parent</code> 陣列值皆應設為 0。</label>
+        <label><input type="checkbox" name="q25" value="B"> B. 初始化時，若有 <i>n</i> 個獨立元素（0 到 <i>n</i> − 1），其 <code>parent</code> 陣列的每個元素皆設為 −1。</label>
+        <label><input type="checkbox" name="q25" value="C"> C. 在樹狀表示法中，獨立根節點的 <code>parent</code> 欄位永遠保持為正整數 1。</label>
+        <label><input type="checkbox" name="q25" value="D"> D. 基本的 <code>Union1(i, j)</code> 運算（未加權）可以透過將根 <i>i</i> 的 <code>parent</code> 設為 <i>j</i> 來完成。</label>
+        <label><input type="checkbox" name="q25" value="E"> E. 未經加權與路徑壓縮優化的 Union-Find 序列操作，最壞情況下的時間複雜度可達到 O(<i>n</i><sup>2</sup>)。</label>
+        <div class="mcq-result" hidden></div>
+    </fieldset>
+
+    <!-- 乙、申論題 -->
+    <div class="section-title">乙、申論題（共 6 題，合計 50 分；不自動批改，請作答後點擊交卷以檢視內容並複製交由 AI 批閱）</div>
+
+    <!-- Essay 1 -->
+    <section class="essay" data-q="1" data-score="8">
+        <h3>1.（8%）Max Heap 插入追蹤</h3>
+        <div class="prompt">
+            給定一個包含 5 個元素的 Max Heap，其陣列表示為 <code>heap[1..5] = [20, 15, 12, 14, 10]</code>。<br>
+            當我們執行 <code>insert_max_heap(21, &amp;n)</code>（即插入新鍵值 21，此時 <code>*n</code> 變為 6）時：<br>
+            請寫出：(1) 新元素暫時放置的位置與初始索引；(2) 逐步向上調整（upheap / parent sink）的過程與每次交換後的陣列狀態；(3) 最終插入完成後的 Max Heap 陣列內容。
+        </div>
+        <textarea class="essay-input" name="essay1" rows="6" placeholder="請在此作答..."></textarea>
+        <div class="essay-answer" hidden></div>
+    </section>
+
+    <!-- Essay 2 -->
+    <section class="essay" data-q="2" data-score="8">
+        <h3>2.（8%）二元樹走訪序列</h3>
+        <div class="prompt">
+            考慮課件中算術表達式對應的二元樹（<code>+</code> 為根，左子樹為 <code>*</code>，右子樹為 <code>E</code> 等），若一棵二元樹的中序走訪（Inorder）結果為 <code>A / B * C * D + E</code>，前序走訪（Preorder）結果為 <code>+ * * / A B C D E</code>：<br>
+            請推導並寫出該二元樹的：(1) 後序走訪（Postorder）序列；(2) 層序走訪（Level-order）序列；(3) 說明後序走訪對應到何種運算表達式形式。
+        </div>
+        <textarea class="essay-input" name="essay2" rows="6" placeholder="請在此作答..."></textarea>
+        <div class="essay-answer" hidden></div>
+    </section>
+
+    <!-- Essay 3 -->
+    <section class="essay" data-q="3" data-score="8">
+        <h3>3.（8%）導線二元樹後繼函數與右插入</h3>
+        <div class="prompt">
+            在導線二元樹（Threaded Binary Tree）中：<br>
+            (1) 試說明當尋找節點後繼的函數 <code>insucc(tree)</code> 遇到該節點的 <code>right_thread</code> 為 FALSE 時，其演算法如何利用左小孩鏈結（<code>left_child</code>）找到正確的 Inorder 後繼？<br>
+            (2) 試簡述在導線二元樹中將 <code>child</code> 插入為 <code>parent</code> 之右小孩時（Second Case，當 <code>parent</code> 原本已有右子樹），需要調整哪些指標與導線旗標？
+        </div>
+        <textarea class="essay-input" name="essay3" rows="6" placeholder="請在此作答..."></textarea>
+        <div class="essay-answer" hidden></div>
+    </section>
+
+    <!-- Essay 4 -->
+    <section class="essay" data-q="4" data-score="9">
+        <h3>4.（9%）不相交集之加權聯集與摺疊尋找追蹤</h3>
+        <div class="prompt">
+            假設初始時有 8 個獨立元素（0 至 7），其 <code>parent</code> 陣列初始化為 <code>[-1, -1, -1, -1, -1, -1, -1, -1]</code>。<br>
+            依序執行以下操作：<br>
+            1. <code>weightedUnion(0, 1)</code>、<code>weightedUnion(2, 3)</code>、<code>weightedUnion(4, 5)</code>、<code>weightedUnion(6, 7)</code><br>
+            2. <code>weightedUnion(0, 2)</code>、<code>weightedUnion(4, 6)</code><br>
+            3. <code>weightedUnion(0, 4)</code><br>
+            請畫出或寫出最後形成的樹狀結構（或 <code>parent</code> 陣列內容），並說明當執行 <code>find2(7)</code> 觸發摺疊規則（Collapsing Rule）後，節點 7 到根的鏈結產生了什麼變化。
+        </div>
+        <textarea class="essay-input" name="essay4" rows="6" placeholder="請在此作答..."></textarea>
+        <div class="essay-answer" hidden></div>
+    </section>
+
+    <!-- Essay 5 -->
+    <section class="essay" data-q="5" data-score="9">
+        <h3>5.（9%）二元搜尋樹（BST）刪除操作分析</h3>
+        <div class="prompt">
+            在二元搜尋樹（BST）的刪除操作中，共需考慮哪三種主要情況？特別針對「刪除具有兩個小孩的節點（Case 3）」：<br>
+            (1) 說明其核心處理策略（替代候選人如何挑選？）；<br>
+            (2) 結合課件範例（例如刪除包含左右子樹的節點 60），說明以左子樹最大元素或右子樹最小元素替代時，如何確保刪除後依然維持 BST 的性質。
+        </div>
+        <textarea class="essay-input" name="essay5" rows="6" placeholder="請在此作答..."></textarea>
+        <div class="essay-answer" hidden></div>
+    </section>
+
+    <!-- Essay 6 -->
+    <section class="essay" data-q="6" data-score="8">
+        <h3>6.（8%）選擇樹（Winner Tree）之合併效能分析</h3>
+        <div class="prompt">
+            假設我們有 <i>k</i> 個有序序列（runs）需要合併為單一有序序列，總元素個數為 <i>n</i>：<br>
+            (1) 相比於直觀法（Straightforward）需要 <i>k</i> − 1 次比較，為什麼贏家樹（Winner Tree）能將每次重建時間降至 ⌈log<sub>2</sub> <i>k</i>⌉ + 1？<br>
+            (2) 試寫出使用贏家樹進行多路合併的 setup 時間、restructure 時間與總時間（Total Time）的漸近複雜度公式。
+        </div>
+        <textarea class="essay-input" name="essay6" rows="6" placeholder="請在此作答..."></textarea>
+        <div class="essay-answer" hidden></div>
+    </section>
+
+    <div class="controls">
+        <button type="button" id="submit-btn" onclick="submitExam()">交卷並批改複選題</button>
+        <button type="button" id="copy-essay" onclick="copyEssay()" hidden>一鍵複製申論作答</button>
+    </div>
+
+</form>
+
+<script>
+function gradeMCQ() {
+    let total = 0;
+
+    document.querySelectorAll(".mcq").forEach((fs) => {
+        const score = Number(fs.dataset.score || 2);
+        const answerStr = (fs.dataset.answer || "").toUpperCase();
+        const answerSet = new Set(answerStr.split(""));
+
+        const selectedArr = Array.from(fs.querySelectorAll('input[type="checkbox"]:checked'))
+            .map(cb => cb.value.toUpperCase());
+        const selectedSet = new Set(selectedArr);
+
+        let got = 0;
+        let wrongCount = 0;
+        let resultText = "";
+
+        if (selectedSet.size === 0) {
+            got = 0;
+            resultText = "未作答";
+        } else {
+            answerSet.forEach(v => {
+                if (!selectedSet.has(v)) wrongCount++;
+            });
+            selectedSet.forEach(v => {
+                if (!answerSet.has(v)) wrongCount++;
+            });
+
+            const penalty = wrongCount * (score / 5);
+            got = Math.max(0, score - penalty);
+            resultText = wrongCount === 0 ? "答對" : "部分正確";
+        }
+
+        total += got;
+
+        fs.querySelectorAll("input").forEach(cb => {
+            cb.disabled = true;
+        });
+
+        const result = fs.querySelector(".mcq-result");
+        result.hidden = false;
+        
+        // 使用 innerHTML 讓解析中的上下標標籤正常渲染
+        result.innerHTML = 
+            `<strong>得分：${Number(got.toFixed(1))} / ${score}</strong><br>` +
+            `你的答案：${selectedArr.length ? selectedArr.join(", ") : "未作答"}<br>` +
+            `正確答案：${answerStr.split("").join(", ")}<br>` +
+            `錯誤選項數：${selectedSet.size === 0 ? "—" : wrongCount}<br>` +
+            `結果：${resultText}<br>` +
+            `解析：${fs.dataset.explanation || ""}`;
+    });
+
+    const totalEl = document.querySelector("#mcq-total");
+    if (totalEl) {
+        totalEl.textContent = `複選題得分：${Number(total.toFixed(1))} / 50`;
+    }
+    
+    document.querySelector("#score-banner").hidden = false;
+}
+
+function renderEssaysReadOnly() {
+    document.querySelectorAll(".essay").forEach((sec) => {
+        const ta = sec.querySelector(".essay-input");
+        const answerBox = sec.querySelector(".essay-answer");
+        const value = ta.value.trim();
+
+        answerBox.textContent = value || "（未作答）";
+        answerBox.hidden = false;
+        ta.hidden = true;
+    });
+}
+
+function submitExam() {
+    if (!confirm("確定要交卷嗎？交卷後複選題將進行自動批改，且無法再修改答案。")) {
+        return;
+    }
+    gradeMCQ();
+    renderEssaysReadOnly();
+
+    const copyBtn = document.querySelector("#copy-essay");
+    if (copyBtn) copyBtn.hidden = false;
+
+    const submitBtn = document.querySelector("#submit-btn");
+    submitBtn.disabled = true;
+    submitBtn.textContent = "已交卷";
+    
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+}
+
+function collectEssayText() {
+    const parts = [];
+    parts.push("【申論題作答】資料結構期中評量（第五章）");
+    parts.push("配分：共 50 分");
+    parts.push("");
+    parts.push("請依各題配分批閱，指出正確點、錯誤點與改進建議。");
+    parts.push("");
+
+    document.querySelectorAll(".essay").forEach((sec) => {
+        const no = sec.dataset.q;
+        const score = sec.dataset.score;
+        const title = sec.querySelector("h3").textContent.trim();
+        const answer = sec.querySelector(".essay-answer")?.textContent.trim() || "（未作答）";
+
+        parts.push(`${no}.（${score}%）${title}`);
+        parts.push("作答：");
+        parts.push(answer);
+        parts.push("");
+    });
+
+    return parts.join("\n");
+}
+
+async function copyEssay() {
+    const text = collectEssayText();
+
+    try {
+        await navigator.clipboard.writeText(text);
+    } catch (e) {
+        const ta = document.createElement("textarea");
+        ta.value = text;
+        document.body.appendChild(ta);
+        ta.select();
+        document.execCommand('copy');
+        ta.remove();
+    }
+
+    const btn = document.querySelector("#copy-essay");
+    const old = btn.textContent;
+    btn.textContent = "已複製";
+    setTimeout(() => {
+        btn.textContent = old;
+    }, 1500);
+}
+</script>
+
+</body>
+</html>

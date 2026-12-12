@@ -1,0 +1,466 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>資料結構複選題測驗 · 作答與檢討</title>
+    <style>
+        * {
+            box-sizing: border-box;
+            font-family: 'Segoe UI', 'Noto Sans TC', system-ui, sans-serif;
+        }
+        body {
+            background: #f4f7fb;
+            margin: 0;
+            padding: 2rem 1rem;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+        }
+        .container {
+            max-width: 1000px;
+            width: 100%;
+            background: white;
+            border-radius: 28px;
+            box-shadow: 0 20px 40px rgba(0,20,50,0.08);
+            padding: 2rem 2rem 1.5rem;
+        }
+        h1 {
+            font-size: 1.9rem;
+            font-weight: 600;
+            margin: 0 0 0.25rem 0;
+            color: #0b2b4a;
+            letter-spacing: -0.5px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+        .subhead {
+            color: #4a5f73;
+            margin-bottom: 2rem;
+            font-size: 0.98rem;
+            border-left: 4px solid #3b82f6;
+            padding-left: 1rem;
+            background: #f0f7ff;
+            border-radius: 0 10px 10px 0;
+            padding: 0.7rem 1rem;
+        }
+        .question-card {
+            background: #ffffff;
+            border: 1px solid #e2eaf2;
+            border-radius: 18px;
+            padding: 1.4rem 1.6rem 1.2rem;
+            margin-bottom: 1.2rem;
+            transition: box-shadow 0.15s, border-color 0.2s;
+        }
+        .question-card:hover {
+            border-color: #b9d4f0;
+            box-shadow: 0 4px 14px rgba(59,130,246,0.06);
+        }
+        .q-title {
+            font-weight: 600;
+            font-size: 1.12rem;
+            color: #0e2e4a;
+            margin-bottom: 0.8rem;
+            display: flex;
+            gap: 8px;
+        }
+        .q-title .num {
+            background: #dbeafe;
+            color: #1e4a8c;
+            border-radius: 40px;
+            padding: 0.05rem 0.8rem;
+            font-size: 0.9rem;
+            font-weight: 600;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            white-space: nowrap;
+            height: 26px;
+        }
+        .options {
+            display: flex;
+            flex-direction: column;
+            gap: 0.6rem;
+            margin: 0.6rem 0 0.2rem;
+        }
+        .option-item {
+            display: flex;
+            align-items: flex-start;
+            gap: 10px;
+            background: #f9fcff;
+            border-radius: 12px;
+            padding: 0.6rem 0.9rem;
+            border: 1px solid transparent;
+            transition: background 0.15s, border-color 0.1s;
+            cursor: pointer;
+        }
+        .option-item:hover {
+            background: #edf5fe;
+            border-color: #c5ddf8;
+        }
+        .option-item input[type="checkbox"] {
+            margin-top: 3px;
+            width: 18px;
+            height: 18px;
+            accent-color: #2563eb;
+            cursor: pointer;
+            flex-shrink: 0;
+        }
+        .option-text {
+            font-size: 0.97rem;
+            color: #1f3a57;
+            line-height: 1.5;
+            word-break: break-word;
+            cursor: pointer;
+            flex: 1;
+        }
+        .option-text strong {
+            color: #0b2b4a;
+            font-weight: 600;
+        }
+        .actions {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 1rem;
+            justify-content: space-between;
+            align-items: center;
+            margin-top: 2rem;
+            padding-top: 1.5rem;
+            border-top: 1px solid #d7e3ef;
+        }
+        .btn-group {
+            display: flex;
+            gap: 1rem;
+            flex-wrap: wrap;
+        }
+        button {
+            background: white;
+            border: 1.5px solid #b9cee8;
+            padding: 0.7rem 1.8rem;
+            border-radius: 40px;
+            font-size: 1rem;
+            font-weight: 500;
+            color: #1d4b7c;
+            cursor: pointer;
+            transition: background 0.15s, border-color 0.15s, box-shadow 0.1s;
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            white-space: nowrap;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.02);
+        }
+        button.primary {
+            background: #1e4b8c;
+            border-color: #1e4b8c;
+            color: white;
+            box-shadow: 0 6px 14px rgba(30,75,140,0.2);
+        }
+        button.primary:hover {
+            background: #123a6b;
+            border-color: #123a6b;
+        }
+        button:hover {
+            background: #eaf2fd;
+            border-color: #8bb2dd;
+        }
+        button.primary:hover {
+            background: #123a6b;
+        }
+        .copy-status {
+            font-size: 0.9rem;
+            color: #1e7a4b;
+            background: #e4f5ea;
+            padding: 0.4rem 1rem;
+            border-radius: 40px;
+            opacity: 0;
+            transition: opacity 0.25s;
+            font-weight: 500;
+        }
+        .copy-status.show {
+            opacity: 1;
+        }
+        .footer-note {
+            font-size: 0.82rem;
+            color: #6b7e92;
+            text-align: right;
+            margin-top: 1rem;
+        }
+        .clear-btn {
+            background: transparent;
+            border: 1.5px solid #d0ddea;
+            color: #41678b;
+        }
+        .clear-btn:hover {
+            background: #f0f5fc;
+            border-color: #a0b8d0;
+        }
+        @media (max-width: 550px) {
+            .container { padding: 1.5rem 1rem; }
+            .q-title { flex-direction: column; gap: 4px; }
+            .actions { flex-direction: column; align-items: stretch; }
+            .btn-group { justify-content: stretch; }
+            button { flex: 1; justify-content: center; }
+        }
+    </style>
+</head>
+<body>
+<div class="container">
+    <h1>📋 資料結構複選題測驗</h1>
+    <div class="subhead">
+        共 25 題 · 每題 4 分 · 勾選你認為正確的選項，完成後點擊「一鍵複製」把答案貼給我檢討
+    </div>
+
+    <div id="quiz-container"></div>
+
+    <div class="actions">
+        <div class="btn-group">
+            <button class="primary" id="copyBtn">📎 一鍵複製答案</button>
+            <button class="clear-btn" id="clearBtn">🗑️ 清除全部</button>
+        </div>
+        <div id="copyStatus" class="copy-status">✅ 已複製！貼上給我吧</div>
+    </div>
+    <div class="footer-note">點選選項即可勾選 · 複製後直接貼上對話框</div>
+</div>
+
+<script>
+    // ---------- 題庫資料 (25題) ----------
+    const questions = [
+        { id: 1, text: "關於「雙向鏈結串列 (Doubly Linked Lists)」，下列敘述哪些是正確的？", options: [
+            { letter: 'A', text: "每個節點至少包含三個欄位：左連結 (llink)、資料 (item) 和右連結 (rlink)。" },
+            { letter: 'B', text: "在雙向環狀串列中插入或刪除節點時，只需修改相鄰節點的一個指標方向即可，比單向串列簡單。" },
+            { letter: 'C', text: "它解決了單向鏈結串列只能朝單一方向移動的缺點。" },
+            { letter: 'D', text: "在雙向鏈結串列中，若指標 ptr 指向任意一個節點，則 ptr→llink→rlink 必定等於 ptr。" }
+        ]},
+        { id: 2, text: "關於稀疏矩陣的乘法運算 (Matrix Multiplication) 效能分析，下列哪些敘述正確？", options: [
+            { letter: 'A', text: "若 A 為 m × n 的矩陣且 B 為 n × p 的矩陣，其乘積矩陣 D 的維度會是 m × p。" },
+            { letter: 'B', text: "在任何最差情況下，稀疏矩陣相乘演算法 O(cols_b×total_a+rows_a×total_b) 的執行時間皆保證比標準二維陣列乘法來得快。" },
+            { letter: 'C', text: "若直接使用標準的二維陣列進行矩陣乘法，時間複雜度為 O(rows_a×cols_a×cols_b)。" },
+            { letter: 'D', text: "為了簡化稀疏矩陣相乘中尋找欄位元素的困難，可以先將矩陣 B 進行轉置，使同一行的元素連續存放。" }
+        ]},
+        { id: 3, text: "關於「佇列 (Queue)」的特性，下列敘述何者正確？", options: [
+            { letter: 'A', text: "作業系統中的工作排程 (Job scheduling) 常使用佇列來管理等待執行的工作。" },
+            { letter: 'B', text: "依序將 A, B, C, D, E 加入佇列後，第一個被刪除的元素會是 A。" },
+            { letter: 'C', text: "佇列是一種先進先出 (First-In-First-Out, FIFO) 的資料結構。" },
+            { letter: 'D', text: "佇列的加入 (insertion) 操作發生在「front」，刪除 (deletion) 發生在「rear」。" }
+        ]},
+        { id: 4, text: "欲將中序式 6 / 2 - 3 + 4 * 2 轉換為後序式，下列步驟與結果何者正確？", options: [
+            { letter: 'A', text: "轉換後的後序式為 6 2 / 3 4 2 * + -。" },
+            { letter: 'B', text: "轉換後的後序式為 6 2 / 3 - 4 2 * +。" },
+            { letter: 'C', text: "若使用完全括號法 (Fully parenthesize)，第一步可寫為 (((6 / 2) - 3) + (4 * 2))。" },
+            { letter: 'D', text: "在中序式與後序式中，運算元 (operands) 出現的順序是一模一樣的。" }
+        ]},
+        { id: 5, text: "綜合探討演算法的時間與空間複雜度 (Complexity) 以及資料結構的操作特性，下列敘述哪些正確？", options: [
+            { letter: 'A', text: "遞迴 (Recursive) 演算法相較於反覆運算 (Iterative) 版本，通常需要額外的系統堆疊 (system stack) 空間來儲存執行時的活動紀錄，因此空間複雜度較高。" },
+            { letter: 'B', text: "在連續記憶體配置的循序一維陣列中，於特定位置插入或刪除元素時，最差情況下需要 O(n) 的時間來搬移資料。" },
+            { letter: 'C', text: "若要釋放一個具有標頭節點 (head node) 的環狀鏈結串列，並將其交還給可用空間串列 (avail list)，必須逐一走訪每個節點，時間複雜度為 O(n)。" },
+            { letter: 'D', text: "稀疏矩陣的「快速轉置演算法 (Fast Transpose)」藉由空間換取時間的策略，將轉置的時間複雜度從 O(columns×elements) 改善至 O(columns+elements)。" }
+        ]},
+        { id: 6, text: "在使用單向鏈結串列來表示多項式 (Polynomials) 時，例如 5x³+3x²+2x+7，下列敘述哪些是正確的？", options: [
+            { letter: 'A', text: "每個節點通常會包含係數(coefficient)、指數(exponent) 以及指向下一個項的指標(pointer)。" },
+            { letter: 'B', text: "為了方便處理，通常會將指數(exponents)按照遞減的順序排列(即eₘ₋₁>eₘ₋₂>…>e₀)。" },
+            { letter: 'C', text: "實作多項式加法時，若兩個項的指數相同，會將其係數相加，若相加結果不為 0，則建立一個新節點加入結果中。" },
+            { letter: 'D', text: "多項式加法演算法的時間複雜度為O(m×n)，其中m和n分別為兩個多項式的項數。" }
+        ]},
+        { id: 7, text: "在 C 語言中，關於指標 (Pointers) 的操作與注意事項，下列敘述哪些是正確的？", options: [
+            { letter: 'A', text: "* 是取址運算子 (address operator)，用於取得變數的記憶體位址。" },
+            { letter: 'B', text: "& 是反參考運算子 (dereferencing operator)，用於取得指標所指向之位址的值。" },
+            { letter: 'C', text: "為了安全起見，當指標沒有指向任何實際物件時，應將其設定為 NULL。" },
+            { letter: 'D', text: "使用 malloc 分配記憶體後，若不再需要該記憶體，必須使用 free 函數將其釋放回系統，以避免記憶體浪費。" }
+        ]},
+        { id: 8, text: "假設使用一維陣列 queue[MAX_QUEUE_SIZE] 且以「線性 (sequential)」方式實作佇列，並使用 front 和 rear 兩個變數（初始值皆為 -1），下列敘述何者正確？", options: [
+            { letter: 'A', text: "rear 指向目前佇列的最後一個元素。" },
+            { letter: 'B', text: "即使 rear == MAX_QUEUE_SIZE - 1，陣列的左端（front 之前）仍可能有可用空間，但需要花費 O(MAX_QUEUE_SIZE) 的時間進行資料搬移 (shifting) 才能繼續加入元素。" },
+            { letter: 'C', text: "判斷佇列是否為空的條件是 front == rear。" },
+            { letter: 'D', text: "當 rear == MAX_QUEUE_SIZE - 1 時，代表陣列的右端已滿。" }
+        ]},
+        { id: 9, text: "當我們需要表示多個堆疊 (Stacks) 和佇列 (Queues) 時，使用「動態連結串列 (Dynamically Linked Stacks and Queues)」的優點有哪些？", options: [
+            { letter: 'A', text: "只要系統還有可用的記憶體，就可以繼續進行運算與新增資料。" },
+            { letter: 'B', text: "不需要為了騰出空間而搬移堆疊或佇列中的資料。" },
+            { letter: 'C', text: "對於連結堆疊(Linked Stack)，可以很容易地從top端加入或刪除節點。" },
+            { letter: 'D', text: "對於連結佇列(Linked queue)，可以很容易地從front端加入節點，並從rear端刪除節點。" }
+        ]},
+        { id: 10, text: "關於「單向鏈結串列 (Singly Linked Lists)」的特性，下列敘述哪些是正確的？", options: [
+            { letter: 'A', text: "每個節點通常包含資料欄位 (Data Field) 與連結欄位 (Link Field)。" },
+            { letter: 'B', text: "每一次執行程式時，節點在記憶體中的位置可能會改變。" },
+            { letter: 'C', text: "鏈結串列中的節點 (nodes) 必須儲存在連續的記憶體位置中。" },
+            { letter: 'D', text: "若指標 ptr 指向串列的第一個節點，我們可以使用 ptr→link 來存取第二個節點。" }
+        ]},
+        { id: 11, text: "關於結構 (Structures) 與聯合 (Unions) 的特性比較，下列哪些敘述正確？", options: [
+            { letter: 'A', text: "結構 (Structure) 可以將不同型別的資料項目 (data items) 群組在同一個變數中。" },
+            { letter: 'B', text: "結構在記憶體儲存時，會為了內部元件的對齊(aligned)需求而產生填充(padding)的空間。" },
+            { letter: 'C', text: "在任何給定的時間點，聯合 (Union) 內部可以讓所有的欄位同時保持活躍(active)狀態。" },
+            { letter: 'D', text: "聯合 (Union) 的所有欄位在記憶體中必須共用相同的記憶體空間。" }
+        ]},
+        { id: 12, text: "關於「可用空間串列 (Available List)」的維護機制，下列敘述哪些是正確的？", options: [
+            { letter: 'A', text: "它的目的是將不再使用的節點串接起來，以便未來可以重複使用，從而減少呼叫 malloc 和 free 的次數。" },
+            { letter: 'B', text: "只有當 Available List 為空時，才需要呼叫 malloc 來配置新的記憶體空間。" },
+            { letter: 'C', text: "當需要新節點時，會優先檢查 Available List 是否為空，若不為空則從中取出節點使用。" },
+            { letter: 'D', text: "為方便快速處理，釋放節點時，會將該節點插入到 Available List 的尾端。" }
+        ]},
+        { id: 13, text: "關於「堆疊 (Stack)」的特性與應用，下列敘述何者正確？", options: [
+            { letter: 'A', text: "在堆疊中，所有資料的加入 (insertion) 與刪除 (deletion) 都只能在「top」的一端進行。" },
+            { letter: 'B', text: "函式呼叫時的活動紀錄(activation record)或堆疊框架(stack frame)，是堆疊的一種常見應用。" },
+            { letter: 'C', text: "依序將 A, B, C, D, E 加入堆疊後，第一個被刪除的元素會是 A。" },
+            { letter: 'D', text: "堆疊是一種先進先出 (First-In-First-Out, FIFO) 的資料結構。" }
+        ]},
+        { id: 14, text: "關於使用「陣列 (Arrays)」來儲存有序串列 (ordered list) 的敘述，下列哪些是正確的？", options: [
+            { letter: 'A', text: "若要在陣列中間插入一個新元素，通常需要將插入點之後的元素往後移動。" },
+            { letter: 'B', text: "陣列表示法不會有浪費儲存空間 (waste storage) 的問題。" },
+            { letter: 'C', text: "若要從陣列中間刪除一個元素，通常需要將刪除點之後的元素往前移動。" },
+            { letter: 'D', text: "使用陣列儲存串列時，任意的插入和刪除操作時間成本可能很高。" }
+        ]},
+        { id: 15, text: "關於「堆疊 (Stack)」與「佇列 (Queue)」在不同底層資料結構下的實作比較，下列哪些敘述正確？", options: [
+            { letter: 'A', text: "若使用動態連結串列實作佇列且不維護`rear` 指標，則每次加入元素時都必須從 `front` 走訪至串列尾端，耗費 O(n) 時間。" },
+            { letter: 'B', text: "單向鏈結串列可以輕易地從任意節點雙向（往前與往後）移動，因此非常適合用來實作支援雙向存取的雙端佇列。" },
+            { letter: 'C', text: "使用一維陣列實作環狀佇列 (Circular Queue) 時，可以利用公式 `rear = (rear + 1) % MAX_QUEUE_SIZE` 來達成索引值的循環。" },
+            { letter: 'D', text: "使用動態連結串列 (Dynamically Linked List) 實作堆疊時，加入 (Push) 與刪除 (Pop) 操作皆可在時間複雜度 O(1) 內於 `top` 指標處完成。" }
+        ]},
+        { id: 16, text: "綜合比較「稀疏矩陣 (Sparse Matrix)」的陣列表示法與鏈結表示法，下列哪些敘述正確？", options: [
+            { letter: 'A', text: "在鏈結表示法的節點設計中，必須包含 down 指標（串接同 column 元素）與 right 指標（串接同 row 元素）。" },
+            { letter: 'B', text: "鏈結表示法的稀疏矩陣，會將每一個 Row 與每一個 Column 都組織成一個帶有標頭節點 (head node) 的環狀鏈結串列。" },
+            { letter: 'C', text: "陣列表示法在矩陣相乘時，無法藉由轉置矩陣 B 來提升搜尋與相乘的效率。" },
+            { letter: 'D', text: "在一維陣列的替代表示法中，矩陣的列數 (rows)、行數 (cols) 與總非零項數 (terms) 通常會儲存在索引 0 的位置，如 `a[0]`。" }
+        ]},
+        { id: 17, text: "關於「運算式 (Expressions)」的中序 (Infix) 與後序 (Postfix) 表示法，下列哪些敘述正確？", options: [
+            { letter: 'A', text: "在中序表示法中，運算子位於兩個運算元之間，通常需要括號來改變優先權的執行順序。" },
+            { letter: 'B', text: "編譯器在進行後序運算式時，只需從左至右掃描字串一次，並搭配一個堆疊 (Stack) 即可完成計算。" },
+            { letter: 'C', text: "後序表示法的最大優勢為：不需要括號，也沒有運算子優先權 (precedence) 判斷的問題。" },
+            { letter: 'D', text: "將中序式轉換為後序式時，運算元 (operands) 出現的相對順序會發生改變。" }
+        ]},
+        { id: 18, text: "關於「環狀鏈結串列 (Circularly Linked Lists)」，下列敘述哪些是正確的？", options: [
+            { letter: 'A', text: "搭配 Available List，可以在O(1)(常數時間)內清除(erase)整個帶有標頭節點的環狀串列。" },
+            { letter: 'B', text: "標頭節點的資料欄位（如係數、指數）會儲存該串列的摘要資訊，因此其值非常重要。" },
+            { letter: 'C', text: "串列中最後一個節點的連結欄位 (link field) 會指向串列的第一個節點。" },
+            { letter: 'D', text: "為了方便處理（例如避免處理空多項式的特殊情況），有時會在環狀串列中加入一個「標頭節點(head node)」。" }
+        ]},
+        { id: 19, text: "關於「迷宮問題 (A Mazing Problem)」，若使用堆疊來尋找路徑，下列敘述何者正確？", options: [
+            { letter: 'A', text: "此尋找路徑演算法的最差時間複雜度為O(m+p)，其中m和p分別是迷宮的列數和行數。" },
+            { letter: 'B', text: "為了避免檢查邊界條件，可以在迷宮的四周加上一圈由 1 組成的邊界。" },
+            { letter: 'C', text: "演算法中會使用一個與迷宮大小相同的mark陣列，用來記錄已經走過的位置，以避免陷入無窮迴圈。" },
+            { letter: 'D', text: "可以使用一個二維陣列來表示迷宮，其中 1 代表阻礙(blocked)，0 代表可通行(through)。" }
+        ]},
+        { id: 20, text: "假設要在單向鏈結串列中插入一個新節點 (名為 temp) 到節點 node 之後，且該串列不為空，下列哪些程式碼片段是必須執行的？", options: [
+            { letter: 'A', text: "temp→link = NULL;" },
+            { letter: 'B', text: "*ptr = temp; (假設 ptr 是指向串列開頭的指標)" },
+            { letter: 'C', text: "node→link = temp;" },
+            { letter: 'D', text: "temp→link = node→link;" }
+        ]},
+        { id: 21, text: "關於陣列 (Array) 作為抽象資料型別 (ADT) 的敘述，下列哪些是正確的？", options: [
+            { letter: 'A', text: "在記憶體實作上，陣列通常被實作為不連續的記憶體區塊。" },
+            { letter: 'B', text: "大多數程式語言除了建立陣列外，針對陣列通常只提供兩個標準操作：取得 (retrieve) 與儲存 (store) 數值。" },
+            { letter: 'C', text: "將陣列定義為 ADT 的優點，在於能明確指出陣列是比單純的「連續記憶體位置」更廣泛的一種資料結構。" },
+            { letter: 'D', text: "陣列是一組 <index, value> 的配對集合。" }
+        ]},
+        { id: 22, text: "在 C 語言中，比較陣列與指標的宣告（例如 int list2[5] 與 int *list1），下列哪些敘述與記憶體定址規則正確？", options: [
+            { letter: 'A', text: "list2 的名稱本身可視為一個指標，指向 list2[0] 的位址。" },
+            { letter: 'B', text: "list1 與 list2 在記憶體的空間配置上完全相同，都不會預先保留連續的多個整數空間。" },
+            { letter: 'C', text: "取得 list2[i] 的記憶體位址可以表示為 (list2 + i)。" },
+            { letter: 'D', text: "取得 list2[i] 的值可以表示為 *(list2 + i)。" }
+        ]},
+        { id: 23, text: "關於稀疏矩陣 (Sparse Matrix) 的 ADT 與其資料表示法，下列哪些敘述正確？", options: [
+            { letter: 'A', text: "稀疏矩陣若使用標準的二維陣列 (2-D array) 來儲存，會浪費許多記憶體空間。" },
+            { letter: 'B', text: "每一個非零元素皆由 (row, col, value) 三元組（triples）來表示。" },
+            { letter: 'C', text: "在稀疏矩陣的替代表示法中，通常只儲存數值不為零的元素。" },
+            { letter: 'D', text: "在陣列儲存時，非零元素的順序通常會以 row 與 column 的遞減(descending)順序來排列。" }
+        ]},
+        { id: 24, text: "「多項式 (Polynomials)」可以使用「陣列 (Arrays)」或「鏈結串列 (Linked Lists)」來實作，關於這兩者的比較與操作機制，下列哪些正確？", options: [
+            { letter: 'A', text: "在鏈結串列實作的多項式加法中，會由高次項至低次項逐一比較兩多項式的指數，該加法演算法的時間複雜度為 O(m+n)。" },
+            { letter: 'B', text: "在環狀鏈結串列的實作中，加入一個標頭節點 (head node)可以優雅地處理零多項式 (zero polynomial) 的特殊情況，此時標頭節點內的係數與指數值是無關緊要的。" },
+            { letter: 'C', text: "當使用單一全域陣列 (global array) terms 儲存多個多項式時，若刪除中間的某個多項式，需要進行資料搬移 (compaction) 以避免浪費空間，這會消耗運算時間。" },
+            { letter: 'D', text: "使用單向鏈結串列來表示多項式時，每個節點通常會儲存係數 (coef)、指數 (expon) 以及指向下一個項的指標 (link)。" }
+        ]},
+        { id: 25, text: "為了改善線性佇列的空間浪費與搬移成本，可以改用「環狀佇列 (Circular Queue)」實作。關於環狀佇列，下列敘述何者正確？", options: [
+            { letter: 'A', text: "當環狀佇列為空時，front 必定等於 rear。" },
+            { letter: 'B', text: "加入新元素時，rear 的更新方式可以寫成 rear = (rear + 1) % MAX_QUEUE_SIZE;。" },
+            { letter: 'C', text: "為了區分「佇列為空」和「佇列已滿」的狀態，陣列中會刻意保留一個空間不存放資料。" },
+            { letter: 'D', text: "在一種常見的實作中，front變數會指向第一個元素的前一個位置（逆時針方向的前一個）。" }
+        ]}
+    ];
+
+    // ---------- 渲染題目 ----------
+    const container = document.getElementById('quiz-container');
+
+    function renderQuestions() {
+        let html = '';
+        questions.forEach(q => {
+            html += `<div class="question-card" data-qid="${q.id}">`;
+            html += `<div class="q-title"><span class="num">${q.id}</span>${q.text}</div>`;
+            html += `<div class="options">`;
+            q.options.forEach(opt => {
+                const inputId = `q${q.id}_${opt.letter}`;
+                html += `
+                    <label class="option-item" for="${inputId}">
+                        <input type="checkbox" id="${inputId}" data-qid="${q.id}" data-letter="${opt.letter}">
+                        <span class="option-text"><strong>${opt.letter}.</strong> ${opt.text}</span>
+                    </label>
+                `;
+            });
+            html += `</div></div>`;
+        });
+        container.innerHTML = html;
+    }
+
+    renderQuestions();
+
+    // ---------- 一鍵複製 ----------
+    function buildAnswerText() {
+        const lines = [];
+        const checkedMap = {};
+
+        // 收集所有勾選的選項
+        document.querySelectorAll('.option-item input[type="checkbox"]').forEach(cb => {
+            if (cb.checked) {
+                const qid = cb.dataset.qid;
+                const letter = cb.dataset.letter;
+                if (!checkedMap[qid]) checkedMap[qid] = [];
+                checkedMap[qid].push(letter);
+            }
+        });
+
+        // 依照題號排序輸出
+        for (let i = 1; i <= 25; i++) {
+            const key = i.toString();
+            const letters = checkedMap[key] || [];
+            // 排序字母 A, B, C, D
+            letters.sort();
+            const ansStr = letters.length > 0 ? letters.join('') : '（未作答）';
+            lines.push(`${i}. ${ansStr}`);
+        }
+        return lines.join('\n');
+    }
+
+    document.getElementById('copyBtn').addEventListener('click', async () => {
+        const answerText = buildAnswerText();
+        try {
+            await navigator.clipboard.writeText(answerText);
+            const statusEl = document.getElementById('copyStatus');
+            statusEl.classList.add('show');
+            setTimeout(() => statusEl.classList.remove('show'), 2500);
+        } catch (err) {
+            // 後備方案: 用 textarea 複製
+            const ta = document.createElement('textarea');
+            ta.value = answerText;
+            document.body.appendChild(ta);
+            ta.select();
+            document.execCommand('copy');
+            document.body.removeChild(ta);
+            const statusEl = document.getElementById('copyStatus');
+            statusEl.classList.add('show');
+            setTimeout(() => statusEl.classList.remove('show'), 2500);
+        }
+    });
+
+    // ---------- 清除全部 ----------
+    document.getElementById('clearBtn').addEventListener('click', () => {
+        document.querySelectorAll('.option-item input[type="checkbox"]').forEach(cb => {
+            cb.checked = false;
+        });
+        document.getElementById('copyStatus').classList.remove('show');
+    });
+
+    // 點擊 label 時讓 checkbox 正常切換 (原生 label for 已可)
+    // 但為了避免點擊到選項文字時觸發兩次，不需要額外處理。
+</script>
+</body>
+</html>
