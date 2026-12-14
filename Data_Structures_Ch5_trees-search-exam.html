@@ -1,0 +1,1251 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>資料結構測驗 · 樹狀結構與搜尋結構</title>
+  <style>
+    * { box-sizing: border-box; font-family: 'Segoe UI', 'Noto Sans TC', system-ui, sans-serif; }
+    body {
+      background: #f4f7fb; margin: 0; padding: 2rem 1rem;
+      display: flex; flex-direction: column; align-items: center;
+    }
+    .container {
+      max-width: 1000px; width: 100%; background: #fff;
+      border-radius: 28px; box-shadow: 0 20px 40px rgba(0,20,50,0.08);
+      padding: 2rem 2rem 1.5rem;
+    }
+    h1 {
+      font-size: 1.9rem; font-weight: 600; margin: 0 0 0.5rem;
+      color: #0b2b4a; letter-spacing: -0.5px; display: flex;
+      align-items: center; gap: 8px;
+    }
+    h2 {
+      font-size: 1.3rem; font-weight: 600; color: #0b2b4a;
+      margin: 2rem 0 1rem; padding: 0.35rem 0.85rem;
+      border-bottom: 2px solid #dbeafe; border-left: 4px solid #3b82f6;
+      background: #f8fbff; border-radius: 0 8px 8px 0;
+    }
+    .subhead {
+      color: #4a5f73; font-size: 0.98rem; margin-bottom: 1.5rem;
+      background: #f0f7ff; border-left: 4px solid #3b82f6;
+      border-radius: 0 10px 10px 0; padding: 0.7rem 1rem;
+    }
+    .question-card {
+      background: #fff; border: 1px solid #e2eaf2; border-radius: 18px;
+      padding: 1.4rem 1.6rem 1.2rem; margin-bottom: 1.2rem;
+      transition: box-shadow 0.15s, border-color 0.2s;
+    }
+    .question-card:hover {
+      border-color: #b9d4f0; box-shadow: 0 4px 14px rgba(59,130,246,0.06);
+    }
+    .q-title {
+      font-weight: 600; font-size: 1.12rem; color: #0e2e4a;
+      margin-bottom: 0.8rem; display: flex; gap: 8px;
+    }
+    .q-title .num {
+      background: #dbeafe; color: #1e4a8c; border-radius: 40px;
+      padding: 0.05rem 0.8rem; font-size: 0.9rem; font-weight: 600;
+      display: inline-flex; align-items: center; justify-content: center;
+      white-space: nowrap; height: 26px;
+    }
+    .options {
+      display: flex; flex-direction: column; gap: 0.6rem;
+      margin: 0.6rem 0 0.2rem;
+    }
+    .option-item {
+      display: flex; align-items: flex-start; gap: 10px;
+      background: #f9fcff; border-radius: 12px; padding: 0.6rem 0.9rem;
+      border: 1px solid transparent; cursor: pointer;
+      transition: background 0.15s, border-color 0.1s;
+    }
+    .option-item:hover { background: #edf5fe; border-color: #c5ddf8; }
+    .option-item input[type="checkbox"],
+    .option-item input[type="radio"] {
+      margin-top: 3px; width: 18px; height: 18px;
+      accent-color: #2563eb; cursor: pointer; flex-shrink: 0;
+    }
+    .option-text {
+      font-size: 0.97rem; color: #1f3a57; line-height: 1.5;
+      word-break: break-word; flex: 1;
+    }
+    .option-text strong { color: #0b2b4a; font-weight: 600; }
+    .prompt {
+      font-size: 0.97rem; color: #1f3a57; line-height: 1.6;
+      margin-bottom: 0.8rem; white-space: pre-wrap;
+    }
+    pre.code-block {
+      background: #f4f8fc; border: 1px solid #d7e5f5; border-radius: 12px;
+      padding: 0.85rem 1rem; font-family: Consolas, 'Courier New', monospace;
+      font-size: 0.9rem; line-height: 1.5; color: #0b2b4a;
+      overflow-x: auto; margin: 0.6rem 0;
+    }
+    .essay-input {
+      width: 100%; background: #fff; border: 1px solid #e2eaf2;
+      border-radius: 12px; padding: 0.9rem 1rem; font-size: 0.97rem;
+      line-height: 1.6; color: #1f3a57; resize: vertical;
+      transition: border-color 0.15s, box-shadow 0.15s;
+    }
+    .essay-input:focus {
+      outline: none; border-color: #8bb2dd;
+      box-shadow: 0 0 0 3px rgba(59,130,246,0.12);
+    }
+    .essay-answer {
+      background: #f9fcff; border-radius: 12px; padding: 0.9rem 1rem;
+      white-space: pre-wrap; color: #1f3a57; font-size: 0.97rem; line-height: 1.6;
+      border: 1px solid #e2eaf2;
+    }
+    .essay-answer.unanswered { color: #8a9bb0; font-style: italic; }
+    .mcq-result {
+      margin-top: 0.9rem; padding: 0.8rem 1rem; border-radius: 12px;
+      font-size: 0.93rem; line-height: 1.6; white-space: pre-wrap;
+    }
+    .res-correct { background: #e4f5ea; color: #1e7a4b; border-left: 4px solid #34a853; }
+    .res-partial { background: #fff7e0; color: #8a6100; border-left: 4px solid #e0a800; }
+    .res-wrong { background: #fdeaea; color: #a12c2c; border-left: 4px solid #d9534f; }
+    .res-empty { background: #f1f4f8; color: #6b7e92; border-left: 4px solid #b9cee8; }
+    .actions {
+      display: flex; flex-wrap: wrap; gap: 1rem; align-items: center;
+      margin-top: 2rem; padding-top: 1.5rem; border-top: 1px solid #d7e3ef;
+    }
+    button {
+      background: #fff; border: 1.5px solid #b9cee8;
+      padding: 0.7rem 1.8rem; border-radius: 40px;
+      font-size: 1rem; font-weight: 500; color: #1d4b7c;
+      cursor: pointer; display: inline-flex; align-items: center;
+      gap: 6px; white-space: nowrap;
+      transition: background 0.15s, border-color 0.15s;
+    }
+    button:hover:not(:disabled) { background: #eaf2fd; border-color: #8bb2dd; }
+    button:disabled { opacity: 0.75; cursor: default; }
+    button.primary {
+      background: #1e4b8c; border-color: #1e4b8c; color: #fff;
+      box-shadow: 0 6px 14px rgba(30,75,140,0.2);
+    }
+    button.primary:hover:not(:disabled) { background: #123a6b; border-color: #123a6b; }
+    .copy-status {
+      font-size: 0.9rem; color: #1e7a4b; background: #e4f5ea;
+      padding: 0.4rem 1rem; border-radius: 40px;
+      opacity: 0; transition: opacity 0.25s; font-weight: 500;
+    }
+    .copy-status.show { opacity: 1; }
+    .footer-note { font-size: 0.82rem; color: #6b7e92; text-align: right; margin-top: 1rem; }
+    @media (max-width: 550px) {
+      .container { padding: 1.5rem 1rem; }
+      .q-title { flex-direction: column; gap: 4px; }
+      .actions { flex-direction: column; align-items: stretch; }
+      button { flex: 1; justify-content: center; }
+    }
+  </style>
+</head>
+<body>
+<div class="container">
+  <h1>📋 資料結構測驗 · 樹狀結構與搜尋結構</h1>
+  <div class="subhead">配分說明：單選 50 題 × 1 分（50 分）＋ 多選 20 題 × 2 分（40 分）＋ 申論 30 題 × 5 分（150 分）＝ 合計 240 分</div>
+
+  <h2>甲、單選題</h2>
+  <div id="single-container"></div>
+  <div id="single-total" class="subhead" hidden></div>
+
+  <h2>乙、多選題</h2>
+  <div id="multi-container"></div>
+  <div id="multi-total" class="subhead" hidden></div>
+
+  <h2>丙、申論題</h2>
+  <div id="essay-container"></div>
+
+  <div class="actions">
+    <button class="primary" id="submit-btn">交卷</button>
+    <button class="primary" id="copy-essay" hidden>📎 一鍵複製申論作答</button>
+    <button class="primary" id="copy-all" hidden>📋 一鍵複製全部題目與作答</button>
+    <div id="copy-status" class="copy-status">✅ 已複製！貼給 AI 批閱吧</div>
+  </div>
+  <div class="footer-note">單選與多選交卷後自動批改 · 可複製申論作答或全部題目與作答給 AI 批閱</div>
+</div>
+
+<script>
+const singleQuestions = [
+  // U1: 8題 (易3, 中3, 難2)
+  { q: 1, score: 1, ans: "B", title: "關於「樹 (Tree)」的遞迴定義與基本術語，下列敘述何者正確？（單選題）",
+    opts: [
+      "樹是由零個或多個節點組成的有限集合，且必須有唯一指定的根節點 (root)。",
+      "樹是由一個或多個節點組成的有限集合，其中有一個指定的根節點，其餘節點分割為 n ≥ 0 個互斥子樹。",
+      "終端節點 (terminal node) 又稱為內部節點，其分支度 (degree) 必定大於零。",
+      "樹的高度或深度 (height or depth) 是指樹中所有節點層級 (level) 的總和。"
+    ],
+    exp: "樹的遞迴定義要求至少有一個節點（n ≥ 0 個互斥子樹）；degree 為 0 的節點稱為 leaf 或 terminal node；高度／深度為最大 level。"
+  },
+  { q: 2, score: 1, ans: "C", title: "在一個具有 n 個節點的樹 (Tree) 中，關於邊數 (edges) 與節點數的關係，下列敘述何者正確？（單選題）",
+    opts: [
+      "樹的邊數必定等於節點數 n。",
+      "樹的邊數必定等於節點數加 1，即 n + 1。",
+      "樹的邊數必定等於節點數減 1，即 n − 1。",
+      "樹的邊數與節點數無固定關係，取決於樹的高度。"
+    ],
+    exp: "除根節點外，其餘 n − 1 個節點各有唯一一條連向父節點的分支（邊），故邊數為 n − 1。"
+  },
+  { q: 3, score: 1, ans: "D", title: "關於「二元樹 (Binary Tree)」的定義與特性，下列敘述何者正確？（單選題）",
+    opts: [
+      "二元樹是一種每個節點都必須恰好擁有兩個子節點的樹狀結構。",
+      "二元樹不能為空集合，至少須包含一個根節點。",
+      "在二元樹中，只有一個子節點的節點，其左子樹與右子樹沒有區分。",
+      "二元樹的左子樹與右子樹是有區分的，即使節點只有一個子節點，位於左側與右側也代表不同結構。"
+    ],
+    exp: "二元樹可為空，且左右子樹有嚴格區分（left subtree 與 right subtree 不同）。"
+  },
+  { q: 4, score: 1, ans: "A", title: "依據二元樹的性質，若一棵非空二元樹有 n<sub>0</sub> 個葉節點（度數為 0）與 n<sub>2</sub> 個度數為 2 的節點，下列敘述何者正確？（單選題）",
+    opts: [
+      "在任何非空二元樹中，必定滿足 n<sub>0</sub> = n<sub>2</sub> + 1。",
+      "在任何非空二元樹中，必定滿足 n<sub>2</sub> = n<sub>0</sub> + 1。",
+      "在任何非空二元樹中，葉節點數必定等於度數為 1 的節點數 n<sub>1</sub>。",
+      "只有滿二元樹 (full binary tree) 才滿足 n<sub>0</sub> = n<sub>2</sub> + 1。"
+    ],
+    exp: "此為 Lemma 5.2，對任何非空二元樹皆成立：總節點數 n = n<sub>0</sub> + n<sub>1</sub> + n<sub>2</sub>，邊數 = n<sub>1</sub> + 2n<sub>2</sub> = n − 1，推得 n<sub>0</sub> = n<sub>2</sub> + 1。"
+  },
+  { q: 5, score: 1, ans: "C", title: "在深度為 k（k ≥ 1，根節點位於第 1 層）的二元樹中，關於最大節點數的敘述，下列何者正確？（單選題）",
+    opts: [
+      "第 i 層（1 ≤ i ≤ k）最多有 2<sup>i</sup> 個節點，整棵樹最多有 2<sup>k</sup> 個節點。",
+      "第 i 層（1 ≤ i ≤ k）最多有 2<sup>i−1</sup> 個節點，整棵樹最多有 2<sup>k</sup> 個節點。",
+      "第 i 層（1 ≤ i ≤ k）最多有 2<sup>i−1</sup> 個節點，整棵樹最多有 2<sup>k</sup> − 1 個節點。",
+      "第 i 層（1 ≤ i ≤ k）最多有 2<sup>i+1</sup> 個節點，整棵樹最多有 2<sup>k+1</sup> − 1 個節點。"
+    ],
+    exp: "依據 Lemma 5.1，第 i 層最多 2<sup>i−1</sup> 個節點，前 k 層加總為 2<sup>k</sup> − 1。"
+  },
+  { q: 6, score: 1, ans: "B", title: "假設以循序陣列（索引從 1 開始）儲存具有 n 個節點的完備二元樹 (complete binary tree)，對於索引 i（1 ≤ i ≤ n）的節點，下列敘述何者正確？（單選題）",
+    opts: [
+      "若 i ≠ 1，其父節點索引為 ⌈i / 2⌉；若 i = 1，則為根節點。",
+      "若 2i ≤ n，其左子節點索引為 2i；若 2i &gt; n，則該節點沒有左子節點。",
+      "若 2i + 1 ≤ n，其右子節點索引為 2i；若 2i + 1 &gt; n，則該節點沒有右子節點。",
+      "父節點索引必定為 i − 1，子節點索引必定為 i + 1。"
+    ],
+    exp: "依據 Lemma 5.3（1-based 索引），parent 為 ⌊i/2⌋，left child 為 2i（須 2i ≤ n），right child 為 2i + 1（須 2i + 1 ≤ n）。"
+  },
+  { q: 7, score: 1, ans: "D", title: "關於使用一維陣列表示一般二元樹的缺點，下列敘述何者正確？（單選題）",
+    opts: [
+      "陣列表示法無法透過索引計算直接找到父節點或子節點。",
+      "在任何情況下，陣列表示法都比鏈結表示法消耗更多指標欄位記憶體。",
+      "深度為 k 的歪斜樹 (skewed tree) 在陣列表示法中只需要 k 個儲存空間。",
+      "在最差情況下，深度為 k 的歪斜樹需要 2<sup>k</sup> − 1 個空間，卻只有 k 個位置被占用，造成嚴重空間浪費。"
+    ],
+    exp: "歪斜樹在陣列中可能延伸至索引 2<sup>k</sup> − 1，浪費大量空間，且插入／刪除可能需搬移大量節點。"
+  },
+  { q: 8, score: 1, ans: "A", title: "在「左子右兄 (Left Child-Right Sibling)」表示法中，每個節點包含資料欄位與 left child、right sibling 兩個指標，下列敘述何者正確？（單選題）",
+    opts: [
+      "此表示法可將任意樹轉換為二元樹，其中原節點的第一個子節點對應 left child，原節點的下一個兄弟對應 right sibling。",
+      "在此轉換後的二元樹中，某節點的 right child 必定是其在原樹中的第一個子節點。",
+      "只有度數為 2 的樹才能使用左子右兄表示法轉換為二元樹。",
+      "轉換後的二元樹其根節點與原樹的根節點不同。"
+    ],
+    exp: "左子右兄表示法中，left child 指向第一個子節點，right sibling 指向同層下一個兄弟節點，根節點維持不變。"
+  },
+
+  // U2: 7題 (易2, 中3, 難2)
+  { q: 9, score: 1, ans: "C", title: "在二元樹走訪中，若採用「先走訪左子樹再走訪右子樹」的慣例，下列哪一組是三種標準深度優先走訪的正確表示？（單選題）",
+    opts: [
+      "LVR 為 preorder，VLR 為 inorder，LRV 為 postorder。",
+      "VLR 為 inorder，LVR 為 postorder，LRV 為 preorder。",
+      "VLR 為 preorder，LVR 為 inorder，LRV 為 postorder。",
+      "LRV 為 preorder，VLR 為 inorder，LVR 為 postorder。"
+    ],
+    exp: "V 代表 visit 節點、L 代表走訪左子樹、R 代表走訪右子樹：VLR 為 preorder，LVR 為 inorder，LRV 為 postorder。"
+  },
+  { q: 10, score: 1, ans: "B", title: "假設算術運算式二元樹的中序走訪結果為 A / B * C * D + E，下列哪一項是其對應的前序走訪 (preorder) 結果？（單選題）",
+    opts: [
+      "A B / C * D * E +",
+      "+ * * / A B C D E",
+      "+ / * * A B C D E",
+      "A / B * C * D + E"
+    ],
+    exp: "依課程算術運算式二元樹範例，A / B * C * D + E 的前序走訪（VLR）為 + * * / A B C D E。"
+  },
+  { q: 11, score: 1, ans: "D", title: "關於非遞迴中序走訪 (iterative inorder traversal) 與層序走訪 (level-order traversal) 所使用的輔助資料結構，下列敘述何者正確？（單選題）",
+    opts: [
+      "非遞迴中序走訪使用佇列 (queue)，層序走訪使用堆疊 (stack)。",
+      "兩者皆必須使用佇列 (queue) 才能走訪所有節點。",
+      "兩者皆必須使用堆疊 (stack) 才能走訪所有節點。",
+      "非遞迴中序走訪使用堆疊 (stack) 模擬遞迴，層序走訪則使用佇列 (queue) 依層由左至右走訪。"
+    ],
+    exp: "非遞迴中序走訪以 stack 暫存路徑節點；層序走訪以 queue 依層級先進先出走訪。"
+  },
+  { q: 12, score: 1, ans: "A", title: "分析具有 n 個節點的二元樹執行非遞迴中序走訪（使用堆疊）之時間與空間複雜度，下列敘述何者正確？（單選題）",
+    opts: [
+      "時間複雜度為 O(n)，空間複雜度在最差情況（歪斜樹）下為 O(n)。",
+      "時間複雜度為 O(n log<sub>2</sub> n)，空間複雜度在最差情況下為 O(1)。",
+      "時間複雜度為 O(n<sup>2</sup>)，空間複雜度在最差情況下為 O(n)。",
+      "時間複雜度為 O(n)，空間複雜度在任何情況下皆為 O(log<sub>2</sub> n)。"
+    ],
+    exp: "每個節點進出堆疊各一次故時間為 O(n）；堆疊最大深度等於樹高，歪斜樹時為 O(n)。"
+  },
+  { q: 13, score: 1, ans: "C", title: "關於複製二元樹的 copy 函式與測試兩棵二元樹是否相等的 equal 函式，下列敘述何者正確？（單選題）",
+    opts: [
+      "copy 函式採用前序走訪，因此必須先複製根節點資料再遞迴複製左右子樹。",
+      "equal 函式只要兩棵二元樹的節點資料集合相同即回傳 TRUE，不需檢查拓撲結構。",
+      "copy 函式可由後序走訪修改而來，先遞迴複製左右子樹再設定根節點資料；equal 函式則需拓撲結構與對應節點資料皆相同。",
+      "equal 函式只檢查根節點與左子樹是否相等，不檢查右子樹。"
+    ],
+    exp: "copy 函式先遞迴取得左右子樹再建立父節點（類似 LRV）；equal 函式需同時滿足結構相同與對應節點 data 相同。"
+  },
+  { q: 14, score: 1, ans: "B", title: "在命題邏輯運算式 (propositional calculus expression) 的運算子優先權與真值評估中，下列敘述何者正確？（單選題）",
+    opts: [
+      "運算子優先權由高至低為 ∨、∧、¬。",
+      "運算子優先權由高至低為 ¬、∧、∨，且評估樹時通常採用後序走訪方式由下而上計算各子樹真值。",
+      "具有 n 個布林變數的命題邏輯運算式，共有 n<sup>2</sup> 種真值指派組合。",
+      "在 post_order_eval 函式中，遇到 case not 時會讀取 node→left_child→value 進行反向。"
+    ],
+    exp: "優先權為 ¬ &gt; ∧ &gt; ∨；n 個變數有 2<sup>n</sup> 種組合；課程範例中 not 運算元置於右子樹（!node→right_child→value）。"
+  },
+  { q: 15, score: 1, ans: "D", title: "假設命題邏輯運算式為 x<sub>1</sub> ∨ (x<sub>2</sub> ∧ ¬x<sub>3</sub>)，當 x<sub>1</sub> = FALSE、x<sub>2</sub> = TRUE、x<sub>3</sub> = FALSE 時，該運算式的評估結果為何？（單選題）",
+    opts: [
+      "FALSE",
+      "無法決定，須視走訪順序而定",
+      "需先將運算式轉為前序式才能評估",
+      "TRUE"
+    ],
+    exp: "¬x<sub>3</sub> 為 TRUE，x<sub>2</sub> ∧ ¬x<sub>3</sub> 為 TRUE ∧ TRUE = TRUE，再與 x<sub>1</sub>（FALSE）做 ∨ 運算得 TRUE。"
+  },
+
+  // U3: 4題 (易1, 中2, 難1)
+  { q: 16, score: 1, ans: "A", title: "在具有 n 個節點的二元樹鏈結表示法中，共有 2n 個指標欄位，其中非空指標有 n − 1 個，則空指標 (null links) 共有幾個？（單選題）",
+    opts: [
+      "n + 1 個",
+      "n − 1 個",
+      "2n − 1 個",
+      "n 個"
+    ],
+    exp: "總指標數為 2n，非空子指標數為 n − 1，因此 null 指標數為 2n − (n − 1) = n + 1。"
+  },
+  { q: 17, score: 1, ans: "C", title: "關於「引線二元樹 (Threaded Binary Tree)」中引線 (thread) 的建構規則，下列敘述何者正確？（單選題）",
+    opts: [
+      "若 ptr→left_child 為空，則改為指向前序走訪中緊接在 ptr 之後的節點。",
+      "若 ptr→right_child 為空，則改為指向後序走訪中緊接在 ptr 之前的節點。",
+      "若 ptr→left_child 為空，則改為指向中序走訪中 ptr 之前的節點；若 ptr→right_child 為空，則改為指向中序走訪中 ptr 之後的節點。",
+      "left_thread 為 TRUE 代表 left_child 指向真正的左子節點。"
+    ],
+    exp: "引線二元樹依據中序走訪順序建立前後引線；left_thread == TRUE 表示 left_child 存的是 thread，FALSE 才表示真正的子節點。"
+  },
+  { q: 18, score: 1, ans: "B", title: "在尋找引線二元樹中某節點 tree 之中序後繼節點 (inorder successor) 的 insucc 函式中，下列敘述何者正確？（單選題）",
+    opts: [
+      "若 tree→right_thread 為 TRUE，則必須一路沿著 left_child 走到最左下角節點。",
+      "若 tree→right_thread 為 TRUE，中序後繼節點直接就是 tree→right_child；否則先令 temp = tree→right_child，再沿著 !temp→left_thread 往左走到底。",
+      "使用 tinorder 走訪整棵引線二元樹時，需要額外配置大小為 O(n) 的堆疊。",
+      "tinorder 走訪引線二元樹的時間複雜度為 O(n log<sub>2</sub> n)。"
+    ],
+    exp: "right_thread 為 TRUE 時 right_child 即為中序後繼；否則進入右子樹並一路往 left_child 走到 left_thread 為 TRUE 的節點。tinorder 不需堆疊，時間為 O(n)。"
+  },
+  { q: 19, score: 1, ans: "D", title: "在引線二元樹中執行 insert_right(parent, child) 將 child 插入為 parent 的右子節點時，下列哪一項操作是正確的？（單選題）",
+    opts: [
+      "child 的 right_child 必定設為 parent，且 left_thread 設為 FALSE。",
+      "parent→right_thread 保持為 TRUE，表示 parent 仍有引線指向後繼節點。",
+      "若 !child→right_thread，不需要更新 child 中序後繼節點的 left_child 指標。",
+      "child→right_child 與 child→right_thread 分別繼承原 parent→right_child 與 parent→right_thread，且 parent→right_thread 改為 FALSE。"
+    ],
+    exp: "插入右子節點時，child 接替 parent 原先的右子樹／右引線，parent 改指向 child 且 right_thread 設為 FALSE；若 child 有右子樹（!child→right_thread），需將其原中序後繼的 left_child 指向 child。"
+  },
+
+  // U4: 2題 (易1, 中1, 難0)
+  { q: 20, score: 1, ans: "A", title: "關於「堆積 (Heap)」與「優先佇列 (Priority Queue)」的敘述，下列何者正確？（單選題）",
+    opts: [
+      "最大堆積 (max heap) 是一棵同時滿足最大樹性質的完備二元樹，其根節點必定包含最大鍵值。",
+      "最小堆積 (min heap) 的根節點必定包含最大鍵值，且不要求為完備二元樹。",
+      "以最大堆積實作優先佇列時，插入與刪除最高優先權元素的時間複雜度皆為 O(1)。",
+      "相較於排序陣列（刪除 O(1)），最大堆積在刪除最高優先權元素時需要 O(n) 時間。"
+    ],
+    exp: "Max heap 是完備二元樹且父節點鍵值不小於子節點，根節點為最大值；堆積的插入與刪除皆為 O(log<sub>2</sub> n)。"
+  },
+  { q: 21, score: 1, ans: "C", title: "在執行 delete_max_heap 刪除最大堆積根節點（索引 1）時，下列哪一項描述符合其調整流程？（單選題）",
+    opts: [
+      "直接將索引 2 的元素移至索引 1，不需取出最後一個元素進行比較。",
+      "每次比較時只檢查左子節點，不需與右子節點比較大小。",
+      "先取出最後一個元素存入 temp 並將堆積大小 *n 減 1，接著從根節點往下挑選較大的子節點與 temp 比較，若 temp 較大則停止並放入該位置。",
+      "delete_max_heap 的時間複雜度在最差情況下為 O(n)。"
+    ],
+    exp: "刪除根節點後，將最後元素暫存於 temp，從根往下找較大子節點上移，直到 temp 不小於子節點或到底為止；高度為 ⌊log<sub>2</sub> n⌋ + 1，時間為 O(log<sub>2</sub> n)。"
+  },
+
+  // U5: 4題 (易1, 中1, 難2)
+  { q: 22, score: 1, ans: "B", title: "關於「二元搜尋樹 (Binary Search Tree, BST)」的定義，下列敘述何者正確？（單選題）",
+    opts: [
+      "二元搜尋樹必須是完備二元樹，且左子樹鍵值大於根節點，右子樹鍵值小於根節點。",
+      "每個元素具有唯一鍵值，非空左子樹的所有鍵值皆小於根節點鍵值，非空右子樹的所有鍵值皆大於根節點鍵值，且左右子樹皆為二元搜尋樹。",
+      "二元搜尋樹允許同一子樹中出現重複鍵值，且中序走訪結果不一定遞增。",
+      "二元搜尋樹的根節點必定是整棵樹中所有鍵值的中位數。"
+    ],
+    exp: "BST 定義要求唯一鍵值、左子樹鍵值 &lt; 根鍵值 &lt; 右子樹鍵值，且左右子樹亦為 BST，因此中序走訪必為嚴格遞增。"
+  },
+  { q: 23, score: 1, ans: "D", title: "在二元搜尋樹中執行搜尋、插入或刪除操作，設樹高為 h，下列關於時間複雜度的敘述何者正確？（單選題）",
+    opts: [
+      "在任何情況下，搜尋與插入的時間複雜度皆為 O(log<sub>2</sub> n)。",
+      "當節點依遞增順序插入時，二元搜尋樹的高度仍保證為 O(log<sub>2</sub> n)。",
+      "當節點數量為 n 時，二元搜尋樹的高度最大為 ⌊log<sub>2</sub> n⌋ + 1。",
+      "一般情況下操作時間為 O(h)，但當樹退化成歪斜樹時，高度 h 可達 n，最差時間複雜度為 O(n)。"
+    ],
+    exp: "BST 操作時間取決於樹高 O(h)；歪斜時 h = n，最差時間為 O(n)，需透過 AVL、2-3 或 Red-black tree 等平衡機制改善。"
+  },
+  { q: 24, score: 1, ans: "A", title: "從二元搜尋樹中刪除一個擁有「兩個子節點」的節點時，下列哪一種替換方式是正確的？（單選題）",
+    opts: [
+      "可找出其右子樹中鍵值最小的節點（或左子樹中鍵值最大的節點）來替換該節點，再刪除該替換節點。",
+      "直接將該節點移除，並將其左子樹接在右子樹的最左端，完全不需找替代節點。",
+      "只能用左子樹的根節點直接覆蓋，不能使用右子樹的任何節點。",
+      "刪除有兩個子節點的節點時，必須將整棵子樹重新建構。"
+    ],
+    exp: "BST 刪除有兩個子節點的節點時，以右子樹最小值（中序後繼）或左子樹最大值（中序前驅）替換，可維持 BST 性質。"
+  },
+  { q: 25, score: 1, ans: "C", title: "假設有一棵二元搜尋樹，依序搜尋鍵值 25 與 76，下列何者是二元搜尋樹相較於堆積 (Heap) 的主要優勢？（單選題）",
+    opts: [
+      "二元搜尋樹在任何情況下都能在 O(1) 時間內找出最大值與最小值。",
+      "二元搜尋樹不需要額外指標即可避免空間浪費。",
+      "二元搜尋樹適合需要搜尋或刪除任意鍵值元素的應用，而堆積主要針對最大或最小元素的存取。",
+      "二元搜尋樹的插入與刪除在最差情況下皆優於堆積。"
+    ],
+    exp: "Heap 擅長存取／刪除最大或最小元素（O(log<sub>2</sub> n)），但搜尋或刪除任意元素在 heap 中需 O(n)；BST 則支援依鍵值搜尋與刪除。"
+  },
+
+  // U6: 2題 (易1, 中1, 難0)
+  { q: 26, score: 1, ans: "B", title: "在合併 k 個已排序序列（稱為 runs）的問題中，使用「選擇樹 (Selection Tree)」相較於循序逐一比較，下列敘述何者正確？（單選題）",
+    opts: [
+      "循序法每次選出下一個最小元素需 k + 1 次比較，選擇樹則需 2k 次比較。",
+      "在勝者樹 (winner tree) 中，每個內部節點記錄其兩個子節點中較小（勝出）者的鍵值，根節點即為整體最小值。",
+      "敗者樹 (loser tree) 的根節點（索引 0）記錄的是所有參賽者中鍵值最大的敗者。",
+      "使用勝者樹合併總共 n 筆紀錄時，建立初始樹需 O(n log<sub>2</sub> k) 時間。"
+    ],
+    exp: "勝者樹每層取較小者，根節點為最小元素；合併 k 個 runs 時，樹高約 ⌈log<sub>2</sub> k⌉ + 1，每次調整 O(log<sub>2</sub> k)，總合併時間為 O(n log<sub>2</sub> k)，初始設定為 O(k)。"
+  },
+  { q: 27, score: 1, ans: "D", title: "關於「敗者樹 (Loser Tree)」與「勝者樹 (Winner Tree)」的差異與運作方式，下列敘述何者正確？（單選題）",
+    opts: [
+      "敗者樹只能用來找最大值，不能用來合併有序 runs。",
+      "敗者樹在重新調整時，必須同時比較左右兄弟節點才能決定往上移動的節點。",
+      "敗者樹的葉節點存放的是所有 runs 的全部剩餘元素。",
+      "敗者樹在重新調整時只需與沿途父節點記錄的敗者比較，最終將整體勝者放在索引 0 的位置。"
+    ],
+    exp: "敗者樹在節點中記錄比賽落敗的一方，調整時只需與父節點比較，整體勝者置於索引 0，能減少部分比較開銷。"
+  },
+
+  // U7: 9題 (易3, 中3, 難3)
+  { q: 28, score: 1, ans: "A", title: "關於「森林 (Forest)」的定義與轉換為二元樹的規則，下列敘述何者正確？（單選題）",
+    opts: [
+      "森林是 n ≥ 0 棵互斥樹的集合；將森林 T<sub>1</sub>, …, T<sub>n</sub> 轉為二元樹 B(T<sub>1</sub>, …, T<sub>n</sub>) 時，根為 root(T<sub>1</sub>)，左子樹為 T<sub>1</sub> 子樹群對應的二元樹，右子樹為 B(T<sub>2</sub>, …, T<sub>n</sub>)。",
+      "森林必須包含至少一棵樹，且移除樹的根節點後不會形成森林。",
+      "將森林轉為二元樹時，T<sub>2</sub> 會成為 root(T<sub>1</sub>) 的左子節點。",
+      "空森林 (n = 0) 轉換後的二元樹必須包含一個虛擬根節點。"
+    ],
+    exp: "森林允許 n = 0；轉換規則為：n = 0 時為空樹，否則根為 root(T<sub>1</sub>)，左子樹對應 T<sub>1</sub> 的子樹序列，右子樹對應其餘樹 T<sub>2</sub>…T<sub>n</sub>。"
+  },
+  { q: 29, score: 1, ans: "C", title: "在森林走訪 (Forest Traversals) 中，關於森林前序走訪 (preorder) 與森林中序走訪 (inorder) 的敘述，下列何者正確？（單選題）",
+    opts: [
+      "森林前序走訪會先走訪第二棵樹，再走訪第一棵樹的根節點。",
+      "森林中序走訪會先走訪第一棵樹的根節點，再走訪其第一棵子樹。",
+      "森林前序走訪會先拜訪第一棵樹的根節點，再依前序走訪第一棵樹的子樹群，最後依前序走訪其餘各樹；森林中序走訪則先中序走訪第一棵樹的第一棵子樹，再拜訪第一棵樹的根節點，接著處理其餘子樹與其餘各樹。",
+      "森林轉換成二元樹後，森林的 preorder 與二元樹的 postorder 相同。"
+    ],
+    exp: "森林的 preorder 對應轉換後二元樹的 preorder；森林的 inorder 對應轉換後二元樹的 inorder。"
+  },
+  { q: 30, score: 1, ans: "B", title: "在互斥集合 (Disjoint Set) 的陣列表示法中，假設元素編號為 0 至 n − 1，parent[i] &lt; 0 通常代表什麼意義？（單選題）",
+    opts: [
+      "節點 i 的父節點索引為 |parent[i]|。",
+      "節點 i 是該集合樹的根節點（若以負數記錄集合大小，則 |parent[i]| 代表該樹的節點數）。",
+      "節點 i 已被刪除且不再屬於任何集合。",
+      "陣列發生溢位錯誤。"
+    ],
+    exp: "在父指標陣列表示法中，根節點的 parent 值為負（如 −1 或 −size），非根節點則存父節點索引。"
+  },
+  { q: 31, score: 1, ans: "D", title: "若不使用加權規則 (weighting rule)，單純以 Union1(i, j) 將 parent[i] = j 合併 n 個初始獨立元素，在最差情況下連續執行 union 與 find 操作，其時間複雜度為何？（單選題）",
+    opts: [
+      "O(1)",
+      "O(n)",
+      "O(n log<sub>2</sub> n)",
+      "O(n<sup>2</sup>)"
+    ],
+    exp: "未加權合併會形成高度為 n 的退化樹，連續 n 次 union 與 find 最差會導致 O(n<sup>2</sup>) 的時間複雜度。"
+  },
+  { q: 32, score: 1, ans: "A", title: "依據「加權規則 (Weighting Rule)」執行 weightedUnion(i, j)，下列敘述何者正確？（單選題）",
+    opts: [
+      "若以 i 為根的樹節點數少於以 j 為根的樹，則令 j 成為 i 的父節點；否則令 i 成為 j 的父節點。",
+      "一律令編號較小的節點成為編號較大節點的父節點。",
+      "若以 i 為根的樹高度較大，則令 i 成為 j 的父節點。",
+      "加權規則只比較兩棵樹的葉節點數量，不看總節點數。"
+    ],
+    exp: "加權規則比較兩棵樹的「節點數 (weight / count)」，將節點數較少的樹接到節點數較多的樹之下，使樹高不超過 ⌊log<sub>2</sub> m⌋ + 1。"
+  },
+  { q: 33, score: 1, ans: "C", title: "依據 Lemma 5.5，從每個節點自成一樹開始，使用 WeightedUnion 合併得到含 m 個節點的樹 T，其高度上限為何？（單選題）",
+    opts: [
+      "m",
+      "2<sup>m</sup>",
+      "⌊log<sub>2</sub> m⌋ + 1",
+      "m − 1"
+    ],
+    exp: "依課程 Lemma 5.5，含 m 個節點的加權合併樹高度至多為 ⌊log<sub>2</sub> m⌋ + 1。"
+  },
+  { q: 34, score: 1, ans: "B", title: "關於「摺疊規則 (Collapsing Rule)」與 find2 函式的運作效果，下列敘述何者正確？（單選題）",
+    opts: [
+      "find2 會在第一次尋找時將路徑上各節點的 parent 設為其父節點的兄弟。",
+      "第一次執行 find2(i) 會將從 i 到根節點路徑上經過的節點 parent 直接指向根節點，使後續對這些節點的查詢只需走一步即達根節點。",
+      "摺疊規則會使單次 find 的執行時間減半，且完全不會增加額外指標走訪。",
+      "摺疊規則只能用於未採用加權合併的集合中。"
+    ],
+    exp: "find2 先找 root，再以 trail 與 lead 指標將路徑上節點的 parent 改指為 root（path compression / collapsing rule），單次 find 走兩趟路徑，但攤銷後大幅降低後續查詢成本。"
+  },
+  { q: 35, score: 1, ans: "D", title: "在等價類別 (Equivalence Class) 問題中，若有 n 個元素與 m 個等價對，每次處理一組等價關係 (i, j) 需要幾次 find 與至多幾次 union？（單選題）",
+    opts: [
+      "1 次 find 與 1 次 union",
+      "2 次 find 與 2 次 union",
+      "至多 n 次 find 與 1 次 union",
+      "2 次 find 與至多 1 次 union"
+    ],
+    exp: "處理一組等價對 (i, j) 時，先對 i 與 j 各做一次 find（共 2 次 find）；若屬不同集合則做 1 次 union，若已在同一集合則不需 union。"
+  },
+  { q: 36, score: 1, ans: "A", title: "相較於使用等價類別串列演算法（時間 O(m + n)），使用 WeightedUnion 與 Collapsing Find 解決等價類別問題的主要特點為何？（單選題）",
+    opts: [
+      "所需記憶體空間較少，但漸近時間界線在理論上略遜於 O(m + n)。",
+      "所需記憶體空間較多，但單次 union 必定為 O(n)。",
+      "不需要先初始化 n 個獨立集合。",
+      "只能處理 n = m 的特殊情況。"
+    ],
+    exp: "課程分析指出，WeightedUnion 與 Collapsing Find 的漸近時間界線看似略遜於 O(m + n)，但所需的空間較少。"
+  },
+
+  // U8: 6題 (易2, 中2, 難2)
+  { q: 37, score: 1, ans: "C", title: "在評估二元搜尋樹時，於每個空子樹位置加入方形節點稱為外部節點 (external node) 或失敗節點 (failure node)，所得之樹稱為？（單選題）",
+    opts: [
+      "完全二元樹 (complete binary tree)",
+      "引線二元樹 (threaded binary tree)",
+      "擴充二元樹 (extended binary tree)",
+      "敗者樹 (loser tree)"
+    ],
+    exp: "在空鏈結處補上外部節點／失敗節點的二元樹稱為擴充二元樹 (extended binary tree)。"
+  },
+  { q: 38, score: 1, ans: "B", title: "若一棵擴充二元樹有 n 個內部節點 (internal nodes)，其內部路徑長度為 I，外部路徑長度為 E，下列公式何者正確？（單選題）",
+    opts: [
+      "E = I + n",
+      "E = I + 2n",
+      "I = E + 2n",
+      "E = 2I + n"
+    ],
+    exp: "具有 n 個內部節點的二元樹，內部路徑長度 I 與外部路徑長度 E 滿足關係式 E = I + 2n。"
+  },
+  { q: 39, score: 1, ans: "D", title: "關於具有 n 個內部節點的二元搜尋樹之內部路徑長度 I，下列敘述何者正確？（單選題）",
+    opts: [
+      "當樹為完備二元樹時，I 達到最大值。",
+      "當樹為歪斜樹時，I 達到最小值。",
+      "最小內部路徑長度恆等於 n(n − 1) / 2。",
+      "最小內部路徑長度出現在節點盡量靠近根節點時（如完備二元樹，約為 O(n log<sub>2</sub> n)），歪斜樹則會造成較大的路徑長度。"
+    ],
+    exp: "節點越靠近根節點，I 越小（約 O(n log<sub>2</sub> n)）；歪斜樹（深度 n）則使路徑長度變大。"
+  },
+  { q: 40, score: 1, ans: "A", title: "在最佳二元搜尋樹 (Optimal Binary Search Tree) 的成本定義中，設識別字 a<sub>1</sub> &lt; a<sub>2</sub> &lt; … &lt; a<sub>n</sub> 的成功搜尋機率為 p<sub>i</sub>，失敗類別 E<sub>i</sub> 的機率為 q<sub>i</sub>，下列何者正確？（單選題）",
+    opts: [
+      "所有成功與失敗搜尋機率總和滿足 ∑<sub>i=1..n</sub> p<sub>i</sub> + ∑<sub>i=0..n</sub> q<sub>i</sub> = 1。",
+      "滿二元樹在任何搜尋機率分布下，必定是最佳二元搜尋樹。",
+      "節點 a<sub>i</sub> 的搜尋成本與其所在層級無關。",
+      "失敗節點 i 對應的是所有小於 a<sub>0</sub> 的鍵值。"
+    ],
+    exp: "所有搜尋不是成功就是失敗，故 ∑p<sub>i</sub> + ∑q<sub>i</sub> = 1；搜尋頻率不同時，滿二元樹未必是最佳二元搜尋樹。"
+  },
+  { q: 41, score: 1, ans: "C", title: "在建構最佳二元搜尋樹的動態規劃公式中，若 T<sub>ij</sub> 表示 a<sub>i+1</sub>, …, a<sub>j</sub> 的最佳二元搜尋樹，當 i = j 時，c<sub>ii</sub> 與 w<sub>ii</sub> 的初始值分別為何？（單選題）",
+    opts: [
+      "c<sub>ii</sub> = q<sub>i</sub>，w<sub>ii</sub> = 0",
+      "c<sub>ii</sub> = 1，w<sub>ii</sub> = p<sub>i</sub>",
+      "c<sub>ii</sub> = 0，w<sub>ii</sub> = q<sub>i</sub>",
+      "c<sub>ii</sub> = p<sub>i</sub>，w<sub>ii</sub> = 1"
+    ],
+    exp: "當 i = j 時對應空樹（含失敗節點 i），初始定義為 w<sub>ii</sub> = q<sub>i</sub>、c<sub>ii</sub> = 0、r<sub>ii</sub> = 0。"
+  },
+  { q: 42, score: 1, ans: "B", title: "在最佳二元搜尋樹的動態規劃遞迴式中，計算 c<sub>ij</sub>（i &lt; j）的公式為 c<sub>ij</sub> = w<sub>ij</sub> + min<sub>i &lt; l ≤ j</sub> { c<sub>i,l−1</sub> + c<sub>lj</sub> }，其中 w<sub>ij</sub> 的定義為何？（單選題）",
+    opts: [
+      "w<sub>ij</sub> = p<sub>i</sub> + q<sub>j</sub>",
+      "w<sub>ij</sub> = q<sub>i</sub> + ∑<sub>k=i+1..j</sub> (q<sub>k</sub> + p<sub>k</sub>)（亦等於 p<sub>l</sub> + w<sub>i,l−1</sub> + w<sub>lj</sub>）",
+      "w<sub>ij</sub> = c<sub>i,j−1</sub> + c<sub>i+1,j</sub>",
+      "w<sub>ij</sub> 恆等於 0"
+    ],
+    exp: "w<sub>ij</sub> 為 T<sub>ij</sub> 的權重，包含 q<sub>i</sub> 與區間 (i, j] 內各識別字成功機率 p<sub>k</sub> 與失敗機率 q<sub>k</sub> 的總和。"
+  },
+
+  // U9: 5題 (易2, 中1, 難2)
+  { q: 43, score: 1, ans: "A", title: "關於「AVL 樹 (AVL Tree)」的高度平衡定義，下列敘述何者正確？（單選題）",
+    opts: [
+      "空二元樹為高度平衡；非空二元樹 T 為高度平衡若且唯若其左右子樹皆為高度平衡，且 |h<sub>L</sub> − h<sub>R</sub>| ≤ 1。",
+      "只要整棵樹的根節點滿足 |h<sub>L</sub> − h<sub>R</sub>| ≤ 1 即為 AVL 樹，不需檢查子樹。",
+      "AVL 樹要求每個節點的左右子樹高度必須完全相等（h<sub>L</sub> = h<sub>R</sub>）。",
+      "AVL 樹只支援查詢，不支援在 O(log n) 時間內插入或刪除節點。"
+    ],
+    exp: "AVL 樹遞迴要求每個節點左右子樹高度差不超過 1（|h<sub>L</sub> − h<sub>R</sub>| ≤ 1），且左右子樹本身也必須是高度平衡。"
+  },
+  { q: 44, score: 1, ans: "D", title: "在 AVL 樹中，某節點 T 的平衡因子 (Balance Factor, BF) 定義為 h<sub>L</sub> − h<sub>R</sub>，則 AVL 樹中任一節點的 BF 合法值集合為何？（單選題）",
+    opts: [
+      "{ −2, −1, 0, 1, 2 }",
+      "{ 0, 1 }",
+      "{ −1, 1 }",
+      "{ −1, 0, 1 }"
+    ],
+    exp: "高度平衡條件 |h<sub>L</sub> − h<sub>R</sub>| ≤ 1 對應平衡因子 BF(T) ∈ { −1, 0, 1 }。"
+  },
+  { q: 45, score: 1, ans: "B", title: "在 AVL 樹插入新節點 Y 後，設 A 為離 Y 最近的祖先且其平衡因子變為 ±2，若 Y 插入在 A 的左子樹之右子樹中，應使用哪一種旋轉？（單選題）",
+    opts: [
+      "LL 旋轉",
+      "LR 旋轉",
+      "RR 旋轉",
+      "RL 旋轉"
+    ],
+    exp: "新節點插入在最近失衡祖先 A 的左子樹之右子樹（Left-Right），屬於 LR 旋轉情境。"
+  },
+  { q: 46, score: 1, ans: "C", title: "在 AVL 樹插入新節點 Y 後，若 Y 插入在最近失衡祖先 A 的右子樹之右子樹中，應使用哪一種旋轉？（單選題）",
+    opts: [
+      "LL 旋轉",
+      "LR 旋轉",
+      "RR 旋轉",
+      "RL 旋轉"
+    ],
+    exp: "新節點插入在最近失衡祖先 A 的右子樹之右子樹（Right-Right），屬於 RR 旋轉情境。"
+  },
+  { q: 47, score: 1, ans: "A", title: "比較循序串列（已排序）、鏈結串列與 AVL 樹在最差情況下的操作時間複雜度，下列敘述何者正確？（單選題）",
+    opts: [
+      "AVL 樹在搜尋 x、刪除 x 與插入 x 的最差時間複雜度皆為 O(log n)，依序輸出所有元素則為 O(n)。",
+      "AVL 樹在最差情況下搜尋 x 需 O(n)，與一般鏈結串列相同。",
+      "已排序循序串列插入新元素 x 的最差時間複雜度為 O(log n)。",
+      "一般鏈結串列搜尋 x 的最差時間複雜度為 O(log n)。"
+    ],
+    exp: "依課程 Figure 10.13 比較表，AVL 樹因高度維持 O(log n)，搜尋、插入與刪除皆為 O(log n)，中序輸出為 O(n)。"
+  },
+
+  // U10: 3題 (易1, 中1, 難1)
+  { q: 48, score: 1, ans: "C", title: "在動態資料集合需要頻繁進行搜尋、插入與刪除，且希望避免 BST 退化成鏈結串列導致最差 O(n) 效能時，下列哪種結構最適合？（單選題）",
+    opts: [
+      "未平衡的普通二元搜尋樹",
+      "最大堆積 (max heap)",
+      "AVL 樹等高度平衡搜尋樹",
+      "引線二元樹"
+    ],
+    exp: "AVL 樹透過旋轉維持高度平衡，使搜尋、插入與刪除在最差情況下皆維持 O(log n)。"
+  },
+  { q: 49, score: 1, ans: "B", title: "若有一份靜態識別字集合，且已知各識別字與失敗區間的查詢機率分布，希望最小化整體平均搜尋成本，應採用下列哪一種樹結構？（單選題）",
+    opts: [
+      "最小堆積 (min heap)",
+      "最佳二元搜尋樹 (optimal binary search tree)",
+      "敗者樹 (loser tree)",
+      "互斥集合樹"
+    ],
+    exp: "最佳二元搜尋樹針對靜態識別字集合與已知成功／失敗機率分布，透過動態規劃找出總搜尋成本最小的 BST。"
+  },
+  { q: 50, score: 1, ans: "D", title: "關於樹狀結構的走訪與轉換，下列敘述何者正確？（單選題）",
+    opts: [
+      "只要知道一棵一般二元樹的前序走訪結果，就能唯一還原出該二元樹的結構。",
+      "引線二元樹只能用來做後序走訪，無法做中序走訪。",
+      "勝者樹的根節點在最小合併問題中存放的是最大鍵值。",
+      "森林可以轉換為唯一的二元樹，而一棵二元樹移除根節點後也可對應到由其左右子樹構成的兩棵樹。"
+    ],
+    exp: "單一走訪序列無法唯一還原一般二元樹；引線二元樹主要加速中序走訪；最小合併的勝者樹根節點為最小鍵值；森林與二元樹可相互對應。"
+  }
+];
+
+const multiQuestions = [
+  // U1: 3題 (易1, 中1, 難1)
+  { q: 1, score: 2, ans: "ACD", title: "關於「樹 (Tree)」的術語與親屬關係定義，下列敘述哪些是正確的？（多選題）",
+    opts: [
+      "節點 (node) 的度數 (degree) 是指該節點擁有的子樹數量，度數為 0 的節點稱為葉節點 (leaf) 或終端節點 (terminal node)。",
+      "樹的度數是指整棵樹中所有節點度數的平均值。",
+      "具有相同父節點 (parent) 的節點互稱為兄弟 (siblings)。",
+      "某節點的祖先 (ancestors) 是指從根節點到該節點路徑上的所有節點（通常不含該節點本身）。",
+      "若節點 X 位於第 l 層，則其子節點必定位於第 l − 1 層。"
+    ],
+    exp: "樹的度數是各節點度數的最大值；子節點層級為 l + 1。A、C、D 皆正確。"
+  },
+  { q: 2, score: 2, ans: "BCDE", title: "綜合比較樹的「串列表示法 (List Representation)」、「左子右兄表示法」與二元樹「陣列／鏈結表示法」，下列哪些敘述正確？（多選題）",
+    opts: [
+      "串列表示法中，根節點必須排在所有子樹串列的最後面。",
+      "左子右兄表示法可將一般樹轉為二元樹，每個節點只需 left child 與 right sibling 兩個指標。",
+      "二元樹的鏈結表示法中，每個節點通常包含 left_child、data 與 right_child 三個欄位。",
+      "在完備二元樹的陣列表示法（1-based）中，索引 i 節點的父節點位於 ⌊i / 2⌋（i ≠ 1）。",
+      "歪斜二元樹若使用陣列表示，可能造成大量陣列元素空間閒置浪費。"
+    ],
+    exp: "串列表示法是根節點在前，接著子樹串列，故 A 錯誤；B、C、D、E 皆正確。"
+  },
+  { q: 3, score: 2, ans: "ABE", title: "假設有一棵非空二元樹，下列關於節點數、層級與樹高關係的敘述，哪些是正確的？（多選題）",
+    opts: [
+      "若根節點位於第 1 層，第 3 層最多可有 4 個節點。",
+      "若樹的深度為 4，則整棵樹最多可有 15 個節點。",
+      "葉節點數 n<sub>0</sub> 必定小於或等於度數為 2 的節點數 n<sub>2</sub>。",
+      "完備二元樹的葉節點必定全部集中在同一層，不可能跨兩層。",
+      "歪斜樹與完備二元樹在課程範例中都曾被用來說明節點分布與層級特性。"
+    ],
+    exp: "第 3 層最多 2<sup>2</sup> = 4 個節點；深度 4 最多 2<sup>4</sup> − 1 = 15 個節點。C 錯誤（n<sub>0</sub> = n<sub>2</sub> + 1）；D 錯誤（完備二元樹的葉節點可位於最後兩相鄰層）。"
+  },
+
+  // U2: 3題 (易1, 中1, 難1)
+  { q: 4, score: 2, ans: "ACD", title: "關於二元樹的走訪方式與算術運算式樹的對應關係，下列哪些敘述正確？（多選題）",
+    opts: [
+      "算術運算式二元樹的中序走訪對應中序式 (infix expression)，前序走訪對應前序式 (prefix expression)。",
+      "算術運算式二元樹的後序走訪對應前序式，層序走訪必定與中序走訪相同。",
+      "遞迴的 inorder、preorder 與 postorder 函式差別僅在於 printf 存取節點資料的時機相對於左右子樹遞迴呼叫的先後。",
+      "在 level_order 函式中，當佇列為空（deleteq 取得 NULL）時會執行 break 結束迴圈。",
+      "非遞迴中序走訪 iter_inorder 不需要使用堆疊，只需靠指標即可回溯。"
+    ],
+    exp: "後序走訪對應後序式 (postfix)，B 錯誤；iter_inorder 需使用堆疊，E 錯誤。A、C、D 正確。"
+  },
+  { q: 5, score: 2, ans: "ABD", title: "在修改 postorder 走訪以實作「複製二元樹 (copy)」與「命題邏輯運算式真值評估 (post_order_eval)」時，下列哪些敘述正確？（多選題）",
+    opts: [
+      "copy 函式在配置新節點後，會先遞迴複製左子樹與右子樹，再填入 data 並回傳新節點指標。",
+      "post_order_eval 函式會先對左右子樹遞迴呼叫 post_order_eval，再依節點運算子或布林常數計算 value。",
+      "在 post_order_eval 函式中，case and 的運算邏輯是將左右子樹 value 做邏輯互斥或 (XOR)。",
+      "若記憶體配置失敗（IS_FULL 為真），copy 函式會輸出錯誤訊息至 stderr 並結束程式。",
+      "equal 函式只要兩棵樹的節點數相同就會回傳 TRUE。"
+    ],
+    exp: "case and 為邏輯且 (&&)，C 錯誤；equal 需比較結構與每個節點資料，E 錯誤。A、B、D 正確。"
+  },
+  { q: 6, score: 2, ans: "BC", title: "針對命題邏輯運算式 (x<sub>1</sub> ∧ ¬x<sub>2</sub>) ∨ (¬x<sub>1</sub> ∧ x<sub>3</sub>) ∨ ¬x<sub>3</sub>，下列哪些敘述正確？（多選題）",
+    opts: [
+      "該運算式共有 4 個獨立布林變數，因此真值表共有 16 種組合。",
+      "該運算式共有 3 個布林變數（x<sub>1</sub>, x<sub>2</sub>, x<sub>3</sub>），共有 2<sup>3</sup> = 8 種真值指派組合。",
+      "當 x<sub>3</sub> = FALSE 時，由於 ¬x<sub>3</sub> 為 TRUE，整組連通的 ∨ 運算結果必為 TRUE。",
+      "若將運算式建構成二元樹，所有內部節點都代表變數名稱。",
+      "可滿足性問題 (satisfiability problem) 是在詢問是否存在至少一組變數指派使運算式為 TRUE。"
+    ],
+    exp: "變數為 x<sub>1</sub>, x<sub>2</sub>, x<sub>3</sub> 共 3 個（2<sup>3</sup> = 8 種組合），A 錯誤；內部節點為運算子（∨、∧、¬），變數多為葉節點，D 錯誤。B、C、E 正確。"
+  },
+
+  // U3: 2題 (易1, 中1, 難0)
+  { q: 7, score: 2, ans: "ABE", title: "關於「引線二元樹 (Threaded Binary Tree)」的節點結構與引線用途，下列哪些敘述正確？（多選題）",
+    opts: [
+      "引線二元樹節點除了資料與左右子指標外，通常增加 left_thread 與 right_thread 旗標欄位。",
+      "引線二元樹利用原本浪費的空指標來記錄中序走訪的前驅或後繼節點，進而簡化中序走訪。",
+      "在引線二元樹中，所有節點的 left_thread 與 right_thread 皆必定為 TRUE。",
+      "為了避免最左側節點的左指標與最右側節點的右指標懸空，可引入一個標頭／根節點讓它們指回該節點。",
+      "在 tinorder 函式中，當 temp 回到起始節點 tree 時會終止走訪。"
+    ],
+    exp: "有子節點時對應的 thread 旗標為 FALSE，C 錯誤；D 敘述的標頭節點機制為常見作法，但題目敘述若說「必須只能用此方式」則過嚴，A、B、E 明確正確。"
+  },
+  { q: 8, score: 2, ans: "ACD", title: "關於引線二元樹的 insucc 函式與 insert_right 函式，下列哪些敘述正確？（多選題）",
+    opts: [
+      "在 insucc(tree) 中，當 !tree→right_thread 為真時，會先令 temp = tree→right_child，再於 while (!temp→left_thread) 迴圈中往左移動。",
+      "在 insucc(tree) 中，若 tree→right_thread 為 TRUE，代表 tree 沒有中序後繼節點，應回傳 NULL。",
+      "在 insert_right(parent, child) 中，child→left_child 會指向 parent，且 child→left_thread 設為 TRUE。",
+      "在 insert_right(parent, child) 中，若原 parent 有非空的右子樹（!child→right_thread），需找到 child 的中序後繼並更新其 left_child 指向 child。",
+      "insert_right 函式會將 child 插入為 parent 的左子節點。"
+    ],
+    exp: "right_thread 為 TRUE 時直接回傳 tree→right_child，B 錯誤；insert_right 插入的是右子節點，E 錯誤。A、C、D 正確。"
+  },
+
+  // U4: 1題 (易0, 中1, 難0)
+  { q: 9, score: 2, ans: "ABD", title: "綜合比較「最大堆積 (Max Heap)」、「最小堆積 (Min Heap)」與「優先佇列 (Priority Queue)」，下列哪些敘述正確？（多選題）",
+    opts: [
+      "最小堆積中每個節點的鍵值不大於其子節點鍵值，根節點為最小元素。",
+      "優先佇列可依應用需求使用 min heap（如最短處理時間）或 max heap（如最高付費金額）實作。",
+      "在堆積的陣列表示法中，插入新元素時會從根節點一路往下與子節點比較。",
+      "在堆積中插入新元素或刪除根節點後，結構仍保持為完備二元樹。",
+      "使用無排序陣列實作優先佇列時，插入與刪除皆可在 O(1) 時間完成。"
+    ],
+    exp: "堆積插入是往上調整 (upheap)，C 錯誤；無排序陣列插入 O(1) 但刪除需找最值為 O(n)，E 錯誤。A、B、D 正確。"
+  },
+
+  // U5: 1題 (易1, 中0, 難0)
+  { q: 10, score: 2, ans: "ACE", title: "關於「二元搜尋樹 (Binary Search Tree)」的搜尋、插入與刪除操作，下列哪些敘述正確？（多選題）",
+    opts: [
+      "搜尋鍵值 key 時，若 key 小於目前節點資料則往左子樹移動，若大於則往右子樹移動。",
+      "在二元搜尋樹中插入新節點時，新節點必定會成為整棵樹的根節點。",
+      "刪除葉節點屬於最簡單的情況，可直接移除並更新父節點對應指標。",
+      "刪除只有一個子節點的節點時，必須將該子節點提升為整棵樹的根節點。",
+      "平衡搜尋樹（如 AVL 樹、2-3 樹、Red-black 樹）旨在防止二元搜尋樹退化造成最差 O(n) 操作時間。"
+    ],
+    exp: "新節點通常插入在適當的葉端位置，B 錯誤；單子節點只需由父節點接向該唯一子節點，D 錯誤。A、C、E 正確。"
+  },
+
+  // U6: 1題 (易0, 中1, 難0)
+  { q: 11, score: 2, ans: "ABE", title: "關於「選擇樹 (Selection Trees)」於合併 k 個已排序 runs 的應用，下列哪些敘述正確？（多選題）",
+    opts: [
+      "當有多個有序序列需合併為單一有序序列時，選擇樹可將每次選取最小元素的比較次數降至與 ⌈log<sub>2</sub> k⌉ 相關。",
+      "勝者樹中每個節點代表其兩個子節點中鍵值較小者。",
+      "使用勝者樹合併總共 n 筆元素時，每次輸出一個元素後的重建時間為 O(n log<sub>2</sub> k)。",
+      "敗者樹完全不需要任何比較運算即可選出最小值。",
+      "合併總共 n 筆紀錄時，勝者樹的整體合併時間複雜度為 O(n log<sub>2</sub> k)。"
+    ],
+    exp: "單次重建（調整一條路徑）為 O(log<sub>2</sub> k)，n 筆元素合併總時間為 O(n log<sub>2</sub> k)，C 錯誤；敗者樹仍需比較，D 錯誤。A、B、E 正確。"
+  },
+
+  // U7: 4題 (易1, 中2, 難1)
+  { q: 12, score: 2, ans: "ACD", title: "關於「森林 (Forest)」與「互斥集合 (Disjoint Set)」的敘述，下列哪些是正確的？（多選題）",
+    opts: [
+      "從一棵二元樹移除根節點後，可得到由其左子樹與右子樹組成的森林。",
+      "互斥集合的 Union 操作適用於兩個有重疊元素的集合。",
+      "在互斥集合的樹狀表示法中，可透過沿著 parent 連結往上走到根節點來判斷所屬集合。",
+      "合併兩個互斥集合時，可將其中一棵樹的根節點之 parent 指向另一棵樹的根節點。",
+      "陣列表示法中，parent 陣列的所有元素值皆必須大於或等於 0。"
+    ],
+    exp: "互斥集合（disjoint set）代表兩兩無交集，B 錯誤；根節點 parent 值為負，E 錯誤。A、C、D 正確。"
+  },
+  { q: 13, score: 2, ans: "BCE", title: "關於加權合併 (WeightedUnion) 與摺疊尋找 (Collapsing Find) 的分析，下列哪些敘述正確？（多選題）",
+    opts: [
+      "WeightedUnion 會將節點數較多的樹接到節點數較少的樹之下。",
+      "WeightedUnion 可避免在連續 union 操作中產生高度為 n 的退化鏈狀結構。",
+      "當使用 Collapsing Find 時，第一次尋找某節點所屬根節點後，路徑上節點會直接連向根節點，後續再查同節點只需一步。",
+      "在等價類別問題中，若兩個元素已在同一個集合內，仍必須執行一次 union 操作。",
+      "等價類別問題若共有 n 個元素與 m 個等價對，最多只需執行 min{n − 1, m} 次 union。"
+    ],
+    exp: "WeightedUnion 將節點數較少者接在較多者下方，A 錯誤；已在同一集合則不需 union，D 錯誤。B、C、E 正確。"
+  },
+  { q: 14, score: 2, ans: "BD", title: "在追蹤 find2(i)（路徑摺疊）的執行過程時，下列哪些敘述正確？（多選題）",
+    opts: [
+      "find2 只使用一個迴圈即可同時找到根節點並完成所有節點指標更新。",
+      "find2 通常先以迴圈讓 root 走到根節點，再以迴圈透過 trail 與 lead 指標將沿途節點的 parent 設為 root。",
+      "find2 在更新 parent[trail] = root 之前，不需要先用 lead 暫存原本的 parent[trail]。",
+      "使用摺疊規則會使單次 find 的操作步驟略增（約為原本的兩倍），但能降低後續多次 find 的整體成本。",
+      "find2 回傳的是被查詢節點 i 的原始 parent 陣列值。"
+    ],
+    exp: "需先用 lead 暫存原父節點才能繼續往上走訪，C 錯誤；回傳的是根節點索引 root，E 錯誤。B、D 正確。"
+  },
+  { q: 15, score: 2, ans: "ACE", title: "關於「等價類別 (Equivalence Class)」與互斥集合操作，下列哪些敘述正確？（多選題）",
+    opts: [
+      "初始時每個元素自成一個等價類別，通常令 parent[i] = −1（0 ≤ i &lt; n）。",
+      "當遇到等價關係 a ≡ b 時，若 find(a) 與 find(b) 相同，代表兩者屬於不同集合。",
+      "處理 m 個等價對時，總共需要進行 2m 次 find 操作。",
+      "初始化 n 棵單節點樹的集合森林需要 O(n<sup>2</sup>) 時間。",
+      "使用陣列儲存 parent 指標可達成較精簡的空間配置。"
+    ],
+    exp: "find(a) == find(b) 代表已在同一集合，B 錯誤；初始化 n 個元素需 O(n) 時間，D 錯誤。A、C、E 正確。"
+  },
+
+  // U8: 2題 (易1, 中0, 難1)
+  { q: 16, score: 2, ans: "ABD", title: "關於二元搜尋樹的「內部路徑長度 I」、「外部路徑長度 E」與「最佳二元搜尋樹」，下列哪些敘述正確？（多選題）",
+    opts: [
+      "內部路徑長度 I 是所有內部節點層級（或深度，依定義基準）的總和。",
+      "外部路徑長度 E 是所有外部節點（失敗節點）層級的總和。",
+      "在任何情況下，最佳二元搜尋樹必定是完全平衡且每個節點深度完全相同。",
+      "當不同識別字的搜尋機率差異很大時，將高機率的識別字放在較靠近根節點的位置有助於降低平均搜尋成本。",
+      "計算最佳二元搜尋樹成本時，只需考慮成功搜尋的機率 p<sub>i</sub>，完全不需考慮失敗機率 q<sub>i</sub>。"
+    ],
+    exp: "高頻率節點靠近根節點可降低加權路徑成本，最佳 BST 未必左右完全等高，C 錯誤；總成本需同時考量 p<sub>i</sub> 與 q<sub>i</sub>，E 錯誤。A、B、D 正確。"
+  },
+  { q: 17, score: 2, ans: "BCE", title: "在以動態規劃建構最佳二元搜尋樹時，關於 w<sub>ij</sub>、c<sub>ij</sub> 與 r<sub>ij</sub> 表格的計算與性質，下列哪些敘述正確？（多選題）",
+    opts: [
+      "r<sub>ij</sub> 記錄的是子樹 T<sub>ij</sub> 的最佳根節點索引，且滿足 i &lt; r<sub>ij</sub> ≤ j。",
+      "當 j − i = 1 時，w<sub>i,i+1</sub> = p<sub>i+1</sub> + q<sub>i</sub> + q<sub>i+1</sub>，且 c<sub>i,i+1</sub> = w<sub>i,i+1</sub>。",
+      "動態規劃計算通常依區間長度（或列／對角線順序）由小到大逐步推導至 c<sub>0n</sub> 與 r<sub>0n</sub>。",
+      "求得 r<sub>0n</sub> 後，無法再透過 r<sub>ij</sub> 表格回推整棵最佳二元搜尋樹的各層節點結構。",
+      "T<sub>0n</sub> 的根節點即為 r<sub>0n</sub>，其左子樹對應 T<sub>0, r<sub>0n</sub>−1</sub>，右子樹對應 T<sub>r<sub>0n</sub>, n</sub>。"
+    ],
+    exp: "j − i = 1 時，w<sub>i,i+1</sub> = q<sub>i</sub> + p<sub>i+1</sub> + q<sub>i+1</sub> 且 c<sub>i,i+1</sub> = w<sub>i,i+1</sub> + min(c<sub>ii</sub> + c<sub>i+1,i+1</sub>) = w<sub>i,i+1</sub>（因 c<sub>ii</sub> = 0），B 正確；r<sub>ij</sub> 正是用來還原最佳樹根與子樹結構，D 錯誤。B、C、E 正確。"
+  },
+
+  // U9: 1題 (易0, 中0, 難1)
+  { q: 18, score: 2, ans: "ABD", title: "關於「AVL 樹」的旋轉調整與效能分析，下列哪些敘述正確？（多選題）",
+    opts: [
+      "LL 旋轉與 RR 旋轉互為鏡像對稱，LR 旋轉與 RL 旋轉亦互為鏡像對稱。",
+      "AVL 樹在動態插入或刪除元素後，透過適當旋轉可維持高度平衡，操作時間為 O(log n)。",
+      "在 AVL 樹中插入一個新節點後，最多可能需要進行 O(n) 次旋轉才能恢復平衡。",
+      "AVL 樹的平衡因子 BF 定義為左子樹高度減去右子樹高度，合法值為 −1、0 或 1。",
+      "若將月份依英文字母順序插入一般二元搜尋樹會退化成鏈狀，但 AVL 樹能避免此種最差高度膨脹。"
+    ],
+    exp: "單次插入最多只需一次單旋轉（LL/RR）或雙旋轉（LR/RL）即可恢復平衡，C 錯誤；E 為正確概念，但題目要求嚴謹對應課程敘述，A、B、D 明確正確。"
+  },
+
+  // U10: 1題 (易1, 中0, 難0)
+  { q: 19, score: 2, ans: "ABC", title: "綜合探討樹狀結構在演算法與資料結構中的應用，下列哪些敘述正確？（多選題）",
+    opts: [
+      "算術運算式可透過二元樹表示，並藉由不同走訪順序產生前序、中序與後序表示法。",
+      "引線二元樹透過中序前後引線，可在不使用顯式堆疊的情況下進行中序走訪。",
+      "優先佇列常用堆積實作，以兼顧插入與取出最高／最低優先權元素的效率。",
+      "互斥集合的陣列表示法只能用來處理圖形與集合，完全不能用於等價類別問題。",
+      "最佳二元搜尋樹適合頻繁進行大量新增與刪除節點的動態資料表。"
+    ],
+    exp: "互斥集合可用於等價類別問題，D 錯誤；最佳 BST 針對靜態識別字集合，E 錯誤。A、B、C 正確。"
+  },
+  { q: 20, score: 2, ans: "BDE", title: "關於樹狀結構操作與分析的常見觀念，下列哪些敘述正確？（多選題）",
+    opts: [
+      "在任何二元樹中，若某節點有右子節點，則其右子節點必定比該節點大。",
+      "二元搜尋樹的中序走訪結果具有遞增排序特性，前提是各節點鍵值互異且符合 BST 性質。",
+      "在勝者樹中，每次輸出最小值後，只需要重新比較兩個子節點即可更新整棵樹。",
+      "在 AVL 樹中，若某節點平衡因子為 +2 且其左子節點平衡因子為 +1，通常可透過 LL 旋轉調整。",
+      "在完備二元樹的 1-based 陣列表示法中，索引 i 節點的左子節點與右子節點若存在，分別位於 2i 與 2i + 1。"
+    ],
+    exp: "一般二元樹沒有大小順序限制，A 錯誤；勝者樹需沿著從葉到根的路徑逐層調整，C 錯誤。B、D、E 正確。"
+  }
+];
+
+const essayQuestions = [
+  // U1: 4題 (易1, 中2, 難1)
+  { q: 1, score: 5, title: "（5%）樹的基本術語與性質計算",
+    prompt: "假設有一棵一般樹 (tree) 共有 12 個節點，其中度數為 3 的節點有 2 個，度數為 2 的節點有 1 個，度數為 1 的節點有 3 個，其餘皆為葉節點（度數為 0）。\n請計算並列出：(1) 葉節點數量；(2) 整棵樹的邊數；(3) 整棵樹的度數 (degree of tree)。" },
+  { q: 2, score: 5, title: "（5%）串列表示法與左子右兄表示法轉換",
+    prompt: "給定樹的串列表示法為 (A(B(E(K,L),F),C(G),D(H(M),I,J)))。\n請：(1) 寫出根節點 A 的子樹群；(2) 說明如何將此樹轉換為左子右兄 (Left Child-Right Sibling) 二元樹，並列出節點 B 與節點 H 在轉換後二元樹中的 left child 與 right sibling 分別為何（若無則寫無）。" },
+  { q: 3, score: 5, title: "（5%）完備二元樹陣列索引追蹤",
+    prompt: "假設一棵具有 9 個節點的完備二元樹以 1-based 陣列 tree[1..9] 儲存，節點值依序為 [1]: 50, [2]: 30, [3]: 70, [4]: 20, [5]: 40, [6]: 60, [7]: 80, [8]: 10, [9]: 25。\n請手動追蹤索引 i = 2 與 i = 4 節點的父節點索引、左子節點索引與右子節點索引，並寫出對應的節點值。" },
+  { q: 4, score: 5, title: "（5%）陣列表示法與鏈結表示法之空間與操作取捨",
+    prompt: "請比較在表示二元樹時，使用「循序陣列」與「鏈結串列（含 left_child、data、right_child）」在歪斜樹空間利用率與插入／刪除成本上的差異，並說明各自的適用情境。" },
+
+  // U2: 3題 (易1, 中1, 難1)
+  { q: 5, score: 5, title: "（5%）二元樹走訪序列推導",
+    prompt: "給定一棵二元樹，其前序走訪 (preorder) 為 A B D E C F，中序走訪 (inorder) 為 D B E A F C。\n請還原該二元樹的結構，並寫出其後序走訪 (postorder) 與層序走訪 (level-order) 序列。" },
+  { q: 6, score: 5, title: "（5%）追蹤非遞迴中序走訪與層序走訪",
+    prompt: "參考下列層序走訪演算法骨架：\n<pre class=\"code-block\">void level_order(tree_pointer ptr) {\n  int front = rear = 0;\n  tree_pointer queue[MAX_QUEUE_SIZE];\n  if (!ptr) return;\n  addq(front, &amp;rear, ptr);\n  for (;;) {\n    ptr = deleteq(&amp;front, rear);\n    if (ptr) {\n      printf(\"%c \", ptr-&gt;data);\n      if (ptr-&gt;left_child) addq(front, &amp;rear, ptr-&gt;left_child);\n      if (ptr-&gt;right_child) addq(front, &amp;rear, ptr-&gt;right_child);\n    } else break;\n  }\n}</pre>\n假設一棵二元樹根節點為 R，R 的左子節點為 L、右子節點為 S；L 有右子節點 M；S 有左子節點 N。請追蹤上述函式的輸出順序，並說明為何層序走訪使用 queue 而非 stack。" },
+  { q: 7, score: 5, title: "（5%）命題邏輯運算式真值評估追蹤",
+    prompt: "考慮命題邏輯運算式 (x<sub>1</sub> ∧ ¬x<sub>2</sub>) ∨ (¬x<sub>1</sub> ∧ x<sub>3</sub>) ∨ ¬x<sub>3</sub>。\n請：(1) 列出使整個運算式結果為 TRUE 的一組 (x<sub>1</sub>, x<sub>2</sub>, x<sub>3</sub>) 指派並計算各子運算式真值；(2) 說明 post_order_eval 函式為何採用後序走訪方式進行評估。" },
+
+  // U3: 2題 (易1, 中0, 難1)
+  { q: 8, score: 5, title: "（5%）引線二元樹建構與中序後繼說明",
+    prompt: "說明在引線二元樹中，left_thread 與 right_thread 兩個欄位的意義，並寫出尋找某節點 tree 中序後繼節點時，當 !tree→right_thread 成立時的尋找步驟。" },
+  { q: 9, score: 5, title: "（5%）追蹤引線二元樹右插入操作",
+    prompt: "檢視下列引線二元樹右插入程式碼片段：\n<pre class=\"code-block\">void insert_right(threaded_pointer parent, threaded_pointer child) {\n  threaded_pointer temp;\n  child-&gt;right_child = parent-&gt;right_child;\n  child-&gt;right_thread = parent-&gt;right_thread;\n  child-&gt;left_child = parent;\n  child-&gt;left_thread = TRUE;\n  parent-&gt;right_child = child;\n  parent-&gt;right_thread = FALSE;\n  if (!child-&gt;right_thread) {\n    temp = insucc(child);\n    temp-&gt;left_child = child;\n  }\n}</pre>\n請說明當 parent 原先沒有右子節點（parent→right_thread 為 TRUE）時，上述程式碼如何更新指標與引線旗標。" },
+
+  // U4: 2題 (易1, 中0, 難1)
+  { q: 10, score: 5, title: "（5%）最大堆積插入元素追蹤",
+    prompt: "假設目前最大堆積（1-based 陣列）元素依序為 [1]: 20, [2]: 15, [3]: 2, [4]: 14, [5]: 10（目前大小 n = 5）。\n請追蹤執行 insert_max_heap 插入鍵值 21 的調整過程，並寫出插入完成後陣列 [1..6] 的內容。" },
+  { q: 11, score: 5, title: "（5%）追蹤最大堆積刪除根節點",
+    prompt: "假設最大堆積目前元素為 [1]: 20, [2]: 15, [3]: 2, [4]: 14, [5]: 10（n = 5）。\n請追蹤執行 delete_max_heap 刪除最大值 20 的完整步驟（包含 temp 暫存值與子節點比較、下移過程），並寫出刪除完成後陣列 [1..4] 的內容與回傳值。" },
+
+  // U5: 2題 (易1, 中1, 難0)
+  { q: 12, score: 5, title: "（5%）二元搜尋樹建構與搜尋路徑追蹤",
+    prompt: "將鍵值序列 44, 17, 88, 32, 65, 97, 28, 54, 82 依序插入一棵初始為空的二元搜尋樹。\n請：(1) 寫出該二元搜尋樹的中序走訪結果；(2) 列出搜尋鍵值 76 時所經過的節點比較順序與最終結果。" },
+  { q: 13, score: 5, title: "（5%）二元搜尋樹刪除三種情況分析",
+    prompt: "請說明從二元搜尋樹中刪除節點時的三種情況：(1) 葉節點；(2) 只有一個子節點的節點；(3) 擁有兩個子節點的節點，並說明為何二元搜尋樹在最差情況下搜尋與刪除時間會退化為 O(n)。" },
+
+  // U6: 2題 (易0, 中1, 難1)
+  { q: 14, score: 5, title: "（5%）勝者樹合併有序 runs 追蹤",
+    prompt: "假設有 k = 4 個已排序的 run，目前各 run 最前端元素分別為：run 1 為 12、run 2 為 5、run 3 為 18、run 4 為 9。\n請建構對應的勝者樹（標示各節點勝出鍵值），並說明當根節點（最小值 5）輸出後，若 run 2 下一個元素為 15，勝者樹需更新哪些節點。" },
+  { q: 15, score: 5, title: "（5%）選擇樹與循序比較之複雜度推導",
+    prompt: "說明在合併 k 個有序 runs 時，為何使用選擇樹可將每次選取最小元素的比較次數與樹高 ⌈log<sub>2</sub> k⌉ + 1 連結，並推導合併總共 n 筆紀錄的整體時間複雜度。" },
+
+  // U7: 6題 (易2, 中2, 難2)
+  { q: 16, score: 5, title: "（5%）森林轉換為二元樹",
+    prompt: "給定一個包含三棵樹的森林：T<sub>1</sub> 以 A 為根，有子節點 B、C、D；T<sub>2</sub> 以 E 為根，有子節點 F；T<sub>3</sub> 以 G 為根，有子節點 H、I。\n請依課程森林轉二元樹演算法，說明轉換後二元樹的根節點、A 的左子節點與右子節點分別為何。" },
+  { q: 17, score: 5, title: "（5%）追蹤父指標陣列 Union1 與 Find1",
+    prompt: "假設共有 6 個元素（編號 0 至 5），初始時 parent 陣列皆為 −1。\n請追蹤依序執行 Union1(0, 2)、Union1(1, 2)、Union1(3, 5) 後的 parent[0..5] 陣列狀態，並列出執行 Find1(1) 的回傳值。" },
+  { q: 18, score: 5, title: "（5%）加權合併 weightedUnion 追蹤",
+    prompt: "假設以負數記錄樹的節點數（初始 parent[0..3] = [−1, −1, −1, −1]），依序執行 weightedUnion(0, 1)、weightedUnion(0, 2)、weightedUnion(0, 3)。\n請寫出每次合併後的 parent[0..3] 內容，並說明加權規則如何限制樹高。" },
+  { q: 19, score: 5, title: "（5%）追蹤路徑摺疊 find2",
+    prompt: "檢視下列路徑摺疊程式碼：\n<pre class=\"code-block\">int find2(int i) {\n  int root, trail, lead;\n  for (root = i; parent[root] &gt;= 0; root = parent[root]);\n  for (trail = i; trail != root; trail = lead) {\n    lead = parent[trail];\n    parent[trail] = root;\n  }\n  return root;\n}</pre>\n假設 parent[0..4] 為 [−5, 0, 1, 2, 3]（即 4 → 3 → 2 → 1 → 0）。請追蹤呼叫 find2(4) 後，parent[0..4] 的變化與回傳值。" },
+  { q: 20, score: 5, title: "（5%）等價類別合併流程追蹤",
+    prompt: "假設有 5 個元素（0 至 4），初始各自獨立（parent[0..4] = [−1, −1, −1, −1, −1]），依序處理等價對：0 ≡ 2、1 ≡ 4、2 ≡ 4、0 ≡ 1。\n請說明處理每一組等價對時所執行的 find 與 union 動作，以及最後共有幾個等價類別。" },
+  { q: 21, score: 5, title: "（5%）互斥集合操作複雜度分析",
+    prompt: "請說明為何未加權的 Union-Find 在 n 個元素上可能產生高度為 n 的樹，並比較加權合併與路徑摺疊對整體操作效能的改善效果。" },
+
+  // U8: 3題 (易1, 中1, 難1)
+  { q: 22, score: 5, title: "（5%）內部與外部路徑長度計算",
+    prompt: "設一棵擴充二元樹共有 3 個內部節點，根節點在第 1 層，其左子節點與右子節點皆在第 2 層，且這兩個子節點各有兩個外部節點（皆在第 3 層）。\n請計算其內部路徑長度 I、外部路徑長度 E，並驗證關係式 E = I + 2n 是否成立。" },
+  { q: 23, score: 5, title: "（5%）搜尋成本計算與比較",
+    prompt: "假設三個識別字 (a<sub>1</sub>, a<sub>2</sub>, a<sub>3</sub>) = (do, if, while) 皆以相等機率被搜尋，且不考慮失敗節點時各識別字所在層級分別為：樹甲中 do 在第 2 層、if 在第 1 層、while 在第 2 層；樹乙中 do 在第 3 層、if 在第 2 層、while 在第 1 層。\n請分別計算兩棵樹的平均成功搜尋成本，並指出何者較佳。" },
+  { q: 24, score: 5, title: "（5%）最佳二元搜尋樹動態規劃表格計算",
+    prompt: "已知 n = 2，識別字 (a<sub>1</sub>, a<sub>2</sub>) = (do, if)，成功機率權重 (p<sub>1</sub>, p<sub>2</sub>) = (3, 3)，失敗機率權重 (q<sub>0</sub>, q<sub>1</sub>, q<sub>2</sub>) = (2, 1, 1)。\n請依公式 w<sub>ii</sub> = q<sub>i</sub>、c<sub>ii</sub> = 0、w<sub>ij</sub> = q<sub>i</sub> + ∑<sub>k=i+1..j</sub> (q<sub>k</sub> + p<sub>k</sub>) 與 c<sub>ij</sub> = w<sub>ij</sub> + min<sub>i &lt; l ≤ j</sub> { c<sub>i,l−1</sub> + c<sub>lj</sub> }，計算 w<sub>01</sub>, c<sub>01</sub>, r<sub>01</sub>、w<sub>12</sub>, c<sub>12</sub>, r<sub>12</sub> 與 w<sub>02</sub>, c<sub>02</sub>, r<sub>02</sub>。" },
+
+  // U9: 5題 (易2, 中1, 難2)
+  { q: 25, score: 5, title: "（5%）判斷高度平衡樹與計算平衡因子",
+    prompt: "請寫出 AVL 樹的遞迴高度平衡定義，並說明節點平衡因子 BF = h<sub>L</sub> − h<sub>R</sub> 的計算方式與合法範圍。" },
+  { q: 26, score: 5, title: "（5%）LL 旋轉與 RR 旋轉之結構調整",
+    prompt: "說明在 AVL 樹中，當插入導致節點 A 發生 LL 不平衡時，LL 旋轉如何重新調整 A 與其左子節點 B 的指標關係，並使左右子樹恢復平衡。" },
+  { q: 27, score: 5, title: "（5%）LR 旋轉與 RL 旋轉之必要性",
+    prompt: "為什麼當新節點插入在失衡節點 A 的左子樹之右子樹（LR 情況）時，不能只做單一次 LL 旋轉就完成平衡？請簡述 LR 旋轉的調整概念。" },
+  { q: 28, score: 5, title: "（5%）追蹤 AVL 樹插入序列與旋轉",
+    prompt: "將鍵值 30, 20, 10 依序插入一棵空的 AVL 樹。\n請追蹤插入 30、插入 20、插入 10 時各節點的平衡因子變化，指出發生失衡的節點與旋轉類型，並寫出旋轉後新根節點與其左右子節點。" },
+  { q: 29, score: 5, title: "（5%）AVL 樹與一般二元搜尋樹之複雜度比較",
+    prompt: "比較一般二元搜尋樹與 AVL 樹在最差情況下的樹高與搜尋、插入、刪除時間複雜度，並說明 AVL 樹在動態資料維護上的優勢。" },
+
+  // U10: 1題 (易0, 中1, 難0)
+  { q: 30, score: 5, title: "（5%）樹狀結構綜合選型與設計分析",
+    prompt: "某系統需要同時支援：(甲) 依據鍵值快速查詢、新增與刪除動態資料並保證最差 O(log n) 時間；(乙) 將多個已排序的大量資料檔案合併為單一有序檔案。\n請針對 (甲) 與 (乙) 分別建議合適的樹狀結構，並說明理由。" }
+];
+
+function renderSingle() {
+  const container = document.querySelector("#single-container");
+  container.innerHTML = singleQuestions.map((item) => {
+    const letters = ["A", "B", "C", "D"];
+    const optsHtml = item.opts.map((optText, idx) => {
+      const L = letters[idx];
+      return `<label class="option-item"><input type="radio" name="s${item.q}" value="${L}"><span class="option-text"><strong>${L}.</strong> ${optText}</span></label>`;
+    }).join("");
+    return `
+      <fieldset class="single question-card" data-q="${item.q}" data-score="${item.score}" data-answer="${item.ans}" data-explanation="${item.exp.replace(/"/g, '&quot;')}">
+        <legend class="q-title"><span class="num">${item.q}</span>${item.title}</legend>
+        <div class="options">${optsHtml}</div>
+        <div class="mcq-result" hidden></div>
+      </fieldset>
+    `;
+  }).join("");
+}
+
+function renderMulti() {
+  const container = document.querySelector("#multi-container");
+  container.innerHTML = multiQuestions.map((item) => {
+    const letters = ["A", "B", "C", "D", "E"];
+    const optsHtml = item.opts.map((optText, idx) => {
+      const L = letters[idx];
+      return `<label class="option-item"><input type="checkbox" name="m${item.q}" value="${L}"><span class="option-text"><strong>${L}.</strong> ${optText}</span></label>`;
+    }).join("");
+    return `
+      <fieldset class="multi question-card" data-q="${item.q}" data-score="${item.score}" data-answer="${item.ans}" data-explanation="${item.exp.replace(/"/g, '&quot;')}">
+        <legend class="q-title"><span class="num">${item.q}</span>${item.title}</legend>
+        <div class="options">${optsHtml}</div>
+        <div class="mcq-result" hidden></div>
+      </fieldset>
+    `;
+  }).join("");
+}
+
+function renderEssays() {
+  const container = document.querySelector("#essay-container");
+  container.innerHTML = essayQuestions.map((item) => `
+    <section class="essay question-card" data-q="${item.q}" data-score="${item.score}">
+      <h3 class="q-title"><span class="num">${item.q}</span>${item.title}</h3>
+      <div class="prompt">${item.prompt}</div>
+      <textarea class="essay-input" name="e${item.q}" rows="7" placeholder="請在此作答"></textarea>
+      <div class="essay-answer" hidden></div>
+    </section>
+  `).join("");
+}
+
+renderSingle();
+renderMulti();
+renderEssays();
+
+function gradeSingle() {
+  let total = 0;
+  document.querySelectorAll(".single").forEach((fs) => {
+    const score = Number(fs.dataset.score || 1);
+    const answer = (fs.dataset.answer || "").trim().toUpperCase();
+    const picked = fs.querySelector('input[type="radio"]:checked');
+    const selected = picked ? picked.value.toUpperCase() : "";
+    const isCorrect = selected !== "" && selected === answer;
+    const got = isCorrect ? score : 0;
+    total += got;
+    fs.querySelectorAll("input").forEach((r) => { r.disabled = true; });
+    const result = fs.querySelector(".mcq-result");
+    result.hidden = false;
+    result.className = "mcq-result " + (selected === "" ? "res-empty" : isCorrect ? "res-correct" : "res-wrong");
+    result.textContent =
+      `得分：${Number(got.toFixed(1))} / ${score}\n` +
+      `你的答案：${selected || "未作答"}\n` +
+      `正確答案：${answer}\n` +
+      `結果：${selected === "" ? "未作答" : isCorrect ? "答對" : "答錯"}\n` +
+      `解析：${fs.dataset.explanation || ""}`;
+  });
+  const totalEl = document.querySelector("#single-total");
+  if (totalEl) {
+    totalEl.hidden = false;
+    totalEl.textContent = `單選題得分：${Number(total.toFixed(1))} / 50`;
+  }
+}
+
+function gradeMulti() {
+  let total = 0;
+  document.querySelectorAll(".multi").forEach((fs) => {
+    const score = Number(fs.dataset.score || 2);
+    const answerStr = (fs.dataset.answer || "").toUpperCase();
+    const answerSet = new Set(answerStr.split(""));
+    const selectedArr = Array.from(
+      fs.querySelectorAll('input[type="checkbox"]:checked')
+    ).map((cb) => cb.value.toUpperCase());
+    const selectedSet = new Set(selectedArr);
+    let got = 0, wrongCount = 0, resultText = "";
+    if (selectedSet.size === 0) {
+      got = 0;
+      resultText = "未作答";
+    } else {
+      answerSet.forEach((v) => { if (!selectedSet.has(v)) wrongCount++; });
+      selectedSet.forEach((v) => { if (!answerSet.has(v)) wrongCount++; });
+      got = Math.max(0, score - wrongCount * (score / 5));
+      resultText = wrongCount === 0 ? "答對" : "部分正確";
+    }
+    total += got;
+    fs.querySelectorAll("input").forEach((cb) => { cb.disabled = true; });
+    const result = fs.querySelector(".mcq-result");
+    result.hidden = false;
+    result.className = "mcq-result " + (selectedSet.size === 0 ? "res-empty" : wrongCount === 0 ? "res-correct" : "res-partial");
+    result.textContent =
+      `得分：${Number(got.toFixed(1))} / ${score}\n` +
+      `你的答案：${selectedArr.length ? selectedArr.join(", ") : "未作答"}\n` +
+      `正確答案：${answerStr.split("").join(", ")}\n` +
+      `錯誤選項數：${selectedSet.size === 0 ? "—" : wrongCount}\n` +
+      `結果：${resultText}\n` +
+      `解析：${fs.dataset.explanation || ""}`;
+  });
+  const totalEl = document.querySelector("#multi-total");
+  if (totalEl) {
+    totalEl.hidden = false;
+    totalEl.textContent = `多選題得分：${Number(total.toFixed(1))} / 40`;
+  }
+}
+
+function renderEssaysReadOnly() {
+  document.querySelectorAll(".essay").forEach((sec) => {
+    const ta = sec.querySelector(".essay-input");
+    const answerBox = sec.querySelector(".essay-answer");
+    const raw = ta.value.trim();
+    if (raw) {
+      answerBox.textContent = raw;
+      answerBox.classList.remove("unanswered");
+    } else {
+      answerBox.textContent = "（未作答）";
+      answerBox.classList.add("unanswered");
+    }
+    answerBox.hidden = false;
+    ta.hidden = true;
+  });
+}
+
+function submitExam() {
+  gradeSingle();
+  gradeMulti();
+  renderEssaysReadOnly();
+  document.querySelector("#copy-essay").hidden = false;
+  document.querySelector("#copy-all").hidden = false;
+  const btn = document.querySelector("#submit-btn");
+  btn.disabled = true;
+  btn.textContent = "已交卷";
+}
+
+function htmlMathToPlainText(root) {
+  const clone = root.cloneNode(true);
+  const supMap = { "0":"⁰","1":"¹","2":"²","3":"³","4":"⁴","5":"⁵","6":"⁶","7":"⁷","8":"⁸","9":"⁹","n":"ⁿ","+":"⁺","-":"⁻","(":"⁽",")":"⁾" };
+  const subMap = { "0":"₀","1":"₁","2":"₂","3":"₃","4":"₄","5":"₅","6":"₆","7":"₇","8":"₈","9":"₉","+":"₊","-":"₋","(":"₍",")":"₎" };
+  clone.querySelectorAll("sup").forEach((el) => {
+    el.replaceWith(el.textContent.split("").map((c) => supMap[c] || c).join(""));
+  });
+  clone.querySelectorAll("sub").forEach((el) => {
+    el.replaceWith(el.textContent.split("").map((c) => subMap[c] || c).join(""));
+  });
+  return clone.textContent;
+}
+
+function getSelectedSingle(fs) {
+  const picked = fs.querySelector('input[type="radio"]:checked');
+  return picked ? picked.value.toUpperCase() : "（未作答）";
+}
+
+function getSelectedMulti(fs) {
+  const arr = Array.from(
+    fs.querySelectorAll('input[type="checkbox"]:checked')
+  ).map((cb) => cb.value.toUpperCase()).sort();
+  return arr.length ? arr.join(", ") : "（未作答）";
+}
+
+function getOptionsText(fs) {
+  const opts = [];
+  fs.querySelectorAll(".option-item").forEach((label) => {
+    const input = label.querySelector("input");
+    const rawText = htmlMathToPlainText(label.querySelector(".option-text")).trim();
+    const body = rawText.replace(/^[A-E]\.\s*/, "");
+    opts.push(`${input.value}. ${body}`);
+  });
+  return opts.join("\n");
+}
+
+function collectEssayText() {
+  const parts = [
+    "【申論題作答】" + document.title,
+    "配分：共 150 分",
+    "",
+    "請依各題配分批閱，指出正確點、錯誤點與改進建議。",
+    ""
+  ];
+  document.querySelectorAll(".essay").forEach((sec) => {
+    const no = sec.dataset.q, score = sec.dataset.score;
+    const titleText = htmlMathToPlainText(sec.querySelector("h3")).trim().replace(/^\d+/, "");
+    const promptHTML = sec.querySelector(".prompt");
+    const promptText = promptHTML ? htmlMathToPlainText(promptHTML).trim() : "";
+    const answer = sec.querySelector(".essay-answer")?.textContent.trim() || "（未作答）";
+    parts.push(`${no}.（${score}%）`);
+    parts.push("題目：");
+    parts.push(titleText + (promptText ? "\n" + promptText : ""));
+    parts.push("作答：");
+    parts.push(answer);
+    parts.push("");
+  });
+  return parts.join("\n");
+}
+
+function collectAllText() {
+  const parts = [
+    "【全部題目與作答】" + document.title,
+    "配分：單選 50 題 × 1 分 + 多選 20 題 × 2 分 + 申論 30 題 × 5 分 = 240 分",
+    "說明：以下為全部題目與學生作答，未包含正確答案與解析。",
+    ""
+  ];
+
+  parts.push("════════════════════════");
+  parts.push("甲、單選題（共 50 題，每題 1 分）");
+  parts.push("════════════════════════");
+  parts.push("");
+  document.querySelectorAll(".single").forEach((fs) => {
+    const no = fs.dataset.q;
+    const score = fs.dataset.score;
+    const title = htmlMathToPlainText(fs.querySelector("legend")).trim().replace(/^\d+/, "");
+    parts.push(`${no}.（${score}%）`);
+    parts.push("題目：");
+    parts.push(title);
+    parts.push("選項：");
+    parts.push(getOptionsText(fs));
+    parts.push("你的作答：");
+    parts.push(getSelectedSingle(fs));
+    parts.push("");
+  });
+
+  parts.push("════════════════════════");
+  parts.push("乙、多選題（共 20 題，每題 2 分）");
+  parts.push("════════════════════════");
+  parts.push("");
+  document.querySelectorAll(".multi").forEach((fs) => {
+    const no = fs.dataset.q;
+    const score = fs.dataset.score;
+    const title = htmlMathToPlainText(fs.querySelector("legend")).trim().replace(/^\d+/, "");
+    parts.push(`${no}.（${score}%）`);
+    parts.push("題目：");
+    parts.push(title);
+    parts.push("選項：");
+    parts.push(getOptionsText(fs));
+    parts.push("你的作答：");
+    parts.push(getSelectedMulti(fs));
+    parts.push("");
+  });
+
+  parts.push("════════════════════════");
+  parts.push("丙、申論題（共 30 題，每題 5 分）");
+  parts.push("════════════════════════");
+  parts.push("");
+  document.querySelectorAll(".essay").forEach((sec) => {
+    const no = sec.dataset.q;
+    const score = sec.dataset.score;
+    const titleText = htmlMathToPlainText(sec.querySelector("h3")).trim().replace(/^\d+/, "");
+    const promptHTML = sec.querySelector(".prompt");
+    const promptText = promptHTML ? htmlMathToPlainText(promptHTML).trim() : "";
+    const answer = sec.querySelector(".essay-answer")?.textContent.trim() || "（未作答）";
+    parts.push(`${no}.（${score}%）`);
+    parts.push("題目：");
+    parts.push(titleText + (promptText ? "\n" + promptText : ""));
+    parts.push("你的作答：");
+    parts.push(answer);
+    parts.push("");
+  });
+
+  return parts.join("\n");
+}
+
+function showCopyToast(btn) {
+  const status = document.querySelector("#copy-status");
+  if (status) {
+    status.classList.add("show");
+    setTimeout(() => status.classList.remove("show"), 1500);
+  }
+  const old = btn.textContent;
+  btn.textContent = "已複製";
+  setTimeout(() => { btn.textContent = old; }, 1500);
+}
+
+async function writeClipboard(text, btn) {
+  try {
+    await navigator.clipboard.writeText(text);
+  } catch (e) {
+    const ta = document.createElement("textarea");
+    ta.value = text;
+    document.body.appendChild(ta);
+    ta.select();
+    document.execCommand("copy");
+    ta.remove();
+  }
+  showCopyToast(btn);
+}
+
+document.querySelector("#submit-btn").addEventListener("click", submitExam);
+document.querySelector("#copy-essay").addEventListener("click", function () {
+  writeClipboard(collectEssayText(), this);
+});
+document.querySelector("#copy-all").addEventListener("click", function () {
+  writeClipboard(collectAllText(), this);
+});
+</script>
+</body>
+</html>

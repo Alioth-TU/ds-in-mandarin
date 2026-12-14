@@ -3,279 +3,96 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>◤ 我的小站 ◢｜首頁</title>
-<style>
-/* ---------- 基礎 ---------- */
-*{box-sizing:border-box}
-body{
-  margin:0; padding:24px 10px 48px;
-  font-family:"Times New Roman","PMingLiU","MingLiu","Songti TC",serif;
-  font-size:15px; line-height:1.65; color:#000;
-  background-color:#000018;
-  background-image:
-    radial-gradient(circle at 15% 25%,#fff 0 1px,transparent 1.8px),
-    radial-gradient(circle at 62% 72%,#9ecbff 0 1px,transparent 1.8px),
-    radial-gradient(circle at 88% 12%,#fff 0 1px,transparent 1.6px);
-  background-size:80px 80px,130px 130px,190px 190px;
-}
-a{color:#0000ee; text-decoration:underline}
-a:visited{color:#551a8b}
-a:hover{color:#ff0000; background:#ffff99}
-
-/* ---------- 外框 ---------- */
-.page{
-  width:780px; max-width:100%; margin:0 auto;
-  background:#c0c0c0;
-  border:2px solid; border-color:#fff #808080 #808080 #fff;
-  outline:1px solid #000;
-  box-shadow:6px 6px 0 rgba(0,0,0,.5);
-}
-
-/* ---------- 頁首 ---------- */
-.banner{
-  background:#000080;
-  background-image:linear-gradient(180deg,#00004d,#0000b3 55%,#00004d);
-  border-bottom:2px solid #808080;
-  padding:16px 12px 12px; text-align:center; color:#fff;
-}
-.banner h1{
-  margin:0;
-  font-family:Verdana,"Microsoft JhengHei","PingFang TC",sans-serif;
-  font-size:27px; letter-spacing:4px; color:#ffff00;
-  text-shadow:2px 2px 0 #800000,4px 4px 0 #000;
-}
-.banner p{
-  margin:8px 0 0;
-  font-family:Verdana,"Microsoft JhengHei",sans-serif;
-  font-size:12px; letter-spacing:2px; color:#c8d8ff;
-}
-
-/* ---------- 跑馬燈 ---------- */
-.marquee{
-  overflow:hidden; white-space:nowrap;
-  background:#000; color:#33ff33;
-  font-family:"Courier New",monospace; font-size:13px;
-  padding:5px 0; border-bottom:1px solid #444;
-}
-.marquee span{display:inline-block; padding-left:100%; animation:marquee 24s linear infinite;}
-@keyframes marquee{from{transform:translateX(0)}to{transform:translateX(-100%)}}
-
-/* ---------- 版面 ---------- */
-.layout{display:flex; gap:10px; padding:10px; align-items:flex-start}
-.side{width:186px; flex:none}
-.content{flex:1; min-width:0}
-@media (max-width:640px){
-  .layout{display:block}
-  .side{width:auto; margin-bottom:10px}
-  .banner h1{font-size:20px; letter-spacing:2px}
-}
-
-/* ---------- 面板 ---------- */
-.panel{
-  background:#e8e8e8; margin-bottom:10px;
-  border:2px solid; border-color:#fff #808080 #808080 #fff;
-}
-.panel h2{
-  margin:0; padding:3px 6px;
-  background:#000080; color:#fff;
-  font-family:Verdana,"Microsoft JhengHei",sans-serif;
-  font-size:13px; letter-spacing:1px; font-weight:700;
-  border-bottom:1px solid #000040;
-}
-.panel .body{padding:8px 10px; font-size:14px}
-.panel .body p{margin:0 0 6px}
-.panel .body p:last-child{margin-bottom:0}
-
-/* ---------- 側欄按鈕 ---------- */
-.btn{
-  display:block; margin-bottom:6px; padding:5px 4px;
-  text-align:center; text-decoration:none;
-  font-family:Verdana,"Microsoft JhengHei",sans-serif; font-size:12px;
-  background:#c0c0c0; color:#000;
-  border:2px solid; border-color:#fff #808080 #808080 #fff;
-}
-.btn:visited{color:#000}
-.btn:hover{background:#d6d6d6; color:#000080; text-decoration:none}
-.btn:active{border-color:#808080 #fff #fff #808080}
-
-/* ---------- 消息列表 ---------- */
-ul.news{list-style:none; margin:0; padding:0; font-size:13px}
-ul.news li{position:relative; padding:3px 0 3px 15px; border-bottom:1px dotted #b0b0b0}
-ul.news li:last-child{border-bottom:0}
-ul.news li::before{content:"◆"; position:absolute; left:0; top:5px; font-size:9px; color:#000080}
-.date{font-family:"Courier New",monospace; color:#666; margin-right:6px}
-
-/* ---------- 目錄表格 ---------- */
-table.dir{width:100%; border-collapse:collapse; font-size:13px}
-table.dir th{
-  background:#000080; color:#fff; text-align:left;
-  font-family:Verdana,"Microsoft JhengHei",sans-serif;
-  font-size:12px; font-weight:700; padding:4px 6px; border:1px solid #000040;
-}
-table.dir td{padding:4px 6px; border:1px solid #a8a8a8; background:#f5f5f5; vertical-align:top}
-table.dir tr:nth-child(even) td{background:#eaeaea}
-table.dir a{font-family:"Courier New",monospace}
-table.dir td.num{text-align:right; white-space:nowrap; font-family:"Courier New",monospace; color:#555}
-
-/* ---------- 計數器 ---------- */
-.counter{
-  display:inline-flex; gap:2px; padding:2px; vertical-align:middle;
-  background:#000; border:2px solid; border-color:#808080 #fff #fff #808080;
-}
-.counter b{
-  display:block; min-width:18px; padding:1px 4px;
-  background:#001a00; color:#33ff66;
-  font-family:"Courier New",monospace; font-size:15px; line-height:1.25;
-  text-align:center; border:1px solid #0a3a0a;
-}
-.hit{margin:0; font-size:13px}
-
-/* ---------- 裝飾 ---------- */
-.new{
-  font-family:Verdana,sans-serif; font-size:10px; font-weight:700;
-  color:#ff0000; letter-spacing:.5px;
-}
-.blink{animation:blink 1.2s step-end infinite}
-@keyframes blink{0%,49%{opacity:1}50%,100%{opacity:0}}
-@media (prefers-reduced-motion:reduce){
-  .blink{animation:none}
-  .marquee span{animation:none; padding-left:0}
-}
-
-/* ---------- 頁尾 ---------- */
-.footer{
-  background:#c0c0c0; border-top:2px solid #808080;
-  padding:10px 12px 14px; text-align:center;
-  font-size:12px; color:#333; line-height:1.9;
-}
-.footer p{margin:0}
-.footer .rule{
-  height:2px; margin:8px auto; width:60%;
-  border-top:1px solid #808080; border-bottom:1px solid #fff;
-}
-</style>
+<title>index</title>
 </head>
 <body>
 
-<div class="page">
+<h1>目錄</h1>
 
-  <!-- 頁首 -->
-  <div class="banner">
-    <h1>◤ 我 的 小 站 ◢</h1>
-    <p>～ 學習筆記 ‧ 資料分享 ‧ Since 1998 ～</p>
-  </div>
+<table border="1" cellpadding="4" cellspacing="0">
+<tr>
+  <th align="left">檔案</th>
+  <th align="left">說明</th>
+  <th align="right">大小</th>
+  <th align="left">更新日期</th>
+</tr>
 
-  <!-- 跑馬燈 -->
-  <div class="marquee"><span>★ 歡迎光臨！本站於 2026/12/14 更新 ★ 新增彙編作業 asm-HW1 ~ asm-HW3 ★ 建議使用 800×600 解析度瀏覽 ★ 歡迎到留言板留下您的足跡 ★ 本頁純手工打造 ★</span></div>
+<tr>
+  <td><a href="Data_Structures_Ch3.md">Data_Structures_Ch3.md</a></td>
+  <td>資料結構 Ch3 筆記</td>
+  <td align="right">120 KB</td>
+  <td>2026/12/14</td>
+</tr>
+<tr>
+  <td><a href="Data_Structures_Ch3_Stacks_and_Queues_Exam.html">Data_Structures_Ch3_Stacks_and_Queues_Exam.html</a></td>
+  <td>資料結構 Ch3 題庫（Stacks and Queues）</td>
+  <td align="right">88 KB</td>
+  <td>2026/12/14</td>
+</tr>
+<tr>
+  <td><a href="Data_Structures_Ch4.md">Data_Structures_Ch4.md</a></td>
+  <td>資料結構 Ch4 筆記</td>
+  <td align="right">146 KB</td>
+  <td>2026/12/14</td>
+</tr>
+<tr>
+  <td><a href="Data_Structures_Ch4_Lists_Exam.html">Data_Structures_Ch4_Lists_Exam.html</a></td>
+  <td>資料結構 Ch4 題庫（Lists）</td>
+  <td align="right">113 KB</td>
+  <td>2026/12/14</td>
+</tr>
+<tr>
+  <td><a href="Data_Structures_Ch5.md">Data_Structures_Ch5.md</a></td>
+  <td>資料結構 Ch5 筆記</td>
+  <td align="right">26 KB</td>
+  <td>2026/12/14</td>
+</tr>
+<tr>
+  <td><a href="Data_Structures_Ch5_trees-search-exam.html">Data_Structures_Ch5_trees-search-exam.html</a></td>
+  <td>資料結構 Ch5 題庫（Trees / Search）</td>
+  <td align="right">85 KB</td>
+  <td>2026/12/14</td>
+</tr>
+<tr>
+  <td><a href="asm-HW1.html">asm-HW1.html</a></td>
+  <td>彙編作業（一）</td>
+  <td align="right">49 KB</td>
+  <td>2026/12/14</td>
+</tr>
+<tr>
+  <td><a href="asm-HW2.html">asm-HW2.html</a></td>
+  <td>彙編作業（二）</td>
+  <td align="right">38 KB</td>
+  <td>2026/12/14</td>
+</tr>
+<tr>
+  <td><a href="asm-HW3.html">asm-HW3.html</a></td>
+  <td>彙編作業（三）</td>
+  <td align="right">40 KB</td>
+  <td>2026/12/12</td>
+</tr>
+<tr>
+  <td><a href="ds%20(1).html">ds (1).html</a></td>
+  <td>DS 筆記（一）</td>
+  <td align="right">67 KB</td>
+  <td>2026/12/10</td>
+</tr>
+<tr>
+  <td><a href="ds%20(2).html">ds (2).html</a></td>
+  <td>DS 筆記（二）</td>
+  <td align="right">53 KB</td>
+  <td>2026/12/06</td>
+</tr>
+<tr>
+  <td><a href="小考.html">小考.html</a></td>
+  <td>小考練習題</td>
+  <td align="right">28 KB</td>
+  <td>2026/12/10</td>
+</tr>
 
-  <div class="layout">
+</table>
 
-    <!-- 左側欄 -->
-    <div class="side">
-      <div class="panel">
-        <h2>◆ 導覽列 ◆</h2>
-        <div class="body">
-          <a class="btn" href="index.html">首頁 HOME</a>
-          <a class="btn" href="小考.html">小考練習</a>
-          <a class="btn" href="asm-HW1.html">彙編作業</a>
-          <a class="btn" href="ds%20(1).html">DS 筆記 (1)</a>
-          <a class="btn" href="ds%20(2).html">DS 筆記 (2)</a>
-          <a class="btn" href="#">留言板</a>
-          <a class="btn" href="#about">關於本站</a>
-        </div>
-      </div>
-
-      <div class="panel">
-        <h2>◆ 訪客計數器 ◆</h2>
-        <div class="body" style="text-align:center">
-          <p class="hit">您是第</p>
-          <span class="counter"><b>0</b><b>0</b><b>4</b><b>2</b><b>0</b><b>7</b></span>
-          <p class="hit" style="margin-top:6px">位訪客</p>
-        </div>
-      </div>
-    </div>
-
-    <!-- 主要內容 -->
-    <div class="content">
-
-      <div class="panel">
-        <h2>◆ 最新消息 ◆ <span class="new blink">NEW!</span></h2>
-        <div class="body">
-          <ul class="news">
-            <li><span class="date">12/14</span>新增「<a href="asm-HW1.html">asm-HW1.html</a>」與「<a href="asm-HW2.html">asm-HW2.html</a>」彙編作業。</li>
-            <li><span class="date">12/12</span>新增「<a href="asm-HW3.html">asm-HW3.html</a>」彙編作業。</li>
-            <li><span class="date">12/10</span>新增「<a href="小考.html">小考練習</a>」頁面，共 28 KB。</li>
-            <li><span class="date">12/10</span>新增「<a href="ds%20(1).html">DS 筆記 (1)</a>」，內容整理中。</li>
-            <li><span class="date">12/06</span>新增「<a href="ds%20(2).html">DS 筆記 (2)</a>」。</li>
-            <li><span class="date">12/06</span>本站開張，歡迎參觀。</li>
-          </ul>
-        </div>
-      </div>
-
-      <div class="panel">
-        <h2>◆ 檔案目錄 ◆</h2>
-        <div class="body">
-          <table class="dir">
-            <thead>
-              <tr><th>檔案</th><th>說明</th><th style="text-align:right">大小</th></tr>
-            </thead>
-            <tbody>
-              <tr>
-                <td><a href="asm-HW1.html">asm-HW1.html</a></td>
-                <td>彙編作業（一）</td>
-                <td class="num">49 KB</td>
-              </tr>
-              <tr>
-                <td><a href="asm-HW2.html">asm-HW2.html</a></td>
-                <td>彙編作業（二）</td>
-                <td class="num">38 KB</td>
-              </tr>
-              <tr>
-                <td><a href="asm-HW3.html">asm-HW3.html</a></td>
-                <td>彙編作業（三）</td>
-                <td class="num">40 KB</td>
-              </tr>
-              <tr>
-                <td><a href="小考.html">小考.html</a></td>
-                <td>小考練習題</td>
-                <td class="num">28 KB</td>
-              </tr>
-              <tr>
-                <td><a href="ds%20(1).html">ds (1).html</a></td>
-                <td>DS 筆記（一）</td>
-                <td class="num">67 KB</td>
-              </tr>
-              <tr>
-                <td><a href="ds%20(2).html">ds (2).html</a></td>
-                <td>DS 筆記（二）</td>
-                <td class="num">53 KB</td>
-              </tr>
-            </tbody>
-          </table>
-        </div>
-      </div>
-
-      <div class="panel" id="about">
-        <h2>◆ 關於本站 ◆</h2>
-        <div class="body">
-          <p>這是一個純手工編寫的靜態網站：沒有後端、沒有資料庫、沒有追蹤碼，只有幾頁 HTML 和一個記事本。</p>
-          <p>本站不使用 Cookie，也不會寄廣告信給您。</p>
-        </div>
-      </div>
-
-    </div>
-  </div>
-
-  <!-- 頁尾 -->
-  <div class="footer">
-    <p>您是第 <span class="counter"><b>0</b><b>0</b><b>4</b><b>2</b><b>0</b><b>7</b></span> 位訪客</p>
-    <div class="rule"></div>
-    <p>© 1998–2026 我的小站 ｜ 最後更新：2026 年 12 月 14 日</p>
-    <p>以記事本純手工打造 ‧ 建議 800×600 解析度 ‧ Netscape Navigator 4.0 以上</p>
-    <p><a href="#">▲ 回到頁首</a></p>
-  </div>
-
-</div>
+<p>最後更新：2026/12/14</p>
 
 </body>
 </html>
