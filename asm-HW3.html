@@ -1,0 +1,755 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Assembly Language HW3</title>
+<style>
+  * { box-sizing: border-box; font-family: 'Segoe UI', 'Noto Sans TC', system-ui, sans-serif; }
+  body {
+    background: #f4f7fb; margin: 0; padding: 2rem 1rem;
+    display: flex; flex-direction: column; align-items: center;
+  }
+  [hidden] { display: none !important; }
+  .container {
+    max-width: 1000px; width: 100%; background: #fff;
+    border-radius: 28px; box-shadow: 0 20px 40px rgba(0,20,50,0.08);
+    padding: 2rem 2rem 1.5rem;
+  }
+  h1 {
+    font-size: 1.9rem; font-weight: 600; margin: 0 0 0.25rem;
+    color: #0b2b4a; letter-spacing: -0.5px; display: flex;
+    align-items: center; gap: 8px;
+  }
+  .subhead {
+    color: #4a5f73; font-size: 0.98rem; margin-bottom: 2rem;
+    background: #f0f7ff; border-left: 4px solid #3b82f6;
+    border-radius: 0 10px 10px 0; padding: 0.7rem 1rem;
+    line-height: 1.6;
+  }
+  .exam-header {
+    background: #f9fcff; border: 1px solid #e2eaf2;
+    border-radius: 12px; padding: 0.8rem 1rem; margin-bottom: 1.2rem;
+    color: #1f3a57; font-size: 0.95rem; line-height: 1.7;
+  }
+  .exam-status {
+    background: #e4f5ea; color: #1e7a4b; border-radius: 12px;
+    padding: 0.7rem 1rem; margin-bottom: 1.2rem; font-weight: 500;
+    border-left: 4px solid #34a853;
+  }
+  .part-section { margin-bottom: 0.5rem; }
+  .part-section h2 {
+    font-size: 1.3rem; color: #0b2b4a; margin: 2rem 0 1rem;
+    padding: 0.3rem 0 0.3rem 0.7rem;
+    border-bottom: 2px solid #dbeafe;
+    border-left: 4px solid #3b82f6;
+  }
+  .question-card {
+    background: #fff; border: 1px solid #e2eaf2; border-radius: 18px;
+    padding: 1.4rem 1.6rem 1.2rem; margin-bottom: 1.2rem;
+    transition: box-shadow 0.15s, border-color 0.2s;
+  }
+  .question-card:hover {
+    border-color: #b9d4f0; box-shadow: 0 4px 14px rgba(59,130,246,0.06);
+  }
+  .q-title {
+    font-weight: 600; font-size: 1.05rem; color: #0e2e4a;
+    margin-bottom: 0.8rem; display: flex; gap: 8px;
+    align-items: flex-start; line-height: 1.5;
+  }
+  .q-title .num {
+    background: #dbeafe; color: #1e4a8c; border-radius: 40px;
+    padding: 0.05rem 0.8rem; font-size: 0.9rem; font-weight: 600;
+    display: inline-flex; align-items: center; justify-content: center;
+    white-space: nowrap; height: 26px; flex-shrink: 0;
+  }
+  .question-text { flex: 1; }
+  .score-tag {
+    color: #6b7e92; font-size: 0.85rem; font-weight: 500;
+    margin-left: 0.35rem; white-space: nowrap;
+  }
+  .prompt {
+    margin-top: 0.5rem; color: #1f3a57; font-size: 0.97rem;
+    line-height: 1.6;
+  }
+  .prompt p { margin: 0.4rem 0; }
+  .prompt ul { margin: 0.4rem 0 0.4rem 1.2rem; padding: 0; }
+  .prompt li { margin: 0.2rem 0; }
+  .program-code {
+    background: #f7faff; border: 1px solid #e2eaf2;
+    border-radius: 12px; padding: 0.9rem 1rem;
+    font-family: 'Consolas', 'Courier New', monospace;
+    font-size: 0.9rem; line-height: 1.5;
+    white-space: pre-wrap; color: #1f3a57; margin: 0.5rem 0;
+  }
+  code {
+    background: #eef5ff; border-radius: 4px; padding: 0.1rem 0.3rem;
+    font-family: 'Consolas', 'Courier New', monospace; font-size: 0.92em;
+  }
+  .input-area { margin-top: 0.8rem; }
+  .options { display: flex; flex-direction: column; gap: 0.5rem; }
+  .tf-options { flex-direction: row; gap: 0.8rem; }
+  .tf-options .option-item { flex: 1; }
+  .option-item {
+    display: flex; align-items: flex-start; gap: 10px;
+    background: #f9fcff; border-radius: 12px; padding: 0.6rem 0.9rem;
+    border: 1px solid transparent; cursor: pointer;
+    transition: background 0.15s, border-color 0.1s;
+  }
+  .option-item:hover { background: #edf5fe; border-color: #c5ddf8; }
+  .option-item input[type="radio"] {
+    margin-top: 3px; width: 18px; height: 18px;
+    accent-color: #2563eb; cursor: pointer; flex-shrink: 0;
+  }
+  .option-text {
+    font-size: 0.97rem; color: #1f3a57; line-height: 1.5;
+    word-break: break-word; flex: 1;
+  }
+  .option-text strong { color: #0b2b4a; font-weight: 600; }
+  .essay-input {
+    width: 100%; background: #fff; border: 1px solid #e2eaf2;
+    border-radius: 12px; padding: 0.9rem 1rem;
+    font-size: 0.97rem; line-height: 1.6;
+    color: #1f3a57; resize: vertical; min-height: 140px;
+  }
+  .essay-input:focus {
+    outline: none; border-color: #8bb2dd;
+    box-shadow: 0 0 0 3px rgba(59,130,246,0.12);
+  }
+  .essay-input.code-input {
+    font-family: 'Consolas', 'Courier New', monospace;
+    font-size: 0.9rem;
+  }
+  .answer-area { margin-top: 0.8rem; }
+  .answer-label {
+    font-weight: 600; color: #0b2b4a; font-size: 0.95rem;
+    display: block; margin-bottom: 0.3rem;
+  }
+  .answer-display {
+    background: #f9fcff; border: 1px solid #e2eaf2;
+    border-radius: 12px; padding: 0.9rem 1rem;
+    white-space: pre-wrap; color: #1f3a57;
+    font-size: 0.97rem; line-height: 1.6;
+    word-break: break-word;
+  }
+  .actions {
+    display: flex; gap: 1rem; align-items: center;
+    justify-content: flex-end; margin-top: 1.5rem;
+    flex-wrap: wrap;
+  }
+  button {
+    background: #fff; border: 1.5px solid #b9cee8;
+    padding: 0.7rem 1.8rem; border-radius: 40px;
+    font-size: 1rem; font-weight: 500; color: #1d4b7c;
+    cursor: pointer; display: inline-flex; align-items: center;
+    gap: 6px; white-space: nowrap;
+    transition: background 0.15s, border-color 0.15s;
+  }
+  button:hover { background: #eaf2fd; border-color: #8bb2dd; }
+  button.primary {
+    background: #1e4b8c; border-color: #1e4b8c; color: #fff;
+    box-shadow: 0 6px 14px rgba(30,75,140,0.2);
+  }
+  button.primary:hover { background: #123a6b; border-color: #123a6b; }
+  button:disabled {
+    opacity: 0.55; cursor: not-allowed;
+    box-shadow: none;
+  }
+  .copy-status {
+    font-size: 0.9rem; color: #1e7a4b; background: #e4f5ea;
+    padding: 0.4rem 1rem; border-radius: 40px;
+    opacity: 0; transition: opacity 0.25s; font-weight: 500;
+  }
+  .copy-status.show { opacity: 1; }
+  .footer-note {
+    font-size: 0.82rem; color: #6b7e92;
+    text-align: right; margin-top: 1rem;
+  }
+  @media (max-width: 550px) {
+    .container { padding: 1.5rem 1rem; }
+    .q-title { flex-direction: column; gap: 4px; }
+    .actions { flex-direction: column; align-items: stretch; }
+    button { flex: 1; justify-content: center; }
+    .tf-options { flex-direction: column; }
+  }
+</style>
+</head>
+<body>
+<div class="container">
+  <h1>📋 Assembly Language HW3</h1>
+  <div class="subhead">
+    配分：Part I 20% + Part II 40% + Part III 25% + Part IV 15% = 100 分。<br>
+    原 PDF 未標示 Part III 與 Part IV 配分，以下為重新配分：Part III 每題 5 分（共 25 分）；Part IV 第 1 題 8 分、第 2 題 7 分（共 15 分）。<br>
+    交卷後僅呈現作答內容，不自動批改。
+  </div>
+
+  <div class="exam-header">
+    Class: ____ &nbsp;&nbsp; SID: ____ &nbsp;&nbsp; Name: ____
+  </div>
+
+  <div id="exam-status" class="exam-status" hidden></div>
+
+  <!-- Part I -->
+  <section class="part-section">
+    <h2>Part I. True / False (20%)</h2>
+
+    <div class="question-card" data-q="1" data-score="2" data-type="truefalse">
+      <div class="q-title"><span class="num">1</span><span class="question-text">Local variables declared by the LOCAL directive are allocated on the runtime stack.<span class="score-tag">（2 分）</span></span></div>
+      <div class="input-area">
+        <div class="options tf-options">
+          <label class="option-item"><input type="radio" name="p1q1" value="T"><span class="option-text"><strong>T.</strong> True</span></label>
+          <label class="option-item"><input type="radio" name="p1q1" value="F"><span class="option-text"><strong>F.</strong> False</span></label>
+        </div>
+      </div>
+      <div class="answer-area" hidden><span class="answer-label">你的答案：</span><div class="answer-display"></div></div>
+    </div>
+
+    <div class="question-card" data-q="2" data-score="2" data-type="truefalse">
+      <div class="q-title"><span class="num">2</span><span class="question-text">When passing an array to a procedure, it is generally more efficient to pass its address than to pass the entire array by value.<span class="score-tag">（2 分）</span></span></div>
+      <div class="input-area">
+        <div class="options tf-options">
+          <label class="option-item"><input type="radio" name="p1q2" value="T"><span class="option-text"><strong>T.</strong> True</span></label>
+          <label class="option-item"><input type="radio" name="p1q2" value="F"><span class="option-text"><strong>F.</strong> False</span></label>
+        </div>
+      </div>
+      <div class="answer-area" hidden><span class="answer-label">你的答案：</span><div class="answer-display"></div></div>
+    </div>
+
+    <div class="question-card" data-q="3" data-score="2" data-type="truefalse">
+      <div class="q-title"><span class="num">3</span><span class="question-text">In the C calling convention, the called procedure is responsible for removing parameters from the runtime stack.<span class="score-tag">（2 分）</span></span></div>
+      <div class="input-area">
+        <div class="options tf-options">
+          <label class="option-item"><input type="radio" name="p1q3" value="T"><span class="option-text"><strong>T.</strong> True</span></label>
+          <label class="option-item"><input type="radio" name="p1q3" value="F"><span class="option-text"><strong>F.</strong> False</span></label>
+        </div>
+      </div>
+      <div class="answer-area" hidden><span class="answer-label">你的答案：</span><div class="answer-display"></div></div>
+    </div>
+
+    <div class="question-card" data-q="4" data-score="2" data-type="truefalse">
+      <div class="q-title"><span class="num">4</span><span class="question-text">The INVOKE directive automatically checks whether the argument types match the procedure declaration.<span class="score-tag">（2 分）</span></span></div>
+      <div class="input-area">
+        <div class="options tf-options">
+          <label class="option-item"><input type="radio" name="p1q4" value="T"><span class="option-text"><strong>T.</strong> True</span></label>
+          <label class="option-item"><input type="radio" name="p1q4" value="F"><span class="option-text"><strong>F.</strong> False</span></label>
+        </div>
+      </div>
+      <div class="answer-area" hidden><span class="answer-label">你的答案：</span><div class="answer-display"></div></div>
+    </div>
+
+    <div class="question-card" data-q="5" data-score="2" data-type="truefalse">
+      <div class="q-title"><span class="num">5</span><span class="question-text">The MOVSB instruction copies one byte from the address pointed to by ESI to the address pointed to by EDI.<span class="score-tag">（2 分）</span></span></div>
+      <div class="input-area">
+        <div class="options tf-options">
+          <label class="option-item"><input type="radio" name="p1q5" value="T"><span class="option-text"><strong>T.</strong> True</span></label>
+          <label class="option-item"><input type="radio" name="p1q5" value="F"><span class="option-text"><strong>F.</strong> False</span></label>
+        </div>
+      </div>
+      <div class="answer-area" hidden><span class="answer-label">你的答案：</span><div class="answer-display"></div></div>
+    </div>
+
+    <div class="question-card" data-q="6" data-score="2" data-type="truefalse">
+      <div class="q-title"><span class="num">6</span><span class="question-text">Binary search is generally more efficient than sequential search for a sorted array.<span class="score-tag">（2 分）</span></span></div>
+      <div class="input-area">
+        <div class="options tf-options">
+          <label class="option-item"><input type="radio" name="p1q6" value="T"><span class="option-text"><strong>T.</strong> True</span></label>
+          <label class="option-item"><input type="radio" name="p1q6" value="F"><span class="option-text"><strong>F.</strong> False</span></label>
+        </div>
+      </div>
+      <div class="answer-area" hidden><span class="answer-label">你的答案：</span><div class="answer-display"></div></div>
+    </div>
+
+    <div class="question-card" data-q="7" data-score="2" data-type="truefalse">
+      <div class="q-title"><span class="num">7</span><span class="question-text">The CLD instruction causes string instructions to process memory addresses in the forward direction.<span class="score-tag">（2 分）</span></span></div>
+      <div class="input-area">
+        <div class="options tf-options">
+          <label class="option-item"><input type="radio" name="p1q7" value="T"><span class="option-text"><strong>T.</strong> True</span></label>
+          <label class="option-item"><input type="radio" name="p1q7" value="F"><span class="option-text"><strong>F.</strong> False</span></label>
+        </div>
+      </div>
+      <div class="answer-area" hidden><span class="answer-label">你的答案：</span><div class="answer-display"></div></div>
+    </div>
+
+    <div class="question-card" data-q="8" data-score="2" data-type="truefalse">
+      <div class="q-title"><span class="num">8</span><span class="question-text">Every member of a UNION begins at the same memory offset.<span class="score-tag">（2 分）</span></span></div>
+      <div class="input-area">
+        <div class="options tf-options">
+          <label class="option-item"><input type="radio" name="p1q8" value="T"><span class="option-text"><strong>T.</strong> True</span></label>
+          <label class="option-item"><input type="radio" name="p1q8" value="F"><span class="option-text"><strong>F.</strong> False</span></label>
+        </div>
+      </div>
+      <div class="answer-area" hidden><span class="answer-label">你的答案：</span><div class="answer-display"></div></div>
+    </div>
+
+    <div class="question-card" data-q="9" data-score="2" data-type="truefalse">
+      <div class="q-title"><span class="num">9</span><span class="question-text">A macro expands into assembly source code during assembly time rather than at program execution time.<span class="score-tag">（2 分）</span></span></div>
+      <div class="input-area">
+        <div class="options tf-options">
+          <label class="option-item"><input type="radio" name="p1q9" value="T"><span class="option-text"><strong>T.</strong> True</span></label>
+          <label class="option-item"><input type="radio" name="p1q9" value="F"><span class="option-text"><strong>F.</strong> False</span></label>
+        </div>
+      </div>
+      <div class="answer-area" hidden><span class="answer-label">你的答案：</span><div class="answer-display"></div></div>
+    </div>
+
+    <div class="question-card" data-q="10" data-score="2" data-type="truefalse">
+      <div class="q-title"><span class="num">10</span><span class="question-text">Replacing frequently executed procedures with macros may improve execution speed, but usually increases the executable program size.<span class="score-tag">（2 分）</span></span></div>
+      <div class="input-area">
+        <div class="options tf-options">
+          <label class="option-item"><input type="radio" name="p1q10" value="T"><span class="option-text"><strong>T.</strong> True</span></label>
+          <label class="option-item"><input type="radio" name="p1q10" value="F"><span class="option-text"><strong>F.</strong> False</span></label>
+        </div>
+      </div>
+      <div class="answer-area" hidden><span class="answer-label">你的答案：</span><div class="answer-display"></div></div>
+    </div>
+  </section>
+
+  <!-- Part II -->
+  <section class="part-section">
+    <h2>Part II. Single Choice (40%)</h2>
+
+    <div class="question-card" data-q="1" data-score="4" data-type="single">
+      <div class="q-title"><span class="num">1</span><span class="question-text">Which directive is used to declare local variables inside a procedure?<span class="score-tag">（4 分）</span></span></div>
+      <div class="input-area">
+        <div class="options">
+          <label class="option-item"><input type="radio" name="p2q1" value="A"><span class="option-text"><strong>A.</strong> PROC</span></label>
+          <label class="option-item"><input type="radio" name="p2q1" value="B"><span class="option-text"><strong>B.</strong> LOCAL</span></label>
+          <label class="option-item"><input type="radio" name="p2q1" value="C"><span class="option-text"><strong>C.</strong> OFFSET</span></label>
+          <label class="option-item"><input type="radio" name="p2q1" value="D"><span class="option-text"><strong>D.</strong> INVOKE</span></label>
+        </div>
+      </div>
+      <div class="answer-area" hidden><span class="answer-label">你的答案：</span><div class="answer-display"></div></div>
+    </div>
+
+    <div class="question-card" data-q="2" data-score="4" data-type="single">
+      <div class="q-title"><span class="num">2</span><span class="question-text">Which calling convention requires the calling function to remove parameters from the runtime stack after a procedure returns?<span class="score-tag">（4 分）</span></span></div>
+      <div class="input-area">
+        <div class="options">
+          <label class="option-item"><input type="radio" name="p2q2" value="A"><span class="option-text"><strong>A.</strong> STDCALL</span></label>
+          <label class="option-item"><input type="radio" name="p2q2" value="B"><span class="option-text"><strong>B.</strong> FASTCALL</span></label>
+          <label class="option-item"><input type="radio" name="p2q2" value="C"><span class="option-text"><strong>C.</strong> C Calling Convention</span></label>
+          <label class="option-item"><input type="radio" name="p2q2" value="D"><span class="option-text"><strong>D.</strong> PASCAL</span></label>
+        </div>
+      </div>
+      <div class="answer-area" hidden><span class="answer-label">你的答案：</span><div class="answer-display"></div></div>
+    </div>
+
+    <div class="question-card" data-q="3" data-score="4" data-type="single">
+      <div class="q-title"><span class="num">3</span><span class="question-text">Which directive automatically pushes parameters and checks their types before calling a procedure?<span class="score-tag">（4 分）</span></span></div>
+      <div class="input-area">
+        <div class="options">
+          <label class="option-item"><input type="radio" name="p2q3" value="A"><span class="option-text"><strong>A.</strong> CALL</span></label>
+          <label class="option-item"><input type="radio" name="p2q3" value="B"><span class="option-text"><strong>B.</strong> PROC</span></label>
+          <label class="option-item"><input type="radio" name="p2q3" value="C"><span class="option-text"><strong>C.</strong> INVOKE</span></label>
+          <label class="option-item"><input type="radio" name="p2q3" value="D"><span class="option-text"><strong>D.</strong> LOCAL</span></label>
+        </div>
+      </div>
+      <div class="answer-area" hidden><span class="answer-label">你的答案：</span><div class="answer-display"></div></div>
+    </div>
+
+    <div class="question-card" data-q="4" data-score="4" data-type="single">
+      <div class="q-title"><span class="num">4</span><span class="question-text">Which instruction copies one byte from the memory location addressed by ESI to the memory location addressed by EDI?<span class="score-tag">（4 分）</span></span></div>
+      <div class="input-area">
+        <div class="options">
+          <label class="option-item"><input type="radio" name="p2q4" value="A"><span class="option-text"><strong>A.</strong> MOVSW</span></label>
+          <label class="option-item"><input type="radio" name="p2q4" value="B"><span class="option-text"><strong>B.</strong> MOVSB</span></label>
+          <label class="option-item"><input type="radio" name="p2q4" value="C"><span class="option-text"><strong>C.</strong> LODSB</span></label>
+          <label class="option-item"><input type="radio" name="p2q4" value="D"><span class="option-text"><strong>D.</strong> STOSB</span></label>
+        </div>
+      </div>
+      <div class="answer-area" hidden><span class="answer-label">你的答案：</span><div class="answer-display"></div></div>
+    </div>
+
+    <div class="question-card" data-q="5" data-score="4" data-type="single">
+      <div class="q-title"><span class="num">5</span><span class="question-text">Which string instruction loads one doubleword from the address pointed to by ESI into EAX?<span class="score-tag">（4 分）</span></span></div>
+      <div class="input-area">
+        <div class="options">
+          <label class="option-item"><input type="radio" name="p2q5" value="A"><span class="option-text"><strong>A.</strong> STOSD</span></label>
+          <label class="option-item"><input type="radio" name="p2q5" value="B"><span class="option-text"><strong>B.</strong> MOVSD</span></label>
+          <label class="option-item"><input type="radio" name="p2q5" value="C"><span class="option-text"><strong>C.</strong> LODSD</span></label>
+          <label class="option-item"><input type="radio" name="p2q5" value="D"><span class="option-text"><strong>D.</strong> SCASD</span></label>
+        </div>
+      </div>
+      <div class="answer-area" hidden><span class="answer-label">你的答案：</span><div class="answer-display"></div></div>
+    </div>
+
+    <div class="question-card" data-q="6" data-score="4" data-type="single">
+      <div class="q-title"><span class="num">6</span><span class="question-text">Which searching algorithm repeatedly divides the search interval in half?<span class="score-tag">（4 分）</span></span></div>
+      <div class="input-area">
+        <div class="options">
+          <label class="option-item"><input type="radio" name="p2q6" value="A"><span class="option-text"><strong>A.</strong> Sequential Search</span></label>
+          <label class="option-item"><input type="radio" name="p2q6" value="B"><span class="option-text"><strong>B.</strong> Bubble Sort</span></label>
+          <label class="option-item"><input type="radio" name="p2q6" value="C"><span class="option-text"><strong>C.</strong> Selection Sort</span></label>
+          <label class="option-item"><input type="radio" name="p2q6" value="D"><span class="option-text"><strong>D.</strong> Binary Search</span></label>
+        </div>
+      </div>
+      <div class="answer-area" hidden><span class="answer-label">你的答案：</span><div class="answer-display"></div></div>
+    </div>
+
+    <div class="question-card" data-q="7" data-score="4" data-type="single">
+      <div class="q-title"><span class="num">7</span><span class="question-text">Which instruction clears the Direction Flag so that string operations proceed from lower memory addresses to higher memory addresses?<span class="score-tag">（4 分）</span></span></div>
+      <div class="input-area">
+        <div class="options">
+          <label class="option-item"><input type="radio" name="p2q7" value="A"><span class="option-text"><strong>A.</strong> STD</span></label>
+          <label class="option-item"><input type="radio" name="p2q7" value="B"><span class="option-text"><strong>B.</strong> CLD</span></label>
+          <label class="option-item"><input type="radio" name="p2q7" value="C"><span class="option-text"><strong>C.</strong> CLC</span></label>
+          <label class="option-item"><input type="radio" name="p2q7" value="D"><span class="option-text"><strong>D.</strong> CLI</span></label>
+        </div>
+      </div>
+      <div class="answer-area" hidden><span class="answer-label">你的答案：</span><div class="answer-display"></div></div>
+    </div>
+
+    <div class="question-card" data-q="8" data-score="4" data-type="single">
+      <div class="q-title"><span class="num">8</span><span class="question-text">Which statement about a UNION is correct?<span class="score-tag">（4 分）</span></span></div>
+      <div class="input-area">
+        <div class="options">
+          <label class="option-item"><input type="radio" name="p2q8" value="A"><span class="option-text"><strong>A.</strong> Each member has its own memory space.</span></label>
+          <label class="option-item"><input type="radio" name="p2q8" value="B"><span class="option-text"><strong>B.</strong> Members are stored sequentially in memory.</span></label>
+          <label class="option-item"><input type="radio" name="p2q8" value="C"><span class="option-text"><strong>C.</strong> All members begin at the same memory offset.</span></label>
+          <label class="option-item"><input type="radio" name="p2q8" value="D"><span class="option-text"><strong>D.</strong> A UNION cannot contain arrays.</span></label>
+        </div>
+      </div>
+      <div class="answer-area" hidden><span class="answer-label">你的答案：</span><div class="answer-display"></div></div>
+    </div>
+
+    <div class="question-card" data-q="9" data-score="4" data-type="single">
+      <div class="q-title"><span class="num">9</span><span class="question-text">What is the primary advantage of using a macro instead of a procedure?<span class="score-tag">（4 分）</span></span></div>
+      <div class="input-area">
+        <div class="options">
+          <label class="option-item"><input type="radio" name="p2q9" value="A"><span class="option-text"><strong>A.</strong> Smaller executable size</span></label>
+          <label class="option-item"><input type="radio" name="p2q9" value="B"><span class="option-text"><strong>B.</strong> Faster execution because no CALL/RET overhead is required</span></label>
+          <label class="option-item"><input type="radio" name="p2q9" value="C"><span class="option-text"><strong>C.</strong> Less source code generated</span></label>
+          <label class="option-item"><input type="radio" name="p2q9" value="D"><span class="option-text"><strong>D.</strong> Reduced memory usage</span></label>
+        </div>
+      </div>
+      <div class="answer-area" hidden><span class="answer-label">你的答案：</span><div class="answer-display"></div></div>
+    </div>
+
+    <div class="question-card" data-q="10" data-score="4" data-type="single">
+      <div class="q-title"><span class="num">10</span><span class="question-text">Which assembler directive allows conditional assembly when a symbol has been defined?<span class="score-tag">（4 分）</span></span></div>
+      <div class="input-area">
+        <div class="options">
+          <label class="option-item"><input type="radio" name="p2q10" value="A"><span class="option-text"><strong>A.</strong> IFB</span></label>
+          <label class="option-item"><input type="radio" name="p2q10" value="B"><span class="option-text"><strong>B.</strong> IFIDN</span></label>
+          <label class="option-item"><input type="radio" name="p2q10" value="C"><span class="option-text"><strong>C.</strong> IFDEF</span></label>
+          <label class="option-item"><input type="radio" name="p2q10" value="D"><span class="option-text"><strong>D.</strong> IFDIFI</span></label>
+        </div>
+      </div>
+      <div class="answer-area" hidden><span class="answer-label">你的答案：</span><div class="answer-display"></div></div>
+    </div>
+  </section>
+
+  <!-- Part III -->
+  <section class="part-section">
+    <h2>Part III. Essay Questions (25%，原 PDF 未標配分，重新配分為每題 5 分)</h2>
+
+    <div class="question-card" data-q="1" data-score="5" data-type="essay">
+      <div class="q-title"><span class="num">1</span><span class="question-text">Explain the differences between pass-by-value and pass-by-reference when calling a procedure in x86 assembly language.<span class="score-tag">（5 分）</span></span></div>
+      <div class="prompt">
+        <p>In your answer, discuss:</p>
+        <ul>
+          <li>(a) How parameters are passed.</li>
+          <li>(b) Advantages and disadvantages of each method.</li>
+          <li>(c) Which method is more suitable for passing arrays and why.</li>
+        </ul>
+      </div>
+      <div class="input-area"><textarea class="essay-input" name="p3q1" rows="8" placeholder="請在此作答"></textarea></div>
+      <div class="answer-area" hidden><span class="answer-label">你的答案：</span><div class="answer-display"></div></div>
+    </div>
+
+    <div class="question-card" data-q="2" data-score="5" data-type="essay">
+      <div class="q-title"><span class="num">2</span><span class="question-text">Explain how the following string instructions work.<span class="score-tag">（5 分）</span></span></div>
+      <div class="prompt">
+        <ul>
+          <li>MOVSB</li>
+          <li>LODSB</li>
+          <li>STOSB</li>
+          <li>CMPSB</li>
+          <li>SCASB</li>
+        </ul>
+        <p>Also describe the roles of the ESI, EDI, ECX registers and the Direction Flag (DF) during string operations.</p>
+      </div>
+      <div class="input-area"><textarea class="essay-input" name="p3q2" rows="8" placeholder="請在此作答"></textarea></div>
+      <div class="answer-area" hidden><span class="answer-label">你的答案：</span><div class="answer-display"></div></div>
+    </div>
+
+    <div class="question-card" data-q="3" data-score="5" data-type="essay">
+      <div class="q-title"><span class="num">3</span><span class="question-text">Compare Sequential Search and Binary Search.<span class="score-tag">（5 分）</span></span></div>
+      <div class="prompt">
+        <p>Your answer should include:</p>
+        <ul>
+          <li>(a) The basic idea of each algorithm.</li>
+          <li>(b) Time complexity.</li>
+          <li>(c) Advantages and disadvantages.</li>
+          <li>(d) When Binary Search can be applied.</li>
+        </ul>
+      </div>
+      <div class="input-area"><textarea class="essay-input" name="p3q3" rows="8" placeholder="請在此作答"></textarea></div>
+      <div class="answer-area" hidden><span class="answer-label">你的答案：</span><div class="answer-display"></div></div>
+    </div>
+
+    <div class="question-card" data-q="4" data-score="5" data-type="essay">
+      <div class="q-title"><span class="num">4</span><span class="question-text">Explain the differences between a STRUCT and a UNION in assembly language.<span class="score-tag">（5 分）</span></span></div>
+      <div class="prompt">
+        <p>Discuss:</p>
+        <ul>
+          <li>(a) Memory allocation.</li>
+          <li>(b) Storage of members.</li>
+          <li>(c) Advantages of each.</li>
+          <li>(d) One practical application for each data structure.</li>
+        </ul>
+      </div>
+      <div class="input-area"><textarea class="essay-input" name="p3q4" rows="8" placeholder="請在此作答"></textarea></div>
+      <div class="answer-area" hidden><span class="answer-label">你的答案：</span><div class="answer-display"></div></div>
+    </div>
+
+    <div class="question-card" data-q="5" data-score="5" data-type="essay">
+      <div class="q-title"><span class="num">5</span><span class="question-text">Explain the differences between a Macro and a Procedure.<span class="score-tag">（5 分）</span></span></div>
+      <div class="prompt">
+        <p>Your answer should include:</p>
+        <ul>
+          <li>(a) How each is processed by the assembler.</li>
+          <li>(b) Advantages and disadvantages.</li>
+          <li>(c) Execution speed.</li>
+          <li>(d) Program size.</li>
+          <li>(e) Appropriate situations for using each.</li>
+        </ul>
+      </div>
+      <div class="input-area"><textarea class="essay-input" name="p3q5" rows="8" placeholder="請在此作答"></textarea></div>
+      <div class="answer-area" hidden><span class="answer-label">你的答案：</span><div class="answer-display"></div></div>
+    </div>
+  </section>
+
+  <!-- Part IV -->
+  <section class="part-section">
+    <h2>Part IV. Programming Exercises (15%，原 PDF 未標配分，重新配分為第 1 題 8 分、第 2 題 7 分)</h2>
+
+    <div class="question-card" data-q="1" data-score="8" data-type="programming">
+      <div class="q-title"><span class="num">1</span><span class="question-text">String Processing Using Procedures<span class="score-tag">（8 分）</span></span></div>
+      <div class="prompt">
+        <p>Write an x86 assembly program (MASM with Irvine32 library) that implements a procedure named <code>CountCharacters</code>.</p>
+        <p>The procedure receives:</p>
+        <ul>
+          <li>the address of a null-terminated string</li>
+          <li>the address of a DWORD variable for storing the result</li>
+        </ul>
+        <p>using pass-by-reference.</p>
+        <p>The procedure must determine:</p>
+        <ul>
+          <li>(a) Number of uppercase letters</li>
+          <li>(b) Number of lowercase letters</li>
+          <li>(c) Number of digits</li>
+          <li>(d) Number of spaces</li>
+          <li>(e) Total string length</li>
+        </ul>
+        <p>The main program should:</p>
+        <ul>
+          <li>(a) Read a string from the keyboard.</li>
+          <li>(b) Call the procedure.</li>
+          <li>(c) Display all calculated results.</li>
+        </ul>
+        <p>Requirements:</p>
+        <ul>
+          <li>Use PROC, INVOKE, and LOCAL directives.</li>
+          <li>Pass parameters by reference.</li>
+          <li>Traverse the string using ESI or string instructions.</li>
+          <li>Preserve registers properly.</li>
+        </ul>
+      </div>
+      <div class="input-area"><textarea class="essay-input code-input" name="p4q1" rows="14" placeholder="請在此作答（可貼上完整程式碼）"></textarea></div>
+      <div class="answer-area" hidden><span class="answer-label">你的答案：</span><div class="answer-display"></div></div>
+    </div>
+
+    <div class="question-card" data-q="2" data-score="7" data-type="programming">
+      <div class="q-title"><span class="num">2</span><span class="question-text">Student Record Management Using Structures and Macros<span class="score-tag">（7 分）</span></span></div>
+      <div class="prompt">
+        <p>Design a student management program using MASM and Irvine32.</p>
+        <p>Define the following structure:</p>
+        <pre class="program-code">Student STRUCT
+    ID DWORD ?
+    Score DWORD ?
+    Grade BYTE ?
+Student ENDS</pre>
+        <p>Create an array containing five Student records.</p>
+        <p>The program should:</p>
+        <ul>
+          <li>(a) Input the student ID and score.</li>
+          <li>(b) Automatically assign grades:
+            <ul>
+              <li>A : 90-100</li>
+              <li>B : 80-89</li>
+              <li>C : 70-79</li>
+              <li>D : 60-69</li>
+              <li>F : below 60</li>
+            </ul>
+          </li>
+          <li>(c) Display all student records.</li>
+          <li>(d) Display the class average.</li>
+          <li>(e) Display the highest score and corresponding student ID.</li>
+        </ul>
+        <p>In addition, create a macro named <code>PrintLine</code> to print a separator line before each report section.</p>
+        <p>Requirements:</p>
+        <ul>
+          <li>Use STRUCT to define the record.</li>
+          <li>Use an array of structures.</li>
+          <li>Use at least one user-defined macro.</li>
+          <li>Use procedures to separate major program functions.</li>
+          <li>Use loops to process the student records.</li>
+        </ul>
+      </div>
+      <div class="input-area"><textarea class="essay-input code-input" name="p4q2" rows="14" placeholder="請在此作答（可貼上完整程式碼）"></textarea></div>
+      <div class="answer-area" hidden><span class="answer-label">你的答案：</span><div class="answer-display"></div></div>
+    </div>
+  </section>
+
+  <div class="actions">
+    <button class="primary" type="button" id="submit-btn">交卷</button>
+    <button class="primary" type="button" id="copy-all" hidden>📎 一鍵複製全部題目與作答</button>
+    <div id="copy-status" class="copy-status">✅ 已複製！貼給 AI 檢討吧</div>
+  </div>
+
+  <div class="footer-note">
+    交卷後僅呈現作答內容，不自動批改 · 可一鍵複製全部題目與作答
+  </div>
+</div>
+
+<script>
+  function htmlToPlainText(el) {
+    if (!el) return '';
+    const clone = el.cloneNode(true);
+
+    clone.querySelectorAll('br').forEach(br => br.replaceWith('\n'));
+
+    clone.querySelectorAll('p').forEach(p => {
+      p.insertAdjacentText('afterend', '\n\n');
+    });
+
+    clone.querySelectorAll('li').forEach(li => {
+      li.insertAdjacentText('beforebegin', '- ');
+      li.insertAdjacentText('afterend', '\n');
+    });
+
+    clone.querySelectorAll('pre').forEach(pre => {
+      pre.insertAdjacentText('beforebegin', '\n');
+      pre.insertAdjacentText('afterend', '\n');
+    });
+
+    const supMap = {
+      "0":"⁰","1":"¹","2":"²","3":"³","4":"⁴","5":"⁵","6":"⁶","7":"⁷","8":"⁸","9":"⁹",
+      "n":"ⁿ","+":"⁺","-":"⁻","(":"⁽",")":"⁾"
+    };
+    const subMap = {
+      "0":"₀","1":"₁","2":"₂","3":"₃","4":"₄","5":"₅","6":"₆","7":"₇","8":"₈","9":"₉",
+      "+":"₊","-":"₋","(":"₍",")":"₎"
+    };
+
+    clone.querySelectorAll('sup').forEach(sup => {
+      sup.replaceWith(sup.textContent.split('').map(c => supMap[c] || c).join(''));
+    });
+
+    clone.querySelectorAll('sub').forEach(sub => {
+      sub.replaceWith(sub.textContent.split('').map(c => subMap[c] || c).join(''));
+    });
+
+    return clone.textContent.replace(/\n{3,}/g, '\n\n').trim();
+  }
+
+  function submitExam() {
+    document.querySelectorAll('.question-card').forEach(card => {
+      const type = card.dataset.type;
+      const inputArea = card.querySelector('.input-area');
+      const answerArea = card.querySelector('.answer-area');
+      const answerDisplay = card.querySelector('.answer-display');
+      let answer = '（未作答）';
+
+      if (type === 'truefalse' || type === 'single') {
+        const checked = card.querySelector('input[type="radio"]:checked');
+        if (checked) answer = checked.value;
+      } else {
+        const ta = card.querySelector('textarea');
+        if (ta && ta.value.trim()) answer = ta.value.trim();
+      }
+
+      answerDisplay.textContent = answer;
+      inputArea.hidden = true;
+      answerArea.hidden = false;
+    });
+
+    document.querySelectorAll('.question-card input, .question-card textarea').forEach(el => {
+      el.disabled = true;
+    });
+
+    const status = document.getElementById('exam-status');
+    status.textContent = '已交卷：以下僅呈現作答內容，不自動批改。';
+    status.hidden = false;
+
+    document.getElementById('copy-all').hidden = false;
+
+    const btn = document.getElementById('submit-btn');
+    btn.disabled = true;
+    btn.textContent = '已交卷';
+  }
+
+  async function copyAll() {
+    const parts = [];
+    parts.push('【Assembly Language HW3 作答】');
+    parts.push('總分：100 分（Part I 20%、Part II 40%、Part III 25%、Part IV 15%）');
+    parts.push('');
+
+    document.querySelectorAll('.part-section').forEach(section => {
+      const partTitleEl = section.querySelector('h2');
+      const partTitle = partTitleEl ? partTitleEl.textContent.trim() : '';
+      if (partTitle) {
+        parts.push(partTitle);
+        parts.push('');
+      }
+
+      section.querySelectorAll('.question-card').forEach(card => {
+        const no = card.dataset.q;
+        const score = card.dataset.score;
+        const questionTextEl = card.querySelector('.question-text');
+        const questionText = questionTextEl ? questionTextEl.textContent.trim() : '';
+        const promptEl = card.querySelector('.prompt');
+        const promptText = promptEl ? htmlToPlainText(promptEl) : '';
+        const options = Array.from(card.querySelectorAll('.option-item'))
+          .map(label => label.textContent.trim())
+          .join('\n');
+        const answer = card.querySelector('.answer-display')?.textContent.trim() || '（未作答）';
+
+        parts.push(`${no}.（${score} 分）`);
+        if (questionText) parts.push(questionText);
+        if (promptText) parts.push(promptText);
+        if (options) parts.push(options);
+        parts.push(`作答：${answer}`);
+        parts.push('');
+      });
+    });
+
+    const text = parts.join('\n');
+
+    try {
+      await navigator.clipboard.writeText(text);
+    } catch (e) {
+      const ta = document.createElement('textarea');
+      ta.value = text;
+      document.body.appendChild(ta);
+      ta.select();
+      document.execCommand('copy');
+      ta.remove();
+    }
+
+    const btn = document.getElementById('copy-all');
+    const old = btn.textContent;
+    btn.textContent = '已複製';
+    setTimeout(() => { btn.textContent = old; }, 1500);
+
+    const status = document.getElementById('copy-status');
+    status.classList.add('show');
+    setTimeout(() => { status.classList.remove('show'); }, 1500);
+  }
+
+  document.getElementById('submit-btn').addEventListener('click', submitExam);
+  document.getElementById('copy-all').addEventListener('click', copyAll);
+</script>
+</body>
+</html>
