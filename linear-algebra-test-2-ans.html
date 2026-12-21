@@ -1,0 +1,954 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Linear Algebra Quiz 2 - 雙語詳解與官方簡答</title>
+<style>
+  :root {
+    --primary: #2b579a;
+    --primary-dark: #1d3f75;
+    --bg-ans: #f8fafd;
+    --bg-detail: #fffdf5;
+    --border-detail: #e6b800;
+    --border-grade: #e8f5e9;
+    --bg-grade: #f1f8f2;
+    --text: #222;
+  }
+  body {
+    font-family: "Times New Roman", Times, "Microsoft JhengHei", "PingFang TC", sans-serif;
+    line-height: 1.65;
+    margin: 0 auto;
+    max-width: 980px;
+    color: var(--text);
+    padding: 30px 20px 100px;
+    background: #fff;
+  }
+  h1, h2 {
+    text-align: center;
+    margin-bottom: 5px;
+  }
+  .subtitle {
+    text-align: center;
+    font-weight: bold;
+    margin-bottom: 12px;
+    color: #444;
+  }
+  .top-bar {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    background: #f0f4fa;
+    border: 1px solid #d0dff2;
+    border-radius: 8px;
+    padding: 10px 16px;
+    margin-bottom: 28px;
+    font-size: 0.95em;
+  }
+  .question-block {
+    margin-bottom: 32px;
+    padding-bottom: 20px;
+    border-bottom: 2px solid #e5e5e5;
+  }
+  .q-title {
+    font-weight: bold;
+    margin-bottom: 8px;
+    font-size: 1.15em;
+    color: #111;
+  }
+  .q-text {
+    margin-bottom: 12px;
+    background: #fafafa;
+    padding: 10px 14px;
+    border-radius: 6px;
+    border-left: 4px solid #555;
+  }
+  .ans-box {
+    background-color: var(--bg-ans);
+    border-left: 4px solid var(--primary);
+    padding: 10px 16px;
+    margin-top: 10px;
+    border-radius: 0 6px 6px 0;
+  }
+  .detail-box {
+    background-color: var(--bg-detail);
+    border-left: 4px solid var(--border-detail);
+    padding: 10px 16px;
+    margin-top: 10px;
+    border-radius: 0 6px 6px 0;
+  }
+  .grade-box {
+    background-color: var(--bg-grade);
+    border-left: 4px solid #2e7d32;
+    padding: 8px 14px;
+    margin-top: 10px;
+    border-radius: 0 6px 6px 0;
+    font-size: 0.93em;
+    color: #1b5e20;
+  }
+  .ans-label {
+    font-weight: bold;
+    color: var(--primary);
+    display: block;
+    margin-bottom: 4px;
+  }
+  .detail-label {
+    font-weight: bold;
+    color: #9a7200;
+    display: block;
+    margin-bottom: 4px;
+  }
+  .grade-label {
+    font-weight: bold;
+    color: #2e7d32;
+  }
+  .matrix {
+    display: inline-table;
+    border-collapse: collapse;
+    vertical-align: middle;
+    margin: 0 4px;
+    border-left: 2px solid #222;
+    border-right: 2px solid #222;
+    border-radius: 3px;
+  }
+  .matrix td {
+    padding: 2px 8px;
+    text-align: center;
+    border: none;
+  }
+  .vector {
+    display: inline-table;
+    border-collapse: collapse;
+    vertical-align: middle;
+    margin: 0 4px;
+    border-left: 2px solid #222;
+    border-right: 2px solid #222;
+    border-radius: 3px;
+  }
+  .vector td {
+    padding: 1px 6px;
+    text-align: center;
+    border: none;
+  }
+  .underline-blank {
+    display: inline-block;
+    min-width: 70px;
+    border-bottom: 1px solid #222;
+    text-align: center;
+    font-weight: bold;
+    color: #b22222;
+    padding: 0 4px;
+  }
+  .highlight {
+    font-weight: bold;
+    color: #b22222;
+  }
+  ul, ol {
+    margin-top: 5px;
+    margin-bottom: 5px;
+    padding-left: 22px;
+  }
+  .badge {
+    display: inline-block;
+    background: #e8eef7;
+    color: #2b579a;
+    border-radius: 4px;
+    padding: 1px 7px;
+    font-size: 0.85em;
+    font-weight: bold;
+    margin-left: 6px;
+  }
+  /* 小地球切換按鈕 */
+  #globe-btn {
+    position: fixed;
+    right: 24px;
+    bottom: 24px;
+    z-index: 9999;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 12px 20px;
+    border-radius: 999px;
+    border: none;
+    background: var(--primary);
+    color: #fff;
+    font-family: inherit;
+    font-size: 15px;
+    font-weight: bold;
+    cursor: pointer;
+    box-shadow: 0 4px 16px rgba(0, 0, 0, 0.3);
+    transition: transform 0.2s ease, background 0.2s ease;
+  }
+  #globe-btn:hover {
+    background: var(--primary-dark);
+    transform: translateY(-2px);
+  }
+  .globe-icon {
+    display: inline-block;
+    font-size: 21px;
+    transition: transform 0.6s ease;
+  }
+  #globe-btn.spin .globe-icon {
+    transform: rotate(360deg);
+  }
+</style>
+</head>
+<body>
+
+<h1 class="t"
+    data-en="Linear Algebra Quiz 2 — Bilingual Solutions &amp; Rubric"
+    data-zh="線性代數測驗 2 — 雙語詳解與評分標準">線性代數測驗 2 — 雙語詳解與評分標準</h1>
+<div class="subtitle t"
+     data-en="Original Questions • Official Teacher Ans • Detailed Step-by-Step Solution • Grading Rubric"
+     data-zh="英文原題 • 老師官方簡答 • 詳細步驟解析 • 批改標準">英文原題 • 老師官方簡答 • 詳細步驟解析 • 批改標準</div>
+
+<div class="top-bar">
+  <span class="t"
+        data-en="🌐 Current View: <strong>Chinese Mode</strong> (Click bottom-right globe to switch to English)"
+        data-zh="🌐 當前模式：<strong>中文雙語詳解模式</strong>（點擊右下角小地球可切換為英文原文模式）">🌐 當前模式：<strong>中文雙語詳解模式</strong>（點擊右下角小地球可切換為英文原文模式）</span>
+  <span class="t" data-en="Total: 100%" data-zh="總分：100%">總分：100%</span>
+</div>
+
+<!-- Problem 1 -->
+<div class="question-block">
+  <div class="q-title t" data-en="1. (5%) Problem 3.1 Q4" data-zh="1. (5%) 原題 3.1 Q4">1. (5%) 原題 3.1 Q4</div>
+  <div class="q-text">
+    <span class="t"
+          data-en='The matrix <i>A</i> ='
+          data-zh='矩陣 <i>A</i> ='>矩陣 <i>A</i> =</span>
+    <table class="matrix"><tr><td>2</td><td>-2</td></tr><tr><td>2</td><td>-2</td></tr></table>
+    <span class="t"
+          data-en='is a "vector" in the space M of all 2 by 2 matrices. Write down the zero vector in this space, the vector &frac12;<i>A</i>, and the vector &minus;<i>A</i>. What matrices are in the smallest subspace containing <i>A</i> (the subspace spanned by <i>A</i>)?'
+          data-zh='是所有 2×2 矩陣空間 M 中的一個「向量」。寫出該空間中的零向量、向量 &frac12;<i>A</i> 以及向量 &minus;<i>A</i>。包含 <i>A</i> 的最小子空間（由 <i>A</i> 張成的子空間）中有哪些矩陣？'>是所有 2×2 矩陣空間 M 中的一個「向量」。寫出該空間中的零向量、向量 &frac12;<i>A</i> 以及向量 &minus;<i>A</i>。包含 <i>A</i> 的最小子空間（由 <i>A</i> 張成的子空間）中有哪些矩陣？</span>
+  </div>
+  <div class="ans-box">
+    <div class="ans-label t" data-en="Official Teacher Ans:" data-zh="老師官方簡答：">老師官方簡答：</div>
+    <span class="t"
+          data-en="The zero vector in matrix space M is"
+          data-zh="矩陣空間 M 中的零向量為">矩陣空間 M 中的零向量為</span>
+    <table class="matrix"><tr><td>0</td><td>0</td></tr><tr><td>0</td><td>0</td></tr></table>;
+    <span class="t" data-en="&frac12;<i>A</i> =" data-zh="&frac12;<i>A</i> =">&frac12;<i>A</i> =</span>
+    <table class="matrix"><tr><td>1</td><td>-1</td></tr><tr><td>1</td><td>-1</td></tr></table>
+    <span class="t" data-en="and &minus;<i>A</i> =" data-zh="且 &minus;<i>A</i> =">且 &minus;<i>A</i> =</span>
+    <table class="matrix"><tr><td>-2</td><td>2</td></tr><tr><td>-2</td><td>2</td></tr></table>.
+    <span class="t"
+          data-en="The smallest subspace of M containing A consists of all matrices <i>cA</i>."
+          data-zh="包含 A 的最小子空間由所有矩陣 <i>cA</i> 組成。">包含 A 的最小子空間由所有矩陣 <i>cA</i> 組成。</span>
+  </div>
+  <div class="detail-box">
+    <div class="detail-label t" data-en="Detailed Solution:" data-zh="詳細解析：">詳細解析：</div>
+    <ul>
+      <li>
+        <span class="t"
+              data-en="<strong>Zero vector in M:</strong> Every vector space requires an additive identity, which in M<sub>2×2</sub> is the 2×2 zero matrix:"
+              data-zh="<strong>M 中的零向量：</strong>每個向量空間都需要加法單位元，在 M<sub>2×2</sub> 中即為 2×2 零矩陣："><strong>M 中的零向量：</strong>每個向量空間都需要加法單位元，在 M<sub>2×2</sub> 中即為 2×2 零矩陣：</span>
+        <table class="matrix"><tr><td>0</td><td>0</td></tr><tr><td>0</td><td>0</td></tr></table>.
+      </li>
+      <li>
+        <span class="t"
+              data-en="<strong>Scalar multiple &frac12;<i>A</i>:</strong> Multiply every entry of A by 1/2:"
+              data-zh="<strong>純量倍數 &frac12;<i>A</i>：</strong>將 A 的每個元素乘以 1/2："><strong>純量倍數 &frac12;<i>A</i>：</strong>將 A 的每個元素乘以 1/2：</span>
+        <table class="matrix"><tr><td>1</td><td>-1</td></tr><tr><td>1</td><td>-1</td></tr></table>.
+      </li>
+      <li>
+        <span class="t"
+              data-en="<strong>Negative &minus;<i>A</i>:</strong> Multiply every entry by &minus;1:"
+              data-zh="<strong>負向量 &minus;<i>A</i>：</strong>將每個元素乘以 &minus;1："><strong>負向量 &minus;<i>A</i>：</strong>將每個元素乘以 &minus;1：</span>
+        <table class="matrix"><tr><td>-2</td><td>2</td></tr><tr><td>-2</td><td>2</td></tr></table>.
+      </li>
+      <li>
+        <span class="t"
+              data-en="<strong>span{A}:</strong> By definition, span{A} = {<i>cA</i> : <i>c &isin; &#8477;</i>}. Thus every matrix in this 1-dimensional subspace has the form:"
+              data-zh="<strong>span{A}：</strong>依定義，span{A} = {<i>cA</i> : <i>c &isin; &#8477;</i>}。因此此一維子空間中的每個矩陣皆形如："><strong>span{A}：</strong>依定義，span{A} = {<i>cA</i> : <i>c &isin; &#8477;</i>}。因此此一維子空間中的每個矩陣皆形如：</span>
+        <table class="matrix"><tr><td>2c</td><td>-2c</td></tr><tr><td>2c</td><td>-2c</td></tr></table>
+        =
+        <table class="matrix"><tr><td>t</td><td>-t</td></tr><tr><td>t</td><td>-t</td></tr></table>,
+        <span class="t" data-en="where <i>t = 2c &isin; &#8477;</i>." data-zh="其中 <i>t = 2c &isin; &#8477;</i>。">其中 <i>t = 2c &isin; &#8477;</i>。</span>
+      </li>
+    </ul>
+  </div>
+  <div class="grade-box">
+    <span class="grade-label t" data-en="Grading Rubric (5 pts):" data-zh="批改標準 (5分)：">批改標準 (5分)：</span>
+    <span class="t"
+          data-en="0 matrix: 1 pt | &frac12;A: 1 pt | &minus;A: 1 pt | span{A}: 2 pts"
+          data-zh="零矩陣 0m：1分 ｜ 1/2 A：1分 ｜ -A：1分 ｜ span{A}：2分">零矩陣 0m：1分 ｜ 1/2 A：1分 ｜ -A：1分 ｜ span{A}：2分</span>
+  </div>
+</div>
+
+<!-- Problem 2 -->
+<div class="question-block">
+  <div class="q-title t" data-en="2. (6%) Problem 3.1 Q9" data-zh="2. (6%) 原題 3.1 Q9">2. (6%) 原題 3.1 Q9</div>
+  <div class="q-text">
+    <span class="t"
+          data-en="Which of these subsets of &#8477;<sup>3</sup> are actually subspaces? They all span subspaces!"
+          data-zh="以下 &#8477;<sup>3</sup> 的哪些子集實際上是子空間？（它們張成的空間都是子空間！）">以下 &#8477;<sup>3</sup> 的哪些子集實際上是子空間？（它們張成的空間都是子空間！）</span>
+    <ul style="list-style-type: lower-alpha;">
+      <li class="t"
+          data-en="The plane of vectors (<i>b</i><sub>1</sub>, <i>b</i><sub>2</sub>, <i>b</i><sub>3</sub>) with <i>b</i><sub>1</sub> = <i>b</i><sub>2</sub>."
+          data-zh="滿足 <i>b</i><sub>1</sub> = <i>b</i><sub>2</sub> 的向量 (<i>b</i><sub>1</sub>, <i>b</i><sub>2</sub>, <i>b</i><sub>3</sub>) 所構成的平面。">滿足 <i>b</i><sub>1</sub> = <i>b</i><sub>2</sub> 的向量 (<i>b</i><sub>1</sub>, <i>b</i><sub>2</sub>, <i>b</i><sub>3</sub>) 所構成的平面。</li>
+      <li class="t"
+          data-en="The plane of vectors with <i>b</i><sub>1</sub> = 1."
+          data-zh="滿足 <i>b</i><sub>1</sub> = 1 的向量所構成的平面。">滿足 <i>b</i><sub>1</sub> = 1 的向量所構成的平面。</li>
+      <li class="t"
+          data-en="The vectors with <i>b</i><sub>1</sub><i>b</i><sub>2</sub><i>b</i><sub>3</sub> = 0."
+          data-zh="滿足 <i>b</i><sub>1</sub><i>b</i><sub>2</sub><i>b</i><sub>3</sub> = 0 的向量。">滿足 <i>b</i><sub>1</sub><i>b</i><sub>2</sub><i>b</i><sub>3</sub> = 0 的向量。</li>
+      <li class="t"
+          data-en="All linear combinations of <i>v</i> = (1, 4, 0) and <i>w</i> = (2, 2, 2)."
+          data-zh="<i>v</i> = (1, 4, 0) 和 <i>w</i> = (2, 2, 2) 的所有線性組合。"><i>v</i> = (1, 4, 0) 和 <i>w</i> = (2, 2, 2) 的所有線性組合。</li>
+      <li class="t"
+          data-en="All vectors that satisfy <i>b</i><sub>1</sub> + <i>b</i><sub>2</sub> + <i>b</i><sub>3</sub> = 0."
+          data-zh="所有滿足 <i>b</i><sub>1</sub> + <i>b</i><sub>2</sub> + <i>b</i><sub>3</sub> = 0 的向量。">所有滿足 <i>b</i><sub>1</sub> + <i>b</i><sub>2</sub> + <i>b</i><sub>3</sub> = 0 的向量。</li>
+      <li class="t"
+          data-en="All vectors with <i>b</i><sub>1</sub> &le; <i>b</i><sub>2</sub> &le; <i>b</i><sub>3</sub>."
+          data-zh="所有滿足 <i>b</i><sub>1</sub> &le; <i>b</i><sub>2</sub> &le; <i>b</i><sub>3</sub> 的向量。">所有滿足 <i>b</i><sub>1</sub> &le; <i>b</i><sub>2</sub> &le; <i>b</i><sub>3</sub> 的向量。</li>
+    </ul>
+  </div>
+  <div class="ans-box">
+    <div class="ans-label t" data-en="Official Teacher Ans:" data-zh="老師官方簡答：">老師官方簡答：</div>
+    <span class="t"
+          data-en="The only subspaces are <strong>(a)</strong> the plane with <i>b</i><sub>1</sub> = <i>b</i><sub>2</sub>, <strong>(d)</strong> the linear combinations of <i>v</i> and <i>w</i>, and <strong>(e)</strong> the plane with <i>b</i><sub>1</sub> + <i>b</i><sub>2</sub> + <i>b</i><sub>3</sub> = 0."
+          data-zh="只有 <strong>(a)</strong> <i>b</i><sub>1</sub> = <i>b</i><sub>2</sub> 的平面、<strong>(d)</strong> <i>v</i> 與 <i>w</i> 的線性組合、以及 <strong>(e)</strong> <i>b</i><sub>1</sub> + <i>b</i><sub>2</sub> + <i>b</i><sub>3</sub> = 0 的平面是子空間。">只有 <strong>(a)</strong> <i>b</i><sub>1</sub> = <i>b</i><sub>2</sub> 的平面、<strong>(d)</strong> <i>v</i> 與 <i>w</i> 的線性組合、以及 <strong>(e)</strong> <i>b</i><sub>1</sub> + <i>b</i><sub>2</sub> + <i>b</i><sub>3</sub> = 0 的平面是子空間。</span>
+  </div>
+  <div class="detail-box">
+    <div class="detail-label t" data-en="Detailed Solution:" data-zh="詳細解析：">詳細解析：</div>
+    <ul style="list-style-type: lower-alpha;">
+      <li class="t"
+          data-en="<strong>Yes (Subspace):</strong> Defined by homogeneous linear equation <i>b</i><sub>1</sub> &minus; <i>b</i><sub>2</sub> = 0. Contains (0,0,0), closed under addition and scalar multiplication."
+          data-zh="<strong>是（子空間）：</strong>由齊次線性方程 <i>b</i><sub>1</sub> &minus; <i>b</i><sub>2</sub> = 0 定義。包含 (0,0,0)，對加法與純量乘法封閉。"><strong>是（子空間）：</strong>由齊次線性方程 <i>b</i><sub>1</sub> &minus; <i>b</i><sub>2</sub> = 0 定義。包含 (0,0,0)，對加法與純量乘法封閉。</li>
+      <li class="t"
+          data-en="<strong>No:</strong> Does not contain the zero vector (0, 0, 0) because 0 &ne; 1."
+          data-zh="<strong>否：</strong>不包含零向量 (0, 0, 0)，因為 0 &ne; 1。"><strong>否：</strong>不包含零向量 (0, 0, 0)，因為 0 &ne; 1。</li>
+      <li class="t"
+          data-en="<strong>No:</strong> Not closed under addition. (1, 1, 0) and (0, 0, 1) satisfy the condition, but their sum (1, 1, 1) has product 1 &ne; 0."
+          data-zh="<strong>否：</strong>對加法不封閉。(1, 1, 0) 與 (0, 0, 1) 皆滿足條件，但和 (1, 1, 1) 的乘積為 1 &ne; 0。"><strong>否：</strong>對加法不封閉。(1, 1, 0) 與 (0, 0, 1) 皆滿足條件，但和 (1, 1, 1) 的乘積為 1 &ne; 0。</li>
+      <li class="t"
+          data-en="<strong>Yes (Subspace):</strong> The span of two vectors in &#8477;<sup>3</sup> is always a subspace (closed under all linear combinations)."
+          data-zh="<strong>是（子空間）：</strong>&#8477;<sup>3</sup> 中兩個向量的張成空間必為子空間（對所有線性組合封閉）。"><strong>是（子空間）：</strong>&#8477;<sup>3</sup> 中兩個向量的張成空間必為子空間（對所有線性組合封閉）。</li>
+      <li class="t"
+          data-en="<strong>Yes (Subspace):</strong> Plane through the origin defined by homogeneous equation <i>b</i><sub>1</sub> + <i>b</i><sub>2</sub> + <i>b</i><sub>3</sub> = 0."
+          data-zh="<strong>是（子空間）：</strong>由齊次方程 <i>b</i><sub>1</sub> + <i>b</i><sub>2</sub> + <i>b</i><sub>3</sub> = 0 定義的過原點平面。"><strong>是（子空間）：</strong>由齊次方程 <i>b</i><sub>1</sub> + <i>b</i><sub>2</sub> + <i>b</i><sub>3</sub> = 0 定義的過原點平面。</li>
+      <li class="t"
+          data-en="<strong>No:</strong> Not closed under negative scalar multiplication. E.g., (1, 2, 3) is in the set, but &minus;1&middot;(1, 2, 3) = (&minus;1, &minus;2, &minus;3) violates &minus;1 &le; &minus;2."
+          data-zh="<strong>否：</strong>對負純量乘法不封閉。例如 (1, 2, 3) 在集合中，但 &minus;1&middot;(1, 2, 3) = (&minus;1, &minus;2, &minus;3) 違反 &minus;1 &le; &minus;2。"><strong>否：</strong>對負純量乘法不封閉。例如 (1, 2, 3) 在集合中，但 &minus;1&middot;(1, 2, 3) = (&minus;1, &minus;2, &minus;3) 違反 &minus;1 &le; &minus;2。</li>
+    </ul>
+  </div>
+  <div class="grade-box">
+    <span class="grade-label t" data-en="Grading Rubric (6 pts):" data-zh="批改標準 (6分)：">批改標準 (6分)：</span>
+    <span class="t" data-en="1 pt per option (a–f)." data-zh="每個選項 1 分（共 6 小題）。">每個選項 1 分（共 6 小題）。</span>
+  </div>
+</div>
+
+<!-- Problem 3 -->
+<div class="question-block">
+  <div class="q-title t" data-en="3. (6%) Problem 3.1 Q10" data-zh="3. (6%) 原題 3.1 Q10">3. (6%) 原題 3.1 Q10</div>
+  <div class="q-text">
+    <span class="t"
+          data-en="Describe the smallest subspace of the matrix space M that contains:"
+          data-zh="描述矩陣空間 M 中包含以下矩陣的最小子空間：">描述矩陣空間 M 中包含以下矩陣的最小子空間：</span>
+    <br>
+    (a) <table class="matrix"><tr><td>1</td><td>0</td></tr><tr><td>0</td><td>0</td></tr></table>
+    <span class="t" data-en="and" data-zh="與">與</span>
+    <table class="matrix"><tr><td>0</td><td>1</td></tr><tr><td>0</td><td>0</td></tr></table>
+    &nbsp;&nbsp;
+    (b) <table class="matrix"><tr><td>1</td><td>1</td></tr><tr><td>0</td><td>0</td></tr></table>
+    &nbsp;&nbsp;
+    (c) <table class="matrix"><tr><td>1</td><td>1</td></tr><tr><td>1</td><td>1</td></tr></table>
+    <span class="t" data-en="and" data-zh="與">與</span>
+    <table class="matrix"><tr><td>1</td><td>0</td></tr><tr><td>0</td><td>1</td></tr></table>
+  </div>
+  <div class="ans-box">
+    <div class="ans-label t" data-en="Official Teacher Ans (PDF):" data-zh="老師官方簡答 (PDF)：">老師官方簡答 (PDF)：</div>
+    <ul style="list-style-type: lower-alpha;">
+      <li>
+        <span class="t" data-en="All matrices" data-zh="所有形如">所有形如</span>
+        <table class="matrix"><tr><td>a</td><td>b</td></tr><tr><td>0</td><td>0</td></tr></table>
+        <span class="t" data-en="matrices." data-zh="的矩陣。">的矩陣。</span>
+      </li>
+      <li>
+        <span class="t" data-en="All matrices" data-zh="所有形如">所有形如</span>
+        <table class="matrix"><tr><td>a</td><td>a</td></tr><tr><td>0</td><td>0</td></tr></table>
+        <span class="t" data-en="matrices." data-zh="的矩陣。">的矩陣。</span>
+      </li>
+      <li>
+        <span class="t" data-en="All diagonal matrices (Note: algebraically spans symmetric matrices [[p, q], [q, p]])." data-zh="所有對角矩陣（註：依給定兩矩陣實際線性組合為 [[p, q], [q, p]] 的對稱矩陣族）。">所有對角矩陣（註：依給定兩矩陣實際線性組合為 [[p, q], [q, p]] 的對稱矩陣族）。</span>
+      </li>
+    </ul>
+  </div>
+  <div class="detail-box">
+    <div class="detail-label t" data-en="Detailed Solution:" data-zh="詳細解析：">詳細解析：</div>
+    <ul style="list-style-type: lower-alpha;">
+      <li>
+        <span class="t"
+              data-en="(a) Linear combinations give <i>a</i>[1 0; 0 0] + <i>b</i>[0 1; 0 0] = [a b; 0 0]. This is a 2-dimensional subspace of upper-row matrices."
+              data-zh="(a) 線性組合為 <i>a</i>[1 0; 0 0] + <i>b</i>[0 1; 0 0] = [a b; 0 0]，為所有第一列可任意、第二列全為 0 的矩陣（二維子空間）。">(a) 線性組合為 <i>a</i>[1 0; 0 0] + <i>b</i>[0 1; 0 0] = [a b; 0 0]，為所有第一列可任意、第二列全為 0 的矩陣（二維子空間）。</span>
+      </li>
+      <li>
+        <span class="t"
+              data-en="(b) Scalar multiples give <i>a</i>[1 1; 0 0] = [a a; 0 0]. This is a 1-dimensional subspace."
+              data-zh="(b) 純量倍數為 <i>a</i>[1 1; 0 0] = [a a; 0 0]，為一維子空間。">(b) 純量倍數為 <i>a</i>[1 1; 0 0] = [a a; 0 0]，為一維子空間。</span>
+      </li>
+      <li>
+        <span class="t"
+              data-en="(c) Linear combinations give <i>a</i>[1 1; 1 1] + <i>b</i>[1 0; 0 1] = [a+b a; a a+b] = [[p q],[q p]]. This is a 2-dimensional subspace. (If the problem meant [1 0; 0 0] and [0 0; 0 1], it would be all diagonal matrices; note both for exam safety.)"
+              data-zh="(c) 線性組合為 <i>a</i>[1 1; 1 1] + <i>b</i>[1 0; 0 1] = [a+b a; a a+b] = [[p q],[q p]]，為二維子空間。（若原題兩矩陣分別為 [1 0; 0 0] 與 [0 0; 0 1]，則張成所有對角矩陣；考試作答建議兩者皆註明。）">(c) 線性組合為 <i>a</i>[1 1; 1 1] + <i>b</i>[1 0; 0 1] = [a+b a; a a+b] = [[p q],[q p]]，為二維子空間。（若原題兩矩陣分別為 [1 0; 0 0] 與 [0 0; 0 1]，則張成所有對角矩陣；考試作答建議兩者皆註明。）</span>
+      </li>
+    </ul>
+  </div>
+  <div class="grade-box">
+    <span class="grade-label t" data-en="Grading Rubric (6 pts):" data-zh="批改標準 (6分)：">批改標準 (6分)：</span>
+    <span class="t" data-en="2 pts per subproblem (a), (b), (c)." data-zh="各小題 2 分（共 3 小題）。">各小題 2 分（共 3 小題）。</span>
+  </div>
+</div>
+
+<!-- Problem 4 -->
+<div class="question-block">
+  <div class="q-title t" data-en="4. (9%) Problem 3.1 Q19" data-zh="4. (9%) 原題 3.1 Q19">4. (9%) 原題 3.1 Q19</div>
+  <div class="q-text">
+    <span class="t"
+          data-en="For which (<i>b</i><sub>1</sub>, <i>b</i><sub>2</sub>, <i>b</i><sub>3</sub>) do these systems have a solution? Then <i>b</i> is in <i>C(A)</i>."
+          data-zh="對於哪些 (<i>b</i><sub>1</sub>, <i>b</i><sub>2</sub>, <i>b</i><sub>3</sub>)，這些方程組有解？此時 <i>b</i> 屬於行空間 <i>C(A)</i>。">對於哪些 (<i>b</i><sub>1</sub>, <i>b</i><sub>2</sub>, <i>b</i><sub>3</sub>)，這些方程組有解？此時 <i>b</i> 屬於行空間 <i>C(A)</i>。</span>
+  </div>
+  <div class="ans-box">
+    <div class="ans-label t" data-en="Official Teacher Ans:" data-zh="老師官方簡答：">老師官方簡答：</div>
+    <ul style="list-style-type: lower-alpha;">
+      <li class="t"
+          data-en="(a) Solution for every <i>b</i>."
+          data-zh="(a) 對所有 <i>b</i> 皆有解。">(a) 對所有 <i>b</i> 皆有解。</li>
+      <li class="t"
+          data-en="(b) Solvable only if <i>b</i><sub>3</sub> = 0."
+          data-zh="(b) 僅當 <i>b</i><sub>3</sub> = 0 時有解。">(b) 僅當 <i>b</i><sub>3</sub> = 0 時有解。</li>
+      <li class="t"
+          data-en="(c) Solvable only if <i>b</i><sub>3</sub> = <i>b</i><sub>2</sub>."
+          data-zh="(c) 僅當 <i>b</i><sub>3</sub> = <i>b</i><sub>2</sub> 時有解。">(c) 僅當 <i>b</i><sub>3</sub> = <i>b</i><sub>2</sub> 時有解。</li>
+    </ul>
+  </div>
+  <div class="detail-box">
+    <div class="detail-label t" data-en="Detailed Solution:" data-zh="詳細解析：">詳細解析：</div>
+    <ul>
+      <li>
+        <strong class="t" data-en="System 1 (3%):" data-zh="方程組 1 (3%)：">方程組 1 (3%)：</strong>
+        <table class="matrix"><tr><td>1</td><td>1</td><td>1</td></tr><tr><td>0</td><td>1</td><td>1</td></tr><tr><td>0</td><td>0</td><td>1</td></tr></table>
+        <table class="vector"><tr><td><i>x</i><sub>1</sub></td></tr><tr><td><i>x</i><sub>2</sub></td></tr><tr><td><i>x</i><sub>3</sub></td></tr></table> =
+        <table class="vector"><tr><td><i>b</i><sub>1</sub></td></tr><tr><td><i>b</i><sub>2</sub></td></tr><tr><td><i>b</i><sub>3</sub></td></tr></table>
+        <br>
+        <span class="t"
+              data-en="Three pivots (1 on each diagonal). Back-substitution: <i>x</i><sub>3</sub> = <i>b</i><sub>3</sub>, <i>x</i><sub>2</sub> = <i>b</i><sub>2</sub> &minus; <i>b</i><sub>3</sub>, <i>x</i><sub>1</sub> = <i>b</i><sub>1</sub> &minus; <i>b</i><sub>2</sub>. Always solvable for any (<i>b</i><sub>1</sub>, <i>b</i><sub>2</sub>, <i>b</i><sub>3</sub>)."
+              data-zh="有 3 個主元（對角線皆為 1）。回代得：<i>x</i><sub>3</sub> = <i>b</i><sub>3</sub>，<i>x</i><sub>2</sub> = <i>b</i><sub>2</sub> &minus; <i>b</i><sub>3</sub>，<i>x</i><sub>1</sub> = <i>b</i><sub>1</sub> &minus; <i>b</i><sub>2</sub>。對任意 (<i>b</i><sub>1</sub>, <i>b</i><sub>2</sub>, <i>b</i><sub>3</sub>) 皆有解。">有 3 個主元（對角線皆為 1）。回代得：<i>x</i><sub>3</sub> = <i>b</i><sub>3</sub>，<i>x</i><sub>2</sub> = <i>b</i><sub>2</sub> &minus; <i>b</i><sub>3</sub>，<i>x</i><sub>1</sub> = <i>b</i><sub>1</sub> &minus; <i>b</i><sub>2</sub>。對任意 (<i>b</i><sub>1</sub>, <i>b</i><sub>2</sub>, <i>b</i><sub>3</sub>) 皆有解。</span>
+      </li>
+      <li>
+        <strong class="t" data-en="System 2 (3%):" data-zh="方程組 2 (3%)：">方程組 2 (3%)：</strong>
+        <table class="matrix"><tr><td>1</td><td>1</td><td>1</td></tr><tr><td>0</td><td>1</td><td>1</td></tr><tr><td>0</td><td>0</td><td>0</td></tr></table>
+        <table class="vector"><tr><td><i>x</i><sub>1</sub></td></tr><tr><td><i>x</i><sub>2</sub></td></tr><tr><td><i>x</i><sub>3</sub></td></tr></table> =
+        <table class="vector"><tr><td><i>b</i><sub>1</sub></td></tr><tr><td><i>b</i><sub>2</sub></td></tr><tr><td><i>b</i><sub>3</sub></td></tr></table>
+        <br>
+        <span class="t"
+              data-en="Row 3 is [0 0 0], which yields 0&middot;<i>x</i><sub>3</sub> = <i>b</i><sub>3</sub>. Solvable iff <i>b</i><sub>3</sub> = 0. Then <i>x</i><sub>3</sub> is free, <i>x</i><sub>2</sub> = <i>b</i><sub>2</sub> &minus; <i>x</i><sub>3</sub>, <i>x</i><sub>1</sub> = <i>b</i><sub>1</sub> &minus; <i>b</i><sub>2</sub>."
+              data-zh="第 3 列為 [0 0 0]，給出 0&middot;<i>x</i><sub>3</sub> = <i>b</i><sub>3</sub>。當且僅當 <i>b</i><sub>3</sub> = 0 時有解。此時 <i>x</i><sub>3</sub> 為自由變數，<i>x</i><sub>2</sub> = <i>b</i><sub>2</sub> &minus; <i>x</i><sub>3</sub>，<i>x</i><sub>1</sub> = <i>b</i><sub>1</sub> &minus; <i>b</i><sub>2</sub>。">第 3 列為 [0 0 0]，給出 0&middot;<i>x</i><sub>3</sub> = <i>b</i><sub>3</sub>。當且僅當 <i>b</i><sub>3</sub> = 0 時有解。此時 <i>x</i><sub>3</sub> 為自由變數，<i>x</i><sub>2</sub> = <i>b</i><sub>2</sub> &minus; <i>x</i><sub>3</sub>，<i>x</i><sub>1</sub> = <i>b</i><sub>1</sub> &minus; <i>b</i><sub>2</sub>。</span>
+      </li>
+      <li>
+        <strong class="t" data-en="System 3 (3%):" data-zh="方程組 3 (3%)：">方程組 3 (3%)：</strong>
+        <table class="matrix"><tr><td>1</td><td>1</td><td>1</td></tr><tr><td>0</td><td>0</td><td>1</td></tr><tr><td>0</td><td>0</td><td>1</td></tr></table>
+        <table class="vector"><tr><td><i>x</i><sub>1</sub></td></tr><tr><td><i>x</i><sub>2</sub></td></tr><tr><td><i>x</i><sub>3</sub></td></tr></table> =
+        <table class="vector"><tr><td><i>b</i><sub>1</sub></td></tr><tr><td><i>b</i><sub>2</sub></td></tr><tr><td><i>b</i><sub>3</sub></td></tr></table>
+        <br>
+        <span class="t"
+              data-en="Row 2 and Row 3 both give <i>x</i><sub>3</sub> = <i>b</i><sub>2</sub> and <i>x</i><sub>3</sub> = <i>b</i><sub>3</sub>. Solvable iff <i>b</i><sub>3</sub> = <i>b</i><sub>2</sub>. Then <i>x</i><sub>2</sub> is free, <i>x</i><sub>3</sub> = <i>b</i><sub>2</sub>, <i>x</i><sub>1</sub> = <i>b</i><sub>1</sub> &minus; <i>b</i><sub>2</sub> &minus; <i>x</i><sub>2</sub>."
+              data-zh="第 2 列與第 3 列分別給出 <i>x</i><sub>3</sub> = <i>b</i><sub>2</sub> 與 <i>x</i><sub>3</sub> = <i>b</i><sub>3</sub>。當且僅當 <i>b</i><sub>3</sub> = <i>b</i><sub>2</sub> 時有解。此時 <i>x</i><sub>2</sub> 為自由變數，<i>x</i><sub>3</sub> = <i>b</i><sub>2</sub>，<i>x</i><sub>1</sub> = <i>b</i><sub>1</sub> &minus; <i>b</i><sub>2</sub> &minus; <i>x</i><sub>2</sub>。">第 2 列與第 3 列分別給出 <i>x</i><sub>3</sub> = <i>b</i><sub>2</sub> 與 <i>x</i><sub>3</sub> = <i>b</i><sub>3</sub>。當且僅當 <i>b</i><sub>3</sub> = <i>b</i><sub>2</sub> 時有解。此時 <i>x</i><sub>2</sub> 為自由變數，<i>x</i><sub>3</sub> = <i>b</i><sub>2</sub>，<i>x</i><sub>1</sub> = <i>b</i><sub>1</sub> &minus; <i>b</i><sub>2</sub> &minus; <i>x</i><sub>2</sub>。</span>
+      </li>
+    </ul>
+  </div>
+  <div class="grade-box">
+    <span class="grade-label t" data-en="Grading Rubric (9 pts):" data-zh="批改標準 (9分)：">批改標準 (9分)：</span>
+    <span class="t" data-en="3 pts per subproblem (3 systems)." data-zh="各小題 3 分（共 3 小題）。">各小題 3 分（共 3 小題）。</span>
+  </div>
+</div>
+
+<!-- Problem 5 -->
+<div class="question-block">
+  <div class="q-title t" data-en="5. (6%) Problem 3.2 Q9" data-zh="5. (6%) 原題 3.2 Q9">5. (6%) 原題 3.2 Q9</div>
+  <div class="q-text">
+    <span class="t"
+          data-en="Suppose column 4 of a 3 by 5 matrix is all zero. Then <i>x</i><sub>4</sub> is certainly a <span class='underline-blank'>free</span> variable. The special solution for this variable is the vector <i>x</i> = <span class='underline-blank'>(0, 0, 0, 1, 0)</span>."
+          data-zh="假設一個 3×5 矩陣的第 4 行全為零。則 <i>x</i><sub>4</sub> 必定是一個 <span class='underline-blank'>自由 (free)</span> 變數。該變數的特解向量為 <i>x</i> = <span class='underline-blank'>(0, 0, 0, 1, 0)</span>。">假設一個 3×5 矩陣的第 4 行全為零。則 <i>x</i><sub>4</sub> 必定是一個 <span class="underline-blank">自由 (free)</span> 變數。該變數的特解向量為 <i>x</i> = <span class="underline-blank">(0, 0, 0, 1, 0)</span>。</span>
+  </div>
+  <div class="ans-box">
+    <div class="ans-label t" data-en="Official Teacher Ans:" data-zh="老師官方簡答：">老師官方簡答：</div>
+    <span class="t"
+          data-en="If column 4 of a 3 by 5 matrix is all zero then <i>x</i><sub>4</sub> is a <strong>free</strong> variable. Its special solution is <i>x</i> = <strong>(0, 0, 0, 1, 0)</strong>, because 1 will multiply that zero column to give <i>Ax</i> = 0."
+          data-zh="若 3×5 矩陣的第 4 行全為零，則 <i>x</i><sub>4</sub> 是<strong>自由 (free)</strong> 變數。其特解為 <i>x</i> = <strong>(0, 0, 0, 1, 0)</strong>，因為 1 乘以該零行會使 <i>Ax</i> = 0。">若 3×5 矩陣的第 4 行全為零，則 <i>x</i><sub>4</sub> 是<strong>自由 (free)</strong> 變數。其特解為 <i>x</i> = <strong>(0, 0, 0, 1, 0)</strong>，因為 1 乘以該零行會使 <i>Ax</i> = 0。</span>
+  </div>
+  <div class="detail-box">
+    <div class="detail-label t" data-en="Detailed Solution:" data-zh="詳細解析：">詳細解析：</div>
+    <ul>
+      <li class="t"
+          data-en="Because column 4 is entirely zero, elimination cannot produce a pivot in column 4. Therefore <i>x</i><sub>4</sub> is a free variable."
+          data-zh="由於第 4 行全為零，消元法無法在第 4 行產生主元（pivot），因此 <i>x</i><sub>4</sub> 是自由變數。">由於第 4 行全為零，消元法無法在第 4 行產生主元（pivot），因此 <i>x</i><sub>4</sub> 是自由變數。</li>
+      <li class="t"
+          data-en="To find the special solution associated with <i>x</i><sub>4</sub>, set <i>x</i><sub>4</sub> = 1 and all other variables (<i>x</i><sub>1</sub>, <i>x</i><sub>2</sub>, <i>x</i><sub>3</sub>, <i>x</i><sub>5</sub>) = 0. This gives the 5-component vector <i>x</i> = (0, 0, 0, 1, 0)<sup>T</sup>."
+          data-zh="求對應於 <i>x</i><sub>4</sub> 的特解時，令 <i>x</i><sub>4</sub> = 1 且其餘變數（<i>x</i><sub>1</sub>, <i>x</i><sub>2</sub>, <i>x</i><sub>3</sub>, <i>x</i><sub>5</sub>）= 0，得到 5 維向量 <i>x</i> = (0, 0, 0, 1, 0)<sup>T</sup>。">求對應於 <i>x</i><sub>4</sub> 的特解時，令 <i>x</i><sub>4</sub> = 1 且其餘變數（<i>x</i><sub>1</sub>, <i>x</i><sub>2</sub>, <i>x</i><sub>3</sub>, <i>x</i><sub>5</sub>）= 0，得到 5 維向量 <i>x</i> = (0, 0, 0, 1, 0)<sup>T</sup>。</li>
+    </ul>
+  </div>
+  <div class="grade-box">
+    <span class="grade-label t" data-en="Grading Rubric (6 pts):" data-zh="批改標準 (6分)：">批改標準 (6分)：</span>
+    <span class="t" data-en="2 pts per blank (3 blanks: free, (is not), infinitely many etc. / here 2 blanks in Q5: 3 pts each or 2 pts each noted in rubric as 各小題2分)." data-zh="各空格/小題 2 分（簡答批改標準列為各小題 2 分）。">各空格/小題 2 分（簡答批改標準列為各小題 2 分）。</span>
+  </div>
+</div>
+
+<!-- Problem 6 -->
+<div class="question-block">
+  <div class="q-title t" data-en="6. (9%) Problem 3.2 Q13" data-zh="6. (9%) 原題 3.2 Q13">6. (9%) 原題 3.2 Q13</div>
+  <div class="q-text">
+    <span class="t"
+          data-en="The plane <i>x</i> &minus; 3<i>y</i> &minus; <i>z</i> = 12 is parallel to <i>x</i> &minus; 3<i>y</i> &minus; <i>z</i> = 0. One particular point on this plane is (12, 0, 0). All points on the plane have the form:"
+          data-zh="平面 <i>x</i> &minus; 3<i>y</i> &minus; <i>z</i> = 12 平行於 <i>x</i> &minus; 3<i>y</i> &minus; <i>z</i> = 0。該平面上的其中一個特定點為 (12, 0, 0)。該平面上的所有點具有以下形式：">平面 <i>x</i> &minus; 3<i>y</i> &minus; <i>z</i> = 12 平行於 <i>x</i> &minus; 3<i>y</i> &minus; <i>z</i> = 0。該平面上的其中一個特定點為 (12, 0, 0)。該平面上的所有點具有以下形式：</span>
+    <br>
+    <table class="vector"><tr><td><i>x</i></td></tr><tr><td><i>y</i></td></tr><tr><td><i>z</i></td></tr></table> =
+    <table class="vector"><tr><td><i>?</i></td></tr><tr><td>0</td></tr><tr><td>0</td></tr></table> +
+    <i>y</i><table class="vector"><tr><td><i>?</i></td></tr><tr><td>1</td></tr><tr><td>0</td></tr></table> +
+    <i>z</i><table class="vector"><tr><td><i>?</i></td></tr><tr><td>0</td></tr><tr><td>1</td></tr></table>.
+  </div>
+  <div class="ans-box">
+    <div class="ans-label t" data-en="Official Teacher Ans:" data-zh="老師官方簡答：">老師官方簡答：</div>
+    <span class="t"
+          data-en="Fill in 12 then 3 then 1 to get the complete solution in &#8477;<sup>3</sup> to <i>x</i> &minus; 3<i>y</i> &minus; <i>z</i> = 12:"
+          data-zh="依序填入 12、3、1，即可得到 <i>x</i> &minus; 3<i>y</i> &minus; <i>z</i> = 12 在 &#8477;<sup>3</sup> 中的通解：">依序填入 12、3、1，即可得到 <i>x</i> &minus; 3<i>y</i> &minus; <i>z</i> = 12 在 &#8477;<sup>3</sup> 中的通解：</span>
+    <br>
+    <table class="vector"><tr><td><i>x</i></td></tr><tr><td><i>y</i></td></tr><tr><td><i>z</i></td></tr></table> =
+    <table class="vector"><tr><td><strong>12</strong></td></tr><tr><td>0</td></tr><tr><td>0</td></tr></table> +
+    <i>y</i><table class="vector"><tr><td><strong>3</strong></td></tr><tr><td>1</td></tr><tr><td>0</td></tr></table> +
+    <i>z</i><table class="vector"><tr><td><strong>1</strong></td></tr><tr><td>0</td></tr><tr><td>1</td></tr></table>
+    = <span class="t" data-en="one particular solution + all nullspace solutions." data-zh="一個特解 + 所有零空間解。">一個特解 + 所有零空間解。</span>
+  </div>
+  <div class="detail-box">
+    <div class="detail-label t" data-en="Detailed Solution:" data-zh="詳細解析：">詳細解析：</div>
+    <ul>
+      <li class="t"
+          data-en="<strong>Particular solution <i>x<sub>p</sub></i> (3 pts):</strong> Given the point (12, 0, 0), we verify 12 &minus; 3(0) &minus; 0 = 12. Thus <i>x<sub>p</sub></i> = (12, 0, 0)<sup>T</sup>."
+          data-zh="<strong>特解 <i>x<sub>p</sub></i> (3分)：</strong>已知平面上的點為 (12, 0, 0)，驗證 12 &minus; 3(0) &minus; 0 = 12。故 <i>x<sub>p</sub></i> = (12, 0, 0)<sup>T</sup>。"><strong>特解 <i>x<sub>p</sub></i> (3分)：</strong>已知平面上的點為 (12, 0, 0)，驗證 12 &minus; 3(0) &minus; 0 = 12。故 <i>x<sub>p</sub></i> = (12, 0, 0)<sup>T</sup>。</li>
+      <li class="t"
+          data-en="<strong>Nullspace equation (3 pts + 3 pts):</strong> Solve <i>x</i> &minus; 3<i>y</i> &minus; <i>z</i> = 0 &rArr; <i>x</i> = 3<i>y</i> + <i>z</i>."
+          data-zh="<strong>零空間方程 (各3分)：</strong>解齊次方程 <i>x</i> &minus; 3<i>y</i> &minus; <i>z</i> = 0 &rArr; <i>x</i> = 3<i>y</i> + <i>z</i>。"><strong>零空間方程 (各3分)：</strong>解齊次方程 <i>x</i> &minus; 3<i>y</i> &minus; <i>z</i> = 0 &rArr; <i>x</i> = 3<i>y</i> + <i>z</i>。</li>
+      <li class="t"
+          data-en="When <i>y</i> = 1, <i>z</i> = 0 &rArr; <i>x</i> = 3, giving special solution (3, 1, 0)<sup>T</sup>. When <i>y</i> = 0, <i>z</i> = 1 &rArr; <i>x</i> = 1, giving special solution (1, 0, 1)<sup>T</sup>."
+          data-zh="當 <i>y</i> = 1, <i>z</i> = 0 &rArr; <i>x</i> = 3，得特解 (3, 1, 0)<sup>T</sup>；當 <i>y</i> = 0, <i>z</i> = 1 &rArr; <i>x</i> = 1，得特解 (1, 0, 1)<sup>T</sup>。">當 <i>y</i> = 1, <i>z</i> = 0 &rArr; <i>x</i> = 3，得特解 (3, 1, 0)<sup>T</sup>；當 <i>y</i> = 0, <i>z</i> = 1 &rArr; <i>x</i> = 1，得特解 (1, 0, 1)<sup>T</sup>。</li>
+    </ul>
+  </div>
+  <div class="grade-box">
+    <span class="grade-label t" data-en="Grading Rubric (9 pts):" data-zh="批改標準 (9分)：">批改標準 (9分)：</span>
+    <span class="t" data-en="Particular solution: 3 pts | Two homogeneous/nullspace vectors: 3 pts each." data-zh="特殊解：3分 ｜ 兩個齊次方程向量各 3 分。">特殊解：3分 ｜ 兩個齊次方程向量各 3 分。</span>
+  </div>
+</div>
+
+<!-- Problem 7 -->
+<div class="question-block">
+  <div class="q-title t" data-en="7. (10%) Problem 3.2 Q31" data-zh="7. (10%) 原題 3.2 Q31">7. (10%) 原題 3.2 Q31</div>
+  <div class="q-text">
+    <span class="t"
+          data-en="Fill out these matrices so that they have rank 1:"
+          data-zh="填寫以下矩陣的空格，使其秩 (rank) 為 1：">填寫以下矩陣的空格，使其秩 (rank) 為 1：</span>
+    <br><br>
+    <i>A</i> = <table class="matrix"><tr><td>a</td><td>b</td><td>c</td></tr><tr><td>d</td><td>?</td><td>?</td></tr><tr><td>g</td><td>?</td><td>?</td></tr></table> (4%)
+    &nbsp;&nbsp;
+    <i>B</i> = <table class="matrix"><tr><td>?</td><td>9</td><td>?</td></tr><tr><td>1</td><td>3</td><td>?</td></tr><tr><td>2</td><td>6</td><td>-3</td></tr></table> (4%)
+    &nbsp;&nbsp;
+    <i>M</i> = <table class="matrix"><tr><td>a</td><td>b</td></tr><tr><td>c</td><td>?</td></tr></table> (2%)
+  </div>
+  <div class="ans-box">
+    <div class="ans-label t" data-en="Official Teacher Ans:" data-zh="老師官方簡答：">老師官方簡答：</div>
+    <span class="t"
+          data-en="The new entries keep rank 1 (assuming <i>a</i> &ne; 0):"
+          data-zh="使新填入的元素保持秩為 1（假設 <i>a</i> &ne; 0）：">使新填入的元素保持秩為 1（假設 <i>a</i> &ne; 0）：</span>
+    <br>
+    <i>A</i> = <table class="matrix"><tr><td>a</td><td>b</td><td>c</td></tr><tr><td>d</td><td>bd/a</td><td>cd/a</td></tr><tr><td>g</td><td>bg/a</td><td>cg/a</td></tr></table>
+    &nbsp;&nbsp;
+    <i>B</i> = <table class="matrix"><tr><td>3</td><td>9</td><td>-4.5</td></tr><tr><td>1</td><td>3</td><td>-1.5</td></tr><tr><td>2</td><td>6</td><td>-3</td></tr></table>
+    &nbsp;&nbsp;
+    <i>M</i> = <table class="matrix"><tr><td>a</td><td>b</td></tr><tr><td>c</td><td>bc/a</td></tr></table>
+  </div>
+  <div class="detail-box">
+    <div class="detail-label t" data-en="Detailed Solution:" data-zh="詳細解析：">詳細解析：</div>
+    <ul>
+      <li class="t"
+          data-en="<strong>Matrix A (4 pts = 4 blanks × 1 pt each):</strong> Rank 1 means every row is a scalar multiple of the first row [a, b, c]. Row 2 = (d/a)·Row 1, Row 3 = (g/a)·Row 1. Hence Row 2 becomes [d, bd/a, cd/a] and Row 3 becomes [g, bg/a, cg/a]."
+          data-zh="<strong>矩陣 A (4分 = 4空格 × 每格1分)：</strong>秩為 1 表示每一列都是第一列 [a, b, c] 的純量倍數。第 2 列 = (d/a)·第 1 列，第 3 列 = (g/a)·第 1 列。因此第 2 列為 [d, bd/a, cd/a]，第 3 列為 [g, bg/a, cg/a]。"><strong>矩陣 A (4分 = 4空格 × 每格1分)：</strong>秩為 1 表示每一列都是第一列 [a, b, c] 的純量倍數。第 2 列 = (d/a)·第 1 列，第 3 列 = (g/a)·第 1 列。因此第 2 列為 [d, bd/a, cd/a]，第 3 列為 [g, bg/a, cg/a]。</li>
+      <li class="t"
+          data-en="<strong>Matrix B (4 pts = 4 blanks × 1 pt each):</strong> Row 3 is [2, 6, &minus;3] = 2·[1, 3, &minus;1.5]. So Row 2 must be [1, 3, &minus;1.5]. Row 1 has middle entry 9 = 3×3, so Row 1 = 3·[1, 3, &minus;1.5] = [3, 9, &minus;4.5]."
+          data-zh="<strong>矩陣 B (4分 = 4空格 × 每格1分)：</strong>第 3 列為 [2, 6, &minus;3] = 2·[1, 3, &minus;1.5]。因此第 2 列必為 [1, 3, &minus;1.5]。第 1 列中間元素為 9 = 3×3，故第 1 列 = 3·[1, 3, &minus;1.5] = [3, 9, &minus;4.5]。"><strong>矩陣 B (4分 = 4空格 × 每格1分)：</strong>第 3 列為 [2, 6, &minus;3] = 2·[1, 3, &minus;1.5]。因此第 2 列必為 [1, 3, &minus;1.5]。第 1 列中間元素為 9 = 3×3，故第 1 列 = 3·[1, 3, &minus;1.5] = [3, 9, &minus;4.5]。</li>
+      <li class="t"
+          data-en="<strong>Matrix M (2 pts):</strong> Rank 1 &hArr; determinant = 0: <i>a</i>&middot;? &minus; <i>bc</i> = 0 &rArr; ? = <i>bc/a</i>."
+          data-zh="<strong>矩陣 M (2分)：</strong>秩為 1 &hArr; 行列式 = 0：<i>a</i>&middot;? &minus; <i>bc</i> = 0 &rArr; ? = <i>bc/a</i>。"><strong>矩陣 M (2分)：</strong>秩為 1 &hArr; 行列式 = 0：<i>a</i>&middot;? &minus; <i>bc</i> = 0 &rArr; ? = <i>bc/a</i>。</li>
+    </ul>
+  </div>
+  <div class="grade-box">
+    <span class="grade-label t" data-en="Grading Rubric (10 pts):" data-zh="批改標準 (10分)：">批改標準 (10分)：</span>
+    <span class="t" data-en="A and B: 1 pt per blank (4+4 pts) | M: 2 pts." data-zh="A、B 每個空格 1 分（共 8 分）｜ M：2 分。">A、B 每個空格 1 分（共 8 分）｜ M：2 分。</span>
+  </div>
+</div>
+
+<!-- Problem 8 -->
+<div class="question-block">
+  <div class="q-title t" data-en="8. (5%) Problem 3.3 Q9(a)" data-zh="8. (5%) 原題 3.3 Q9(a)">8. (5%) 原題 3.3 Q9(a)</div>
+  <div class="q-text">
+    <span class="t"
+          data-en="Find the complete solution in the form <i>x<sub>p</sub></i> + <i>x<sub>n</sub></i> to this full rank system:"
+          data-zh="求此滿秩方程組的通解，形式為 <i>x<sub>p</sub></i> + <i>x<sub>n</sub></i>：">求此滿秩方程組的通解，形式為 <i>x<sub>p</sub></i> + <i>x<sub>n</sub></i>：</span>
+    <br>
+    <i>x</i> + <i>y</i> + <i>z</i> = 4
+  </div>
+  <div class="ans-box">
+    <div class="ans-label t" data-en="Official Teacher Ans:" data-zh="老師官方簡答：">老師官方簡答：</div>
+    <table class="vector"><tr><td><i>x</i></td></tr><tr><td><i>y</i></td></tr><tr><td><i>z</i></td></tr></table> =
+    <table class="vector"><tr><td>4</td></tr><tr><td>0</td></tr><tr><td>0</td></tr></table> +
+    <i>y</i><table class="vector"><tr><td>-1</td></tr><tr><td>1</td></tr><tr><td>0</td></tr></table> +
+    <i>z</i><table class="vector"><tr><td>-1</td></tr><tr><td>0</td></tr><tr><td>1</td></tr></table>.
+    <span class="t"
+          data-en="(Equivalently with parameters <i>c</i><sub>1</sub>, <i>c</i><sub>2</sub>.)"
+          data-zh="（亦可寫成參數 <i>c</i><sub>1</sub>, <i>c</i><sub>2</sub> 形式。）">（亦可寫成參數 <i>c</i><sub>1</sub>, <i>c</i><sub>2</sub> 形式。）</span>
+  </div>
+  <div class="detail-box">
+    <div class="detail-label t" data-en="Detailed Solution:" data-zh="詳細解析：">詳細解析：</div>
+    <ul>
+      <li class="t"
+          data-en="<strong>Particular solution <i>x<sub>p</sub></i> (1 pt):</strong> Set free variables <i>y</i> = 0, <i>z</i> = 0 &rArr; <i>x</i> = 4, so <i>x<sub>p</sub></i> = (4, 0, 0)<sup>T</sup>."
+          data-zh="<strong>特解 <i>x<sub>p</sub></i> (1分)：</strong>令自由變數 <i>y</i> = 0, <i>z</i> = 0 &rArr; <i>x</i> = 4，故 <i>x<sub>p</sub></i> = (4, 0, 0)<sup>T</sup>。"><strong>特解 <i>x<sub>p</sub></i> (1分)：</strong>令自由變數 <i>y</i> = 0, <i>z</i> = 0 &rArr; <i>x</i> = 4，故 <i>x<sub>p</sub></i> = (4, 0, 0)<sup>T</sup>。</li>
+      <li class="t"
+          data-en="<strong>Nullspace <i>x<sub>n</sub></i> (2 pts each):</strong> Solve <i>x</i> + <i>y</i> + <i>z</i> = 0 &rArr; <i>x</i> = &minus;<i>y</i> &minus; <i>z</i>."
+          data-zh="<strong>零空間解 <i>x<sub>n</sub></i> (各2分)：</strong>解齊次方程 <i>x</i> + <i>y</i> + <i>z</i> = 0 &rArr; <i>x</i> = &minus;<i>y</i> &minus; <i>z</i>。"><strong>零空間解 <i>x<sub>n</sub></i> (各2分)：</strong>解齊次方程 <i>x</i> + <i>y</i> + <i>z</i> = 0 &rArr; <i>x</i> = &minus;<i>y</i> &minus; <i>z</i>。</li>
+      <li class="t"
+          data-en="Set (<i>y</i>, <i>z</i>) = (1, 0) &rArr; (&minus;1, 1, 0)<sup>T</sup>; set (<i>y</i>, <i>z</i>) = (0, 1) &rArr; (&minus;1, 0, 1)<sup>T</sup>."
+          data-zh="令 (<i>y</i>, <i>z</i>) = (1, 0) &rArr; (&minus;1, 1, 0)<sup>T</sup>；令 (<i>y</i>, <i>z</i>) = (0, 1) &rArr; (&minus;1, 0, 1)<sup>T</sup>。">令 (<i>y</i>, <i>z</i>) = (1, 0) &rArr; (&minus;1, 1, 0)<sup>T</sup>；令 (<i>y</i>, <i>z</i>) = (0, 1) &rArr; (&minus;1, 0, 1)<sup>T</sup>。</li>
+    </ul>
+  </div>
+  <div class="grade-box">
+    <span class="grade-label t" data-en="Grading Rubric (5 pts):" data-zh="批改標準 (5分)：">批改標準 (5分)：</span>
+    <span class="t" data-en="Xp: 1 pt | Two Xn vectors: 2 pts each." data-zh="Xp：1分 ｜ 兩個 Xn 各 2 分。">Xp：1分 ｜ 兩個 Xn 各 2 分。</span>
+  </div>
+</div>
+
+<!-- Problem 9 -->
+<div class="question-block">
+  <div class="q-title t" data-en="9. (4%) Problem 3.3 Q14" data-zh="9. (4%) 原題 3.3 Q14">9. (4%) 原題 3.3 Q14</div>
+  <div class="q-text">
+    <span class="t"
+          data-en="Suppose column 5 of <i>U</i> has no pivot. Then <i>x</i><sub>5</sub> is a <span class='underline-blank'>free</span> variable. The zero vector <span class='underline-blank'>is not</span> the only solution to <i>Ax</i> = 0. If <i>Ax</i> = <i>b</i> has a solution, then it has <span class='underline-blank'>infinitely many</span> solutions."
+          data-zh="假設 <i>U</i> 的第 5 行沒有主元。則 <i>x</i><sub>5</sub> 是 <span class='underline-blank'>自由 (free)</span> 變數。零向量 <span class='underline-blank'>不是 (is not)</span> <i>Ax</i> = 0 的唯一解。如果 <i>Ax</i> = <i>b</i> 有解，則它有 <span class='underline-blank'>無窮多 (infinitely many)</span> 個解。">假設 <i>U</i> 的第 5 行沒有主元。則 <i>x</i><sub>5</sub> 是 <span class="underline-blank">自由 (free)</span> 變數。零向量 <span class="underline-blank">不是 (is not)</span> <i>Ax</i> = 0 的唯一解。如果 <i>Ax</i> = <i>b</i> 有解，則它有 <span class="underline-blank">無窮多 (infinitely many)</span> 個解。</span>
+  </div>
+  <div class="ans-box">
+    <div class="ans-label t" data-en="Official Teacher Ans:" data-zh="老師官方簡答：">老師官方簡答：</div>
+    <span class="t"
+          data-en="If column 5 has no pivot, <i>x</i><sub>5</sub> is a <strong>free</strong> variable. The zero vector is <strong>not</strong> the only solution to <i>Ax</i> = 0. If this system <i>Ax</i> = <i>b</i> has a solution, it has <strong>infinitely many</strong> solutions."
+          data-zh="若第 5 行沒有主元，<i>x</i><sub>5</sub> 是<strong>自由 (free)</strong> 變數。零向量<strong>不是 (is not)</strong> <i>Ax</i> = 0 的唯一解。若此方程組 <i>Ax</i> = <i>b</i> 有解，則有<strong>無窮多 (infinitely many)</strong>個解。">若第 5 行沒有主元，<i>x</i><sub>5</sub> 是<strong>自由 (free)</strong> 變數。零向量<strong>不是 (is not)</strong> <i>Ax</i> = 0 的唯一解。若此方程組 <i>Ax</i> = <i>b</i> 有解，則有<strong>無窮多 (infinitely many)</strong>個解。</span>
+  </div>
+  <div class="detail-box">
+    <div class="detail-label t" data-en="Detailed Solution:" data-zh="詳細解析：">詳細解析：</div>
+    <ul>
+      <li class="t"
+          data-en="No pivot in column 5 &rArr; <i>x</i><sub>5</sub> is free. Since a free variable exists, the nullspace N(A) has dimension &ge; 1, so there are nonzero solutions to <i>Ax</i> = 0; hence the zero vector is <strong>not</strong> the only solution."
+          data-zh="第 5 行無主元 &rArr; <i>x</i><sub>5</sub> 為自由變數。因為存在自由變數，零空間 N(A) 維度 &ge; 1，故 <i>Ax</i> = 0 有非零解，因此零向量<strong>不是</strong>唯一解。">第 5 行無主元 &rArr; <i>x</i><sub>5</sub> 為自由變數。因為存在自由變數，零空間 N(A) 維度 &ge; 1，故 <i>Ax</i> = 0 有非零解，因此零向量<strong>不是</strong>唯一解。</li>
+      <li class="t"
+          data-en="If <i>Ax</i> = <i>b</i> is consistent, the complete solution is <i>x<sub>p</sub></i> + <i>c</i>&middot;<i>x<sub>n</sub></i> (<i>c &isin; &#8477;</i>), giving <strong>infinitely many</strong> solutions."
+          data-zh="若 <i>Ax</i> = <i>b</i> 有解（相容），通解為 <i>x<sub>p</sub></i> + <i>c</i>&middot;<i>x<sub>n</sub></i> (<i>c &isin; &#8477;</i>)，故有<strong>無窮多</strong>個解。">若 <i>Ax</i> = <i>b</i> 有解（相容），通解為 <i>x<sub>p</sub></i> + <i>c</i>&middot;<i>x<sub>n</sub></i> (<i>c &isin; &#8477;</i>)，故有<strong>無窮多</strong>個解。</li>
+    </ul>
+  </div>
+  <div class="grade-box">
+    <span class="grade-label t" data-en="Grading Rubric (4 pts):" data-zh="批改標準 (4分)：">批改標準 (4分)：</span>
+    <span class="t" data-en="free: 2 pts | is not: 1 pt | infinitely: 1 pt." data-zh="free：2分 ｜ is not：1分 ｜ infinitely：1分。">free：2分 ｜ is not：1分 ｜ infinitely：1分。</span>
+  </div>
+</div>
+
+<!-- Problem 10 -->
+<div class="question-block">
+  <div class="q-title t" data-en="10. (10%) Problem 3.3 Q25" data-zh="10. (10%) 原題 3.3 Q25">10. (10%) 原題 3.3 Q25</div>
+  <div class="q-text">
+    <span class="t"
+          data-en="Apply elimination to <i>Ux</i> = 0 and <i>Ux</i> = <i>c</i>. Reach <i>R</i><sub>0</sub><i>x</i> = 0 and <i>R</i><sub>0</sub><i>x</i> = <i>d</i>:"
+          data-zh="對 <i>Ux</i> = 0 和 <i>Ux</i> = <i>c</i> 應用消元法。化為 <i>R</i><sub>0</sub><i>x</i> = 0 和 <i>R</i><sub>0</sub><i>x</i> = <i>d</i>：">對 <i>Ux</i> = 0 和 <i>Ux</i> = <i>c</i> 應用消元法。化為 <i>R</i><sub>0</sub><i>x</i> = 0 和 <i>R</i><sub>0</sub><i>x</i> = <i>d</i>：</span>
+    <br>
+    [<i>U</i> &nbsp;0] = <table class="matrix"><tr><td>1</td><td>2</td><td>3</td><td>0</td></tr><tr><td>0</td><td>0</td><td>4</td><td>0</td></tr></table>
+    &nbsp;&nbsp;
+    [<i>U</i> &nbsp;<i>c</i>] = <table class="matrix"><tr><td>1</td><td>2</td><td>3</td><td>5</td></tr><tr><td>0</td><td>0</td><td>4</td><td>8</td></tr></table>.
+    <br>
+    <span class="t"
+          data-en="Solve <i>R</i><sub>0</sub><i>x</i> = 0 to find <i>x<sub>n</sub></i> with <i>x</i><sub>2</sub> = 1. Solve <i>R</i><sub>0</sub><i>x</i> = <i>d</i> to find <i>x<sub>p</sub></i> with <i>x</i><sub>2</sub> = 0."
+          data-zh="解 <i>R</i><sub>0</sub><i>x</i> = 0 求滿足 <i>x</i><sub>2</sub> = 1 的 <i>x<sub>n</sub></i>。解 <i>R</i><sub>0</sub><i>x</i> = <i>d</i> 求滿足 <i>x</i><sub>2</sub> = 0 的 <i>x<sub>p</sub></i>。">解 <i>R</i><sub>0</sub><i>x</i> = 0 求滿足 <i>x</i><sub>2</sub> = 1 的 <i>x<sub>n</sub></i>。解 <i>R</i><sub>0</sub><i>x</i> = <i>d</i> 求滿足 <i>x</i><sub>2</sub> = 0 的 <i>x<sub>p</sub></i>。</span>
+  </div>
+  <div class="ans-box">
+    <div class="ans-label t" data-en="Official Teacher Ans:" data-zh="老師官方簡答：">老師官方簡答：</div>
+    <table class="matrix"><tr><td>1</td><td>2</td><td>3</td><td><strong>0</strong></td></tr><tr><td>0</td><td>0</td><td>4</td><td><strong>0</strong></td></tr></table>
+    &rarr;
+    <table class="matrix"><tr><td>1</td><td>2</td><td>0</td><td><strong>0</strong></td></tr><tr><td>0</td><td>0</td><td>1</td><td><strong>0</strong></td></tr></table>;
+    &nbsp;
+    <i>x<sub>n</sub></i> = <table class="vector"><tr><td>-2</td></tr><tr><td><strong>1</strong></td></tr><tr><td>0</td></tr></table>;
+    <br><br>
+    <table class="matrix"><tr><td>1</td><td>2</td><td>3</td><td><strong>5</strong></td></tr><tr><td>0</td><td>0</td><td>4</td><td><strong>8</strong></td></tr></table>
+    &rarr;
+    <table class="matrix"><tr><td>1</td><td>2</td><td>0</td><td><strong>-1</strong></td></tr><tr><td>0</td><td>0</td><td>1</td><td><strong>2</strong></td></tr></table>.
+    <br>
+    <span class="t"
+          data-en="Free <i>x</i><sub>2</sub> = 0 gives <i>x<sub>p</sub></i> = (&minus;1, 0, 2) because the pivot columns contain I. Note: <i>R</i><sub>0</sub> = <i>R</i>."
+          data-zh="令自由變數 <i>x</i><sub>2</sub> = 0，由於主元行構成單位矩陣 I，直接得到 <i>x<sub>p</sub></i> = (&minus;1, 0, 2)。註：<i>R</i><sub>0</sub> = <i>R</i>。">令自由變數 <i>x</i><sub>2</sub> = 0，由於主元行構成單位矩陣 I，直接得到 <i>x<sub>p</sub></i> = (&minus;1, 0, 2)。註：<i>R</i><sub>0</sub> = <i>R</i>。</span>
+  </div>
+  <div class="detail-box">
+    <div class="detail-label t" data-en="Detailed Solution:" data-zh="詳細解析：">詳細解析：</div>
+    <ul>
+      <li class="t"
+          data-en="<strong>Elimination to RREF (1 pt each = 2 pts):</strong> In Row 2, divide by 4 to get pivot 1: [0, 0, 1, 0] (for 0) and [0, 0, 1, 2] (for c). Then Row 1 &larr; Row 1 &minus; 3&middot;Row 2: [1, 2, 0, 0] and [1, 2, 0, &minus;1]."
+          data-zh="<strong>消元至最簡列梯形 (各1分，共2分)：</strong>第 2 列除以 4 使主元為 1：得 [0, 0, 1, 0]（齊次）與 [0, 0, 1, 2]（非齊次）。接著第 1 列 &larr; 第 1 列 &minus; 3&middot;第 2 列：得 [1, 2, 0, 0] 與 [1, 2, 0, &minus;1]。"><strong>消元至最簡列梯形 (各1分，共2分)：</strong>第 2 列除以 4 使主元為 1：得 [0, 0, 1, 0]（齊次）與 [0, 0, 1, 2]（非齊次）。接著第 1 列 &larr; 第 1 列 &minus; 3&middot;第 2 列：得 [1, 2, 0, 0] 與 [1, 2, 0, &minus;1]。</li>
+      <li class="t"
+          data-en="<strong>Nullspace <i>x<sub>n</sub></i> (2 pts):</strong> From <i>Rx</i> = 0: <i>x</i><sub>1</sub> + 2<i>x</i><sub>2</sub> = 0, <i>x</i><sub>3</sub> = 0. Setting free variable <i>x</i><sub>2</sub> = 1 gives <i>x</i><sub>1</sub> = &minus;2, <i>x</i><sub>3</sub> = 0 &rArr; <i>x<sub>n</sub></i> = (&minus;2, 1, 0)<sup>T</sup>."
+          data-zh="<strong>零空間解 <i>x<sub>n</sub></i> (2分)：</strong>由 <i>Rx</i> = 0：<i>x</i><sub>1</sub> + 2<i>x</i><sub>2</sub> = 0，<i>x</i><sub>3</sub> = 0。令自由變數 <i>x</i><sub>2</sub> = 1，得 <i>x</i><sub>1</sub> = &minus;2，<i>x</i><sub>3</sub> = 0 &rArr; <i>x<sub>n</sub></i> = (&minus;2, 1, 0)<sup>T</sup>。"><strong>零空間解 <i>x<sub>n</sub></i> (2分)：</strong>由 <i>Rx</i> = 0：<i>x</i><sub>1</sub> + 2<i>x</i><sub>2</sub> = 0，<i>x</i><sub>3</sub> = 0。令自由變數 <i>x</i><sub>2</sub> = 1，得 <i>x</i><sub>1</sub> = &minus;2，<i>x</i><sub>3</sub> = 0 &rArr; <i>x<sub>n</sub></i> = (&minus;2, 1, 0)<sup>T</sup>。</li>
+      <li class="t"
+          data-en="<strong>Particular solution <i>x<sub>p</sub></i> (2 pts):</strong> From <i>Rx</i> = <i>d</i>: <i>x</i><sub>1</sub> + 2<i>x</i><sub>2</sub> = &minus;1, <i>x</i><sub>3</sub> = 2. Set <i>x</i><sub>2</sub> = 0 &rArr; <i>x</i><sub>1</sub> = &minus;1, <i>x</i><sub>3</sub> = 2 &rArr; <i>x<sub>p</sub></i> = (&minus;1, 0, 2)<sup>T</sup>."
+          data-zh="<strong>特解 <i>x<sub>p</sub></i> (2分)：</strong>由 <i>Rx</i> = <i>d</i>：<i>x</i><sub>1</sub> + 2<i>x</i><sub>2</sub> = &minus;1，<i>x</i><sub>3</sub> = 2。令 <i>x</i><sub>2</sub> = 0 &rArr; <i>x</i><sub>1</sub> = &minus;1，<i>x</i><sub>3</sub> = 2 &rArr; <i>x<sub>p</sub></i> = (&minus;1, 0, 2)<sup>T</sup>。"><strong>特解 <i>x<sub>p</sub></i> (2分)：</strong>由 <i>Rx</i> = <i>d</i>：<i>x</i><sub>1</sub> + 2<i>x</i><sub>2</sub> = &minus;1，<i>x</i><sub>3</sub> = 2。令 <i>x</i><sub>2</sub> = 0 &rArr; <i>x</i><sub>1</sub> = &minus;1，<i>x</i><sub>3</sub> = 2 &rArr; <i>x<sub>p</sub></i> = (&minus;1, 0, 2)<sup>T</sup>。</li>
+    </ul>
+  </div>
+  <div class="grade-box">
+    <span class="grade-label t" data-en="Grading Rubric (10 pts):" data-zh="批改標準 (10分)：">批改標準 (10分)：</span>
+    <span class="t" data-en="Two subproblems × 5 pts each: elimination 1 pt, Xn 2 pts, Xp 2 pts." data-zh="兩小題各 5 分：消去 1 分，Xn 和 Xp 各 2 分。">兩小題各 5 分：消去 1 分，Xn 和 Xp 各 2 分。</span>
+  </div>
+</div>
+
+<!-- Problem 11 -->
+<div class="question-block">
+  <div class="q-title t" data-en="11. (6%) Problem 3.4 Q9" data-zh="11. (6%) 原題 3.4 Q9">11. (6%) 原題 3.4 Q9</div>
+  <div class="q-text">
+    <span class="t"
+          data-en="Suppose <i>v</i><sub>1</sub>, <i>v</i><sub>2</sub>, <i>v</i><sub>3</sub>, <i>v</i><sub>4</sub> are vectors in &#8477;<sup>3</sup> (Note: student paper printed &#8477;<sup>2</sup>, PDF says &#8477;<sup>3</sup>; both have 4 &gt; dim)."
+          data-zh="假設 <i>v</i><sub>1</sub>, <i>v</i><sub>2</sub>, <i>v</i><sub>3</sub>, <i>v</i><sub>4</sub> 是 &#8477;<sup>3</sup> 中的向量（註：學生卷印為 &#8477;<sup>2</sup>，官方 PDF 為 &#8477;<sup>3</sup>；兩者皆為向量數 4 &gt; 維度）。">假設 <i>v</i><sub>1</sub>, <i>v</i><sub>2</sub>, <i>v</i><sub>3</sub>, <i>v</i><sub>4</sub> 是 &#8477;<sup>3</sup> 中的向量（註：學生卷印為 &#8477;<sup>2</sup>，官方 PDF 為 &#8477;<sup>3</sup>；兩者皆為向量數 4 &gt; 維度）。</span>
+    <ul style="list-style-type: lower-alpha;">
+      <li class="t"
+          data-en="These four vectors are dependent because ____."
+          data-zh="這四個向量線性相關，因為 ____。">這四個向量線性相關，因為 ____。</li>
+      <li class="t"
+          data-en="The two vectors <i>v</i><sub>1</sub> and <i>v</i><sub>2</sub> will be dependent if ____."
+          data-zh="兩個向量 <i>v</i><sub>1</sub> 和 <i>v</i><sub>2</sub> 線性相關，若 ____。">兩個向量 <i>v</i><sub>1</sub> 和 <i>v</i><sub>2</sub> 線性相關，若 ____。</li>
+      <li class="t"
+          data-en="The vectors <i>v</i><sub>1</sub> and (0, 0, 0) are dependent because ____."
+          data-zh="向量 <i>v</i><sub>1</sub> 和 (0, 0, 0) 線性相關，因為 ____。">向量 <i>v</i><sub>1</sub> 和 (0, 0, 0) 線性相關，因為 ____。</li>
+    </ul>
+  </div>
+  <div class="ans-box">
+    <div class="ans-label t" data-en="Official Teacher Ans:" data-zh="老師官方簡答：">老師官方簡答：</div>
+    <ul style="list-style-type: lower-alpha;">
+      <li class="t"
+          data-en="(a) The four vectors in &#8477;<sup>3</sup> are the columns of a 3 by 4 matrix A. There is a nonzero solution to <i>Ax</i> = 0 because there is at least one free variable."
+          data-zh="(a) &#8477;<sup>3</sup> 中的這四個向量是一個 3×4 矩陣 A 的行。因為至少有一個自由變數，所以 <i>Ax</i> = 0 有非零解。">(a) &#8477;<sup>3</sup> 中的這四個向量是一個 3×4 矩陣 A 的行。因為至少有一個自由變數，所以 <i>Ax</i> = 0 有非零解。</li>
+      <li class="t"
+          data-en="(b) Two vectors are dependent if [<i>v</i><sub>1</sub> &nbsp;<i>v</i><sub>2</sub>] has rank 0 or 1. (OK to say 'they are on the same line' or 'one is a multiple of the other', but not '<i>v</i><sub>2</sub> is a multiple of <i>v</i><sub>1</sub>' since <i>v</i><sub>1</sub> might be 0.)"
+          data-zh="(b) 兩向量線性相關若矩陣 [<i>v</i><sub>1</sub> &nbsp;<i>v</i><sub>2</sub>] 的秩為 0 或 1。（寫「在同一直線上」或「其中一個是另一個的倍數」皆可，但不可只寫「<i>v</i><sub>2</sub> 是 <i>v</i><sub>1</sub> 的倍數」，因為 <i>v</i><sub>1</sub> 可能為 0。）">(b) 兩向量線性相關若矩陣 [<i>v</i><sub>1</sub> &nbsp;<i>v</i><sub>2</sub>] 的秩為 0 或 1。（寫「在同一直線上」或「其中一個是另一個的倍數」皆可，但不可只寫「<i>v</i><sub>2</sub> 是 <i>v</i><sub>1</sub> 的倍數」，因為 <i>v</i><sub>1</sub> 可能為 0。）</li>
+      <li class="t"
+          data-en="(c) A nontrivial combination of <i>v</i><sub>1</sub> and <b>0</b> gives <b>0</b>: 0&middot;<i>v</i><sub>1</sub> + 3(0, 0, 0) = (0, 0, 0)."
+          data-zh="(c) <i>v</i><sub>1</sub> 與零向量的非平凡線性組合可得零向量：0&middot;<i>v</i><sub>1</sub> + 3(0, 0, 0) = (0, 0, 0)。">(c) <i>v</i><sub>1</sub> 與零向量的非平凡線性組合可得零向量：0&middot;<i>v</i><sub>1</sub> + 3(0, 0, 0) = (0, 0, 0)。</li>
+    </ul>
+  </div>
+  <div class="detail-box">
+    <div class="detail-label t" data-en="Detailed Solution:" data-zh="詳細解析：">詳細解析：</div>
+    <ul style="list-style-type: lower-alpha;">
+      <li class="t"
+          data-en="(a) Matrix A is 3×4 (or 2×4 in &#8477;<sup>2</sup>), so n = 4 &gt; m &le; 3. Rank r &le; 3 &lt; 4, hence n &minus; r &ge; 1 free variable exists &rArr; columns are linearly dependent."
+          data-zh="(a) 矩陣 A 為 3×4（若在 &#8477;<sup>2</sup> 則為 2×4），n = 4 &gt; m &le; 3。秩 r &le; 3 &lt; 4，故 n &minus; r &ge; 1，至少有一個自由變數 &rArr; 行向量線性相關。">(a) 矩陣 A 為 3×4（若在 &#8477;<sup>2</sup> 則為 2×4），n = 4 &gt; m &le; 3。秩 r &le; 3 &lt; 4，故 n &minus; r &ge; 1，至少有一個自由變數 &rArr; 行向量線性相關。</li>
+      <li class="t"
+          data-en="(b) Linear dependence of two vectors means <i>c</i><sub>1</sub><i>v</i><sub>1</sub> + <i>c</i><sub>2</sub><i>v</i><sub>2</sub> = 0 with not both <i>c</i><sub>1</sub>, <i>c</i><sub>2</sub> zero &hArr; rank([<i>v</i><sub>1</sub> &nbsp;<i>v</i><sub>2</sub>]) &le; 1 &hArr; collinear / one is a scalar multiple of the other (including zero vector case)."
+          data-zh="(b) 兩向量線性相關表示存在不全為零的 <i>c</i><sub>1</sub>, <i>c</i><sub>2</sub> 使 <i>c</i><sub>1</sub><i>v</i><sub>1</sub> + <i>c</i><sub>2</sub><i>v</i><sub>2</sub> = 0 &hArr; rank([<i>v</i><sub>1</sub> &nbsp;<i>v</i><sub>2</sub>]) &le; 1 &hArr; 共線 / 其中一個是另一個的純量倍數（含零向量情形）。">(b) 兩向量線性相關表示存在不全為零的 <i>c</i><sub>1</sub>, <i>c</i><sub>2</sub> 使 <i>c</i><sub>1</sub><i>v</i><sub>1</sub> + <i>c</i><sub>2</sub><i>v</i><sub>2</sub> = 0 &hArr; rank([<i>v</i><sub>1</sub> &nbsp;<i>v</i><sub>2</sub>]) &le; 1 &hArr; 共線 / 其中一個是另一個的純量倍數（含零向量情形）。</li>
+      <li class="t"
+          data-en="(c) Any set containing the zero vector is dependent because we can put a nonzero coefficient on 0: 0&middot;<i>v</i><sub>1</sub> + 1&middot;<b>0</b> = <b>0</b>."
+          data-zh="(c) 任何包含零向量的集合必定線性相關，因為可對 0 給非零係數：0&middot;<i>v</i><sub>1</sub> + 1&middot;<b>0</b> = <b>0</b>。">(c) 任何包含零向量的集合必定線性相關，因為可對 0 給非零係數：0&middot;<i>v</i><sub>1</sub> + 1&middot;<b>0</b> = <b>0</b>。</li>
+    </ul>
+  </div>
+  <div class="grade-box">
+    <span class="grade-label t" data-en="Grading Rubric (6 pts):" data-zh="批改標準 (6分)：">批改標準 (6分)：</span>
+    <span class="t" data-en="2 pts per subproblem (a), (b), (c)." data-zh="每小題各 2 分。">每小題各 2 分。</span>
+  </div>
+</div>
+
+<!-- Problem 12 -->
+<div class="question-block">
+  <div class="q-title t" data-en="12. (8%) Problem 3.4 Q15" data-zh="12. (8%) 原題 3.4 Q15">12. (8%) 原題 3.4 Q15</div>
+  <div class="q-text">
+    <span class="t"
+          data-en="If <i>v</i><sub>1</sub>, ..., <i>v<sub>n</sub></i> are linearly independent, the space they span has dimension <span class='underline-blank'>n</span>. These vectors are a <span class='underline-blank'>basis</span> for that space. If the vectors are the columns of an <i>m</i> by <i>n</i> matrix, then <i>m</i> is <span class='underline-blank'>&ge; (not less)</span> than <i>n</i>. If <i>m</i> = <i>n</i>, that matrix is <span class='underline-blank'>invertible / full rank</span>."
+          data-zh="如果 <i>v</i><sub>1</sub>, ..., <i>v<sub>n</sub></i> 線性無關，它們張成的空間維度為 <span class='underline-blank'>n</span>。這些向量是該空間的一組 <span class='underline-blank'>基底 (basis)</span>。如果這些向量是一個 <i>m</i>×<i>n</i> 矩陣的行，則 <i>m</i> <span class='underline-blank'>大於或等於 (&ge;, 不小於)</span> <i>n</i>。如果 <i>m</i> = <i>n</i>，則該矩陣<span class='underline-blank'>可逆 / 滿秩 (invertible)</span>。">如果 <i>v</i><sub>1</sub>, ..., <i>v<sub>n</sub></i> 線性無關，它們張成的空間維度為 <span class="underline-blank">n</span>。這些向量是該空間的一組 <span class="underline-blank">基底 (basis)</span>。如果這些向量是一個 <i>m</i>×<i>n</i> 矩陣的行，則 <i>m</i> <span class="underline-blank">大於或等於 (&ge;, 不小於)</span> <i>n</i>。如果 <i>m</i> = <i>n</i>，則該矩陣<span class="underline-blank">可逆 / 滿秩 (invertible)</span>。</span>
+  </div>
+  <div class="ans-box">
+    <div class="ans-label t" data-en="Official Teacher Ans:" data-zh="老師官方簡答：">老師官方簡答：</div>
+    <span class="t"
+          data-en="The <i>n</i> independent vectors span a space of dimension <strong>n</strong>. They are a <strong>basis</strong> for that space. If they are the columns of A then <i>m</i> is <strong>not less than <i>n</i> (<i>m</i> &ge; <i>n</i>)</strong>. <strong>Invertible</strong> if <i>m</i> = <i>n</i>."
+          data-zh="<i>n</i> 個線性無關向量張成的空間維度為 <strong>n</strong>。它們是該空間的一組<strong>基底 (basis)</strong>。若它們是 A 的行，則 <i>m</i> <strong>不小於 <i>n</i> (<i>m</i> &ge; <i>n</i>)</strong>。若 <i>m</i> = <i>n</i>，則矩陣<strong>可逆 (invertible)</strong>。"><i>n</i> 個線性無關向量張成的空間維度為 <strong>n</strong>。它們是該空間的一組<strong>基底 (basis)</strong>。若它們是 A 的行，則 <i>m</i> <strong>不小於 <i>n</i> (<i>m</i> &ge; <i>n</i>)</strong>。若 <i>m</i> = <i>n</i>，則矩陣<strong>可逆 (invertible)</strong>。</span>
+  </div>
+  <div class="detail-box">
+    <div class="detail-label t" data-en="Detailed Solution:" data-zh="詳細解析：">詳細解析：</div>
+    <ul>
+      <li class="t"
+          data-en="1. By definition, the dimension of span{<i>v</i><sub>1</sub>, ..., <i>v<sub>n</sub></i>} when the vectors are independent is <strong>n</strong>."
+          data-zh="1. 依定義，當向量線性無關時，span{<i>v</i><sub>1</sub>, ..., <i>v<sub>n</sub></i>} 的維度為 <strong>n</strong>。">1. 依定義，當向量線性無關時，span{<i>v</i><sub>1</sub>, ..., <i>v<sub>n</sub></i>} 的維度為 <strong>n</strong>。</li>
+      <li class="t"
+          data-en="2. A set that is both linearly independent and spans the space is a <strong>basis</strong>."
+          data-zh="2. 同時線性無關且張成該空間的向量組即為該空間的一組<strong>基底 (basis)</strong>。">2. 同時線性無關且張成該空間的向量組即為該空間的一組<strong>基底 (basis)</strong>。</li>
+      <li class="t"
+          data-en="3. An m×n matrix can have at most m pivots. Having n linearly independent columns requires rank r = n &le; m, so m &ge; n (m is greater than or equal to n; must NOT write only '&gt;' or '=' because rubric deducts 1 pt)."
+          data-zh="3. m×n 矩陣最多有 m 個主元。要有 n 個線性無關的行，必須秩 r = n &le; m，故 m &ge; n（大於或等於 n；不可只寫 '&gt;' 或 '='，否則扣 1 分）。">3. m×n 矩陣最多有 m 個主元。要有 n 個線性無關的行，必須秩 r = n &le; m，故 m &ge; n（大於或等於 n；不可只寫 '&gt;' 或 '='，否則扣 1 分）。</li>
+      <li class="t"
+          data-en="4. When m = n and rank = n, all columns/rows have pivots, so the square matrix is <strong>invertible</strong> (full rank)."
+          data-zh="4. 當 m = n 且秩 = n 時，所有行/列皆有主元，因此方陣<strong>可逆 (invertible / full rank)</strong>。">4. 當 m = n 且秩 = n 時，所有行/列皆有主元，因此方陣<strong>可逆 (invertible / full rank)</strong>。</li>
+    </ul>
+  </div>
+  <div class="grade-box">
+    <span class="grade-label t" data-en="Grading Rubric (8 pts):" data-zh="批改標準 (8分)：">批改標準 (8分)：</span>
+    <span class="t" data-en="2 pts per blank (4 blanks) | Third blank: writing only '&gt;' or '=' deducts 1 pt." data-zh="每空格 2 分（共 4 空格）｜ 第三空格只寫 &gt; 或 = 扣 1 分。">每空格 2 分（共 4 空格）｜ 第三空格只寫 &gt; 或 = 扣 1 分。</span>
+  </div>
+</div>
+
+<!-- Problem 13 -->
+<div class="question-block">
+  <div class="q-title t" data-en="13. (6%) Problem 3.4 Q18" data-zh="13. (6%) 原題 3.4 Q18">13. (6%) 原題 3.4 Q18</div>
+  <div class="q-text">
+    <span class="t"
+          data-en="Suppose <i>v</i><sub>1</sub>, <i>v</i><sub>2</sub>, ..., <i>v</i><sub>6</sub> are six vectors in &#8477;<sup>4</sup>."
+          data-zh="假設 <i>v</i><sub>1</sub>, <i>v</i><sub>2</sub>, ..., <i>v</i><sub>6</sub> 是 &#8477;<sup>4</sup> 中的六個向量。">假設 <i>v</i><sub>1</sub>, <i>v</i><sub>2</sub>, ..., <i>v</i><sub>6</sub> 是 &#8477;<sup>4</sup> 中的六個向量。</span>
+    <ul style="list-style-type: lower-alpha;">
+      <li class="t"
+          data-en="(a) Those vectors (do) (do not) <strong>(might / might not)</strong> span &#8477;<sup>4</sup>."
+          data-zh="(a) 這些向量（一定）(一定不) <strong>（可能 / 可能不）</strong>張成 &#8477;<sup>4</sup>。">(a) 這些向量（一定）(一定不) <strong>（可能 / 可能不）</strong>張成 &#8477;<sup>4</sup>。</li>
+      <li class="t"
+          data-en="(b) Those vectors (are) <strong>(are not)</strong> (might be) linearly independent."
+          data-zh="(b) 這些向量（是）<strong>（不是）</strong>（可能是）線性無關的。">(b) 這些向量（是）<strong>（不是）</strong>（可能是）線性無關的。</li>
+      <li class="t"
+          data-en="(c) Any four of those vectors (are) (are not) <strong>(might be)</strong> a basis for &#8477;<sup>4</sup>."
+          data-zh="(c) 其中任意四個向量（是）(不是) <strong>（可能是）</strong> &#8477;<sup>4</sup> 的一組基底。">(c) 其中任意四個向量（是）(不是) <strong>（可能是）</strong> &#8477;<sup>4</sup> 的一組基底。</li>
+    </ul>
+  </div>
+  <div class="ans-box">
+    <div class="ans-label t" data-en="Official Teacher Ans (PDF):" data-zh="老師官方簡答 (PDF)：">老師官方簡答 (PDF)：</div>
+    <ul style="list-style-type: lower-alpha;">
+      <li class="t"
+          data-en="(a) The 6 vectors <strong>might</strong> span &#8477;<sup>4</sup> (or might not; PDF notes 'might not span')."
+          data-zh="(a) 這 6 個向量<strong>可能</strong>張成 &#8477;<sup>4</sup>（也可能不張成；PDF 簡答寫 might not span，依選項勾選可能/可能不）。">(a) 這 6 個向量<strong>可能</strong>張成 &#8477;<sup>4</sup>（也可能不張成；PDF 簡答寫 might not span，依選項勾選可能/可能不）。</li>
+      <li class="t"
+          data-en="(b) The 6 vectors <strong>are not</strong> independent."
+          data-zh="(b) 這 6 個向量<strong>不是</strong>線性無關的。">(b) 這 6 個向量<strong>不是</strong>線性無關的。</li>
+      <li class="t"
+          data-en="(c) Any four <strong>might be</strong> a basis."
+          data-zh="(c) 其中任意四個<strong>可能是</strong>一組基底。">(c) 其中任意四個<strong>可能是</strong>一組基底。</li>
+    </ul>
+  </div>
+  <div class="detail-box">
+    <div class="detail-label t" data-en="Detailed Solution:" data-zh="詳細解析：">詳細解析：</div>
+    <ul style="list-style-type: lower-alpha;">
+      <li class="t"
+          data-en="(a) Since 6 &ge; 4, it is possible for 4 of them to be linearly independent and span &#8477;<sup>4</sup>, and also possible for all 6 to lie in a subspace of dimension &le; 3. So they <strong>might</strong> (or might not) span."
+          data-zh="(a) 因為 6 &ge; 4，有可能其中 4 個線性無關而張成 &#8477;<sup>4</sup>；但也可能 6 個全落在維度 &le; 3 的子空間內。因此它們<strong>可能（也可能不）</strong>張成。">(a) 因為 6 &ge; 4，有可能其中 4 個線性無關而張成 &#8477;<sup>4</sup>；但也可能 6 個全落在維度 &le; 3 的子空間內。因此它們<strong>可能（也可能不）</strong>張成。</li>
+      <li class="t"
+          data-en="(b) In &#8477;<sup>4</sup>, any set of more than 4 vectors (here 6 &gt; 4) must be linearly dependent. Thus they <strong>are not</strong> linearly independent."
+          data-zh="(b) 在 &#8477;<sup>4</sup> 中，任何超過 4 個向量的集合（此處 6 &gt; 4）必定線性相關。因此它們<strong>不是</strong>線性無關。">(b) 在 &#8477;<sup>4</sup> 中，任何超過 4 個向量的集合（此處 6 &gt; 4）必定線性相關。因此它們<strong>不是</strong>線性無關。</li>
+      <li class="t"
+          data-en="(c) Four vectors in &#8477;<sup>4</sup> form a basis iff they are linearly independent. Depending on which 4 are chosen, they <strong>might be</strong> a basis (not necessarily)."
+          data-zh="(c) &#8477;<sup>4</sup> 中的四個向量構成一組基底若且唯若它們線性無關。取決於選哪四個，它們<strong>可能</strong>是一組基底（並非必然）。">(c) &#8477;<sup>4</sup> 中的四個向量構成一組基底若且唯若它們線性無關。取決於選哪四個，它們<strong>可能</strong>是一組基底（並非必然）。</li>
+    </ul>
+  </div>
+  <div class="grade-box">
+    <span class="grade-label t" data-en="Grading Rubric (6 pts):" data-zh="批改標準 (6分)：">批改標準 (6分)：</span>
+    <span class="t" data-en="2 pts per subproblem (a), (b), (c)." data-zh="每小題 2 分。">每小題 2 分。</span>
+  </div>
+</div>
+
+<!-- Problem 14 -->
+<div class="question-block">
+  <div class="q-title t" data-en="14. (10%) Problem 3.5 Q1" data-zh="14. (10%) 原題 3.5 Q1">14. (10%) 原題 3.5 Q1</div>
+  <div class="q-text">
+    <ul style="list-style-type: lower-alpha;">
+      <li class="t"
+          data-en="(a) If a 7 by 9 matrix has rank 5, what are the dimensions of the four subspaces? What is the sum of all four dimensions?"
+          data-zh="(a) 如果一個 7×9 矩陣的秩為 5，四個子空間的維度分別是多少？四個維度之和是多少？">(a) 如果一個 7×9 矩陣的秩為 5，四個子空間的維度分別是多少？四個維度之和是多少？</li>
+      <li class="t"
+          data-en="(b) If a 3 by 4 matrix has rank 3, what are its column space and left nullspace?"
+          data-zh="(b) 如果一個 3×4 矩陣的秩為 3，它的行空間 (column space) 和左零空間 (left nullspace) 分別是什麼？">(b) 如果一個 3×4 矩陣的秩為 3，它的行空間 (column space) 和左零空間 (left nullspace) 分別是什麼？</li>
+    </ul>
+  </div>
+  <div class="ans-box">
+    <div class="ans-label t" data-en="Official Teacher Ans:" data-zh="老師官方簡答：">老師官方簡答：</div>
+    <ul style="list-style-type: lower-alpha;">
+      <li class="t"
+          data-en="(a) Row space and column space dimensions = 5, nullspace dimension = 4, dim(N(A<sup>T</sup>)) = 7 &minus; 5 = 2. Sum = 5 + 5 + 4 + 2 = 16 = m + n."
+          data-zh="(a) 列空間與行空間維度 = 5，零空間維度 = 4，左零空間維度 dim(N(A<sup>T</sup>)) = 7 &minus; 5 = 2。總和 = 5 + 5 + 4 + 2 = 16 = m + n。">(a) 列空間與行空間維度 = 5，零空間維度 = 4，左零空間維度 dim(N(A<sup>T</sup>)) = 7 &minus; 5 = 2。總和 = 5 + 5 + 4 + 2 = 16 = m + n。</li>
+      <li class="t"
+          data-en="(b) Column space is &#8477;<sup>3</sup>; left nullspace contains only 0 (dimension zero)."
+          data-zh="(b) 行空間 (column space) 為 &#8477;<sup>3</sup>；左零空間只包含零向量 {0}（維度為 0）。">(b) 行空間 (column space) 為 &#8477;<sup>3</sup>；左零空間只包含零向量 {0}（維度為 0）。</li>
+    </ul>
+  </div>
+  <div class="detail-box">
+    <div class="detail-label t" data-en="Detailed Solution:" data-zh="詳細解析：">詳細解析：</div>
+    <ul style="list-style-type: lower-alpha;">
+      <li>
+        <strong class="t" data-en="(a) m = 7, n = 9, r = 5 (5 pts):" data-zh="(a) m = 7, n = 9, r = 5（5分）：">(a) m = 7, n = 9, r = 5（5分）：</strong>
+        <ul>
+          <li class="t"
+              data-en="Row space C(A<sup>T</sup>): dim = r = <strong>5</strong> (in &#8477;<sup>9</sup>) — 1 pt"
+              data-zh="列空間 C(A<sup>T</sup>)：維度 = r = <strong>5</strong>（位於 &#8477;<sup>9</sup>）— 1分">列空間 C(A<sup>T</sup>)：維度 = r = <strong>5</strong>（位於 &#8477;<sup>9</sup>）— 1分</li>
+          <li class="t"
+              data-en="Column space C(A): dim = r = <strong>5</strong> (in &#8477;<sup>7</sup>) — 1 pt"
+              data-zh="行空間 C(A)：維度 = r = <strong>5</strong>（位於 &#8477;<sup>7</sup>）— 1分">行空間 C(A)：維度 = r = <strong>5</strong>（位於 &#8477;<sup>7</sup>）— 1分</li>
+          <li class="t"
+              data-en="Nullspace N(A): dim = n &minus; r = 9 &minus; 5 = <strong>4</strong> — 1 pt"
+              data-zh="零空間 N(A)：維度 = n &minus; r = 9 &minus; 5 = <strong>4</strong> — 1分">零空間 N(A)：維度 = n &minus; r = 9 &minus; 5 = <strong>4</strong> — 1分</li>
+          <li class="t"
+              data-en="Left nullspace N(A<sup>T</sup>): dim = m &minus; r = 7 &minus; 5 = <strong>2</strong> — 1 pt"
+              data-zh="左零空間 N(A<sup>T</sup>)：維度 = m &minus; r = 7 &minus; 5 = <strong>2</strong> — 1分">左零空間 N(A<sup>T</sup>)：維度 = m &minus; r = 7 &minus; 5 = <strong>2</strong> — 1分</li>
+          <li class="t"
+              data-en="Sum = 5 + 5 + 4 + 2 = <strong>16</strong> (= m + n = 7 + 9) — 1 pt"
+              data-zh="維度總和 = 5 + 5 + 4 + 2 = <strong>16</strong>（= m + n = 7 + 9）— 1分">維度總和 = 5 + 5 + 4 + 2 = <strong>16</strong>（= m + n = 7 + 9）— 1分</li>
+        </ul>
+      </li>
+      <li>
+        <strong class="t" data-en="(b) m = 3, n = 4, r = 3 (5 pts):" data-zh="(b) m = 3, n = 4, r = 3（5分）：">(b) m = 3, n = 4, r = 3（5分）：</strong>
+        <ul>
+          <li class="t"
+              data-en="Column space C(A): since r = 3 and m = 3, its dimension is 3 inside &#8477;<sup>3</sup>, so C(A) = <strong>&#8477;<sup>3</sup></strong> — 2 pts"
+              data-zh="行空間 C(A)：因 r = 3 且 m = 3，維度為 3 位於 &#8477;<sup>3</sup> 中，故 C(A) = <strong>整個 &#8477;<sup>3</sup></strong> — 2分">行空間 C(A)：因 r = 3 且 m = 3，維度為 3 位於 &#8477;<sup>3</sup> 中，故 C(A) = <strong>整個 &#8477;<sup>3</sup></strong> — 2分</li>
+          <li class="t"
+              data-en="Left nullspace N(A<sup>T</sup>): dimension m &minus; r = 3 &minus; 3 = 0, so it contains only the <strong>zero vector {0}</strong> — 3 pts"
+              data-zh="左零空間 N(A<sup>T</sup>)：維度 m &minus; r = 3 &minus; 3 = 0，故只包含<strong>零向量 {0}</strong> — 3分">左零空間 N(A<sup>T</sup>)：維度 m &minus; r = 3 &minus; 3 = 0，故只包含<strong>零向量 {0}</strong> — 3分</li>
+        </ul>
+      </li>
+    </ul>
+  </div>
+  <div class="grade-box">
+    <span class="grade-label t" data-en="Grading Rubric (10 pts):" data-zh="批改標準 (10分)：">批改標準 (10分)：</span>
+    <span class="t"
+          data-en="(a) 5 pts: 1 pt each for the four subspace dimensions + 1 pt for sum | (b) 5 pts: column space 2 pts, left nullspace 3 pts."
+          data-zh="(a) 5分：四個子空間各 1 分 + sum 1 分 ｜ (b) 5分：column space 2 分，left nullspace 3 分。">(a) 5分：四個子空間各 1 分 + sum 1 分 ｜ (b) 5分：column space 2 分，left nullspace 3 分。</span>
+  </div>
+</div>
+
+<!-- 小地球切換按鈕 -->
+<button id="globe-btn" onclick="toggleLanguage()" title="Switch Original English / 中文">
+  <span class="globe-icon">🌐</span>
+  <span id="globe-text">切換英文原文</span>
+</button>
+
+<script>
+  let currentLang = 'zh';
+
+  function toggleLanguage() {
+    currentLang = (currentLang === 'zh') ? 'en' : 'zh';
+    document.documentElement.lang = (currentLang === 'zh') ? 'zh-Hant' : 'en';
+
+    const elements = document.querySelectorAll('.t');
+    elements.forEach(el => {
+      const content = (currentLang === 'zh') ? el.dataset.zh : el.dataset.en;
+      if (content !== undefined) {
+        el.innerHTML = content;
+      }
+    });
+
+    const globeText = document.getElementById('globe-text');
+    globeText.textContent = (currentLang === 'zh') ? '切換英文原文' : '切換中文詳解';
+
+    const globeBtn = document.getElementById('globe-btn');
+    globeBtn.classList.remove('spin');
+    void globeBtn.offsetWidth;
+    globeBtn.classList.add('spin');
+  }
+</script>
+
+</body>
+</html>
