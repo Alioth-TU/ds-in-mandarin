@@ -1,0 +1,728 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Assembly Language HW4</title>
+<style>
+  * { box-sizing: border-box; font-family: 'Segoe UI', 'Noto Sans TC', system-ui, sans-serif; }
+  body {
+    background: #f4f7fb; margin: 0; padding: 2rem 1rem;
+    display: flex; flex-direction: column; align-items: center;
+  }
+  [hidden] { display: none !important; }
+  .container {
+    max-width: 1000px; width: 100%; background: #fff;
+    border-radius: 28px; box-shadow: 0 20px 40px rgba(0,20,50,0.08);
+    padding: 2rem 2rem 1.5rem;
+  }
+  h1 {
+    font-size: 1.9rem; font-weight: 600; margin: 0 0 0.25rem;
+    color: #0b2b4a; letter-spacing: -0.5px; display: flex;
+    align-items: center; gap: 8px;
+  }
+  .subhead {
+    color: #4a5f73; font-size: 0.98rem; margin-bottom: 2rem;
+    background: #f0f7ff; border-left: 4px solid #3b82f6;
+    border-radius: 0 10px 10px 0; padding: 0.7rem 1rem;
+    line-height: 1.6;
+  }
+  .exam-header {
+    background: #f9fcff; border: 1px solid #e2eaf2;
+    border-radius: 12px; padding: 0.8rem 1rem; margin-bottom: 1.2rem;
+    color: #1f3a57; font-size: 0.95rem; line-height: 1.7;
+  }
+  .exam-status {
+    background: #e4f5ea; color: #1e7a4b; border-radius: 12px;
+    padding: 0.7rem 1rem; margin-bottom: 1.2rem; font-weight: 500;
+    border-left: 4px solid #34a853;
+  }
+  .part-section { margin-bottom: 0.5rem; }
+  .part-section h2 {
+    font-size: 1.3rem; color: #0b2b4a; margin: 2rem 0 1rem;
+    padding: 0.3rem 0 0.3rem 0.7rem;
+    border-bottom: 2px solid #dbeafe;
+    border-left: 4px solid #3b82f6;
+  }
+  .question-card {
+    background: #fff; border: 1px solid #e2eaf2; border-radius: 18px;
+    padding: 1.4rem 1.6rem 1.2rem; margin-bottom: 1.2rem;
+    transition: box-shadow 0.15s, border-color 0.2s;
+  }
+  .question-card:hover {
+    border-color: #b9d4f0; box-shadow: 0 4px 14px rgba(59,130,246,0.06);
+  }
+  .q-title {
+    font-weight: 600; font-size: 1.05rem; color: #0e2e4a;
+    margin-bottom: 0.8rem; display: flex; gap: 8px;
+    align-items: flex-start; line-height: 1.5;
+  }
+  .q-title .num {
+    background: #dbeafe; color: #1e4a8c; border-radius: 40px;
+    padding: 0.05rem 0.8rem; font-size: 0.9rem; font-weight: 600;
+    display: inline-flex; align-items: center; justify-content: center;
+    white-space: nowrap; height: 26px; flex-shrink: 0;
+  }
+  .question-text { flex: 1; }
+  .score-tag {
+    color: #6b7e92; font-size: 0.85rem; font-weight: 500;
+    margin-left: 0.35rem; white-space: nowrap;
+  }
+  .prompt {
+    margin-top: 0.5rem; color: #1f3a57; font-size: 0.97rem;
+    line-height: 1.6;
+  }
+  .prompt p { margin: 0.4rem 0; }
+  .prompt ul { margin: 0.4rem 0 0.4rem 1.2rem; padding: 0; }
+  .prompt li { margin: 0.2rem 0; }
+  code {
+    background: #eef5ff; border-radius: 4px; padding: 0.1rem 0.3rem;
+    font-family: 'Consolas', 'Courier New', monospace; font-size: 0.92em;
+  }
+  .input-area { margin-top: 0.8rem; }
+  .options { display: flex; flex-direction: column; gap: 0.5rem; }
+  .tf-options { flex-direction: row; gap: 0.8rem; }
+  .tf-options .option-item { flex: 1; }
+  .option-item {
+    display: flex; align-items: flex-start; gap: 10px;
+    background: #f9fcff; border-radius: 12px; padding: 0.6rem 0.9rem;
+    border: 1px solid transparent; cursor: pointer;
+    transition: background 0.15s, border-color 0.1s;
+  }
+  .option-item:hover { background: #edf5fe; border-color: #c5ddf8; }
+  .option-item input[type="radio"] {
+    margin-top: 3px; width: 18px; height: 18px;
+    accent-color: #2563eb; cursor: pointer; flex-shrink: 0;
+  }
+  .option-text {
+    font-size: 0.97rem; color: #1f3a57; line-height: 1.5;
+    word-break: break-word; flex: 1;
+  }
+  .option-text strong { color: #0b2b4a; font-weight: 600; }
+  .essay-input {
+    width: 100%; background: #fff; border: 1px solid #e2eaf2;
+    border-radius: 12px; padding: 0.9rem 1rem;
+    font-size: 0.97rem; line-height: 1.6;
+    color: #1f3a57; resize: vertical; min-height: 140px;
+  }
+  .essay-input:focus {
+    outline: none; border-color: #8bb2dd;
+    box-shadow: 0 0 0 3px rgba(59,130,246,0.12);
+  }
+  .essay-input.code-input {
+    font-family: 'Consolas', 'Courier New', monospace;
+    font-size: 0.9rem;
+  }
+  .answer-area { margin-top: 0.8rem; }
+  .answer-label {
+    font-weight: 600; color: #0b2b4a; font-size: 0.95rem;
+    display: block; margin-bottom: 0.3rem;
+  }
+  .answer-display {
+    background: #f9fcff; border: 1px solid #e2eaf2;
+    border-radius: 12px; padding: 0.9rem 1rem;
+    white-space: pre-wrap; color: #1f3a57;
+    font-size: 0.97rem; line-height: 1.6;
+    word-break: break-word;
+  }
+  .actions {
+    display: flex; gap: 1rem; align-items: center;
+    justify-content: flex-end; margin-top: 1.5rem;
+    flex-wrap: wrap;
+  }
+  button {
+    background: #fff; border: 1.5px solid #b9cee8;
+    padding: 0.7rem 1.8rem; border-radius: 40px;
+    font-size: 1rem; font-weight: 500; color: #1d4b7c;
+    cursor: pointer; display: inline-flex; align-items: center;
+    gap: 6px; white-space: nowrap;
+    transition: background 0.15s, border-color 0.15s;
+  }
+  button:hover { background: #eaf2fd; border-color: #8bb2dd; }
+  button.primary {
+    background: #1e4b8c; border-color: #1e4b8c; color: #fff;
+    box-shadow: 0 6px 14px rgba(30,75,140,0.2);
+  }
+  button.primary:hover { background: #123a6b; border-color: #123a6b; }
+  button:disabled {
+    opacity: 0.55; cursor: not-allowed;
+    box-shadow: none;
+  }
+  .copy-status {
+    font-size: 0.9rem; color: #1e7a4b; background: #e4f5ea;
+    padding: 0.4rem 1rem; border-radius: 40px;
+    opacity: 0; transition: opacity 0.25s; font-weight: 500;
+  }
+  .copy-status.show { opacity: 1; }
+  .footer-note {
+    font-size: 0.82rem; color: #6b7e92;
+    text-align: right; margin-top: 1rem;
+  }
+  @media (max-width: 550px) {
+    .container { padding: 1.5rem 1rem; }
+    .q-title { flex-direction: column; gap: 4px; }
+    .actions { flex-direction: column; align-items: stretch; }
+    button { flex: 1; justify-content: center; }
+    .tf-options { flex-direction: column; }
+  }
+</style>
+</head>
+<body>
+<div class="container">
+  <h1>📋 Assembly Language HW4</h1>
+  <div class="subhead">
+    配分：Part I 20% + Part II 40% + Part III 25% + Part IV 15% = 100 分。<br>
+    原 PDF 未標示 Part III 與 Part IV 配分，以下為重新配分：Part III 第 1 題 9 分、第 2 題 8 分、第 3 題 8 分（共 25 分）；Part IV 第 1 題 8 分、第 2 題 7 分（共 15 分）。<br>
+    交卷後僅呈現作答內容，不自動批改。
+  </div>
+
+  <div class="exam-header">
+    Class: ____ &nbsp;&nbsp; SID: ____ &nbsp;&nbsp; Name: ____
+  </div>
+
+  <div id="exam-status" class="exam-status" hidden></div>
+
+  <!-- Part I -->
+  <section class="part-section">
+    <h2>Part I. True / False (20%)</h2>
+
+    <div class="question-card" data-q="1" data-score="2" data-type="truefalse">
+      <div class="q-title"><span class="num">1</span><span class="question-text">The Win32 API provides predefined functions, constants, and data types that allow applications to communicate with the Windows operating system.<span class="score-tag">（2 分）</span></span></div>
+      <div class="input-area">
+        <div class="options tf-options">
+          <label class="option-item"><input type="radio" name="p1q1" value="T"><span class="option-text"><strong>T.</strong> True</span></label>
+          <label class="option-item"><input type="radio" name="p1q1" value="F"><span class="option-text"><strong>F.</strong> False</span></label>
+        </div>
+      </div>
+      <div class="answer-area" hidden><span class="answer-label">你的答案：</span><div class="answer-display"></div></div>
+    </div>
+
+    <div class="question-card" data-q="2" data-score="2" data-type="truefalse">
+      <div class="q-title"><span class="num">2</span><span class="question-text">The CreateFile function can be used to create a new file or open an existing file.<span class="score-tag">（2 分）</span></span></div>
+      <div class="input-area">
+        <div class="options tf-options">
+          <label class="option-item"><input type="radio" name="p1q2" value="T"><span class="option-text"><strong>T.</strong> True</span></label>
+          <label class="option-item"><input type="radio" name="p1q2" value="F"><span class="option-text"><strong>F.</strong> False</span></label>
+        </div>
+      </div>
+      <div class="answer-area" hidden><span class="answer-label">你的答案：</span><div class="answer-display"></div></div>
+    </div>
+
+    <div class="question-card" data-q="3" data-score="2" data-type="truefalse">
+      <div class="q-title"><span class="num">3</span><span class="question-text">The SetFilePointer function changes the current read/write position within an opened file.<span class="score-tag">（2 分）</span></span></div>
+      <div class="input-area">
+        <div class="options tf-options">
+          <label class="option-item"><input type="radio" name="p1q3" value="T"><span class="option-text"><strong>T.</strong> True</span></label>
+          <label class="option-item"><input type="radio" name="p1q3" value="F"><span class="option-text"><strong>F.</strong> False</span></label>
+        </div>
+      </div>
+      <div class="answer-area" hidden><span class="answer-label">你的答案：</span><div class="answer-display"></div></div>
+    </div>
+
+    <div class="question-card" data-q="4" data-score="2" data-type="truefalse">
+      <div class="q-title"><span class="num">4</span><span class="question-text">IEEE 754 is the floating-point representation standard used by the x86 floating-point unit (FPU).<span class="score-tag">（2 分）</span></span></div>
+      <div class="input-area">
+        <div class="options tf-options">
+          <label class="option-item"><input type="radio" name="p1q4" value="T"><span class="option-text"><strong>T.</strong> True</span></label>
+          <label class="option-item"><input type="radio" name="p1q4" value="F"><span class="option-text"><strong>F.</strong> False</span></label>
+        </div>
+      </div>
+      <div class="answer-area" hidden><span class="answer-label">你的答案：</span><div class="answer-display"></div></div>
+    </div>
+
+    <div class="question-card" data-q="5" data-score="2" data-type="truefalse">
+      <div class="q-title"><span class="num">5</span><span class="question-text">The FSTP instruction stores the value in ST(0) and then removes it from the floating-point register stack.<span class="score-tag">（2 分）</span></span></div>
+      <div class="input-area">
+        <div class="options tf-options">
+          <label class="option-item"><input type="radio" name="p1q5" value="T"><span class="option-text"><strong>T.</strong> True</span></label>
+          <label class="option-item"><input type="radio" name="p1q5" value="F"><span class="option-text"><strong>F.</strong> False</span></label>
+        </div>
+      </div>
+      <div class="answer-area" hidden><span class="answer-label">你的答案：</span><div class="answer-display"></div></div>
+    </div>
+
+    <div class="question-card" data-q="6" data-score="2" data-type="truefalse">
+      <div class="q-title"><span class="num">6</span><span class="question-text">The ModR/M byte is used to specify addressing modes and operands in many x86 machine instructions.<span class="score-tag">（2 分）</span></span></div>
+      <div class="input-area">
+        <div class="options tf-options">
+          <label class="option-item"><input type="radio" name="p1q6" value="T"><span class="option-text"><strong>T.</strong> True</span></label>
+          <label class="option-item"><input type="radio" name="p1q6" value="F"><span class="option-text"><strong>F.</strong> False</span></label>
+        </div>
+      </div>
+      <div class="answer-area" hidden><span class="answer-label">你的答案：</span><div class="answer-display"></div></div>
+    </div>
+
+    <div class="question-card" data-q="7" data-score="2" data-type="truefalse">
+      <div class="q-title"><span class="num">7</span><span class="question-text">Quiet NaN (QNaN) is one type of special floating-point value defined by the IEEE 754 standard.<span class="score-tag">（2 分）</span></span></div>
+      <div class="input-area">
+        <div class="options tf-options">
+          <label class="option-item"><input type="radio" name="p1q7" value="T"><span class="option-text"><strong>T.</strong> True</span></label>
+          <label class="option-item"><input type="radio" name="p1q7" value="F"><span class="option-text"><strong>F.</strong> False</span></label>
+        </div>
+      </div>
+      <div class="answer-area" hidden><span class="answer-label">你的答案：</span><div class="answer-display"></div></div>
+    </div>
+
+    <div class="question-card" data-q="8" data-score="2" data-type="truefalse">
+      <div class="q-title"><span class="num">8</span><span class="question-text">The extern "C" declaration prevents C++ compilers from applying name decoration (name mangling) to external function names.<span class="score-tag">（2 分）</span></span></div>
+      <div class="input-area">
+        <div class="options tf-options">
+          <label class="option-item"><input type="radio" name="p1q8" value="T"><span class="option-text"><strong>T.</strong> True</span></label>
+          <label class="option-item"><input type="radio" name="p1q8" value="F"><span class="option-text"><strong>F.</strong> False</span></label>
+        </div>
+      </div>
+      <div class="answer-area" hidden><span class="answer-label">你的答案：</span><div class="answer-display"></div></div>
+    </div>
+
+    <div class="question-card" data-q="9" data-score="2" data-type="truefalse">
+      <div class="q-title"><span class="num">9</span><span class="question-text">In the C calling convention, function arguments are pushed onto the runtime stack from right to left.<span class="score-tag">（2 分）</span></span></div>
+      <div class="input-area">
+        <div class="options tf-options">
+          <label class="option-item"><input type="radio" name="p1q9" value="T"><span class="option-text"><strong>T.</strong> True</span></label>
+          <label class="option-item"><input type="radio" name="p1q9" value="F"><span class="option-text"><strong>F.</strong> False</span></label>
+        </div>
+      </div>
+      <div class="answer-area" hidden><span class="answer-label">你的答案：</span><div class="answer-display"></div></div>
+    </div>
+
+    <div class="question-card" data-q="10" data-score="2" data-type="truefalse">
+      <div class="q-title"><span class="num">10</span><span class="question-text">Inline assembly code in Visual C++ may assume that general-purpose registers already contain valid values before execution.<span class="score-tag">（2 分）</span></span></div>
+      <div class="input-area">
+        <div class="options tf-options">
+          <label class="option-item"><input type="radio" name="p1q10" value="T"><span class="option-text"><strong>T.</strong> True</span></label>
+          <label class="option-item"><input type="radio" name="p1q10" value="F"><span class="option-text"><strong>F.</strong> False</span></label>
+        </div>
+      </div>
+      <div class="answer-area" hidden><span class="answer-label">你的答案：</span><div class="answer-display"></div></div>
+    </div>
+  </section>
+
+  <!-- Part II -->
+  <section class="part-section">
+    <h2>Part II. Single Choice (40%)</h2>
+
+    <div class="question-card" data-q="1" data-score="4" data-type="single">
+      <div class="q-title"><span class="num">1</span><span class="question-text">Which Win32 API function is used to create a new file or open an existing file?<span class="score-tag">（4 分）</span></span></div>
+      <div class="input-area">
+        <div class="options">
+          <label class="option-item"><input type="radio" name="p2q1" value="A"><span class="option-text"><strong>A.</strong> OpenFile</span></label>
+          <label class="option-item"><input type="radio" name="p2q1" value="B"><span class="option-text"><strong>B.</strong> CreateFile</span></label>
+          <label class="option-item"><input type="radio" name="p2q1" value="C"><span class="option-text"><strong>C.</strong> ReadFile</span></label>
+          <label class="option-item"><input type="radio" name="p2q1" value="D"><span class="option-text"><strong>D.</strong> WriteFile</span></label>
+        </div>
+      </div>
+      <div class="answer-area" hidden><span class="answer-label">你的答案：</span><div class="answer-display"></div></div>
+    </div>
+
+    <div class="question-card" data-q="2" data-score="4" data-type="single">
+      <div class="q-title"><span class="num">2</span><span class="question-text">Which Win32 API function changes the current position within an opened file?<span class="score-tag">（4 分）</span></span></div>
+      <div class="input-area">
+        <div class="options">
+          <label class="option-item"><input type="radio" name="p2q2" value="A"><span class="option-text"><strong>A.</strong> SetConsoleMode</span></label>
+          <label class="option-item"><input type="radio" name="p2q2" value="B"><span class="option-text"><strong>B.</strong> SetFilePointer</span></label>
+          <label class="option-item"><input type="radio" name="p2q2" value="C"><span class="option-text"><strong>C.</strong> GetFileType</span></label>
+          <label class="option-item"><input type="radio" name="p2q2" value="D"><span class="option-text"><strong>D.</strong> CloseHandle</span></label>
+        </div>
+      </div>
+      <div class="answer-area" hidden><span class="answer-label">你的答案：</span><div class="answer-display"></div></div>
+    </div>
+
+    <div class="question-card" data-q="3" data-score="4" data-type="single">
+      <div class="q-title"><span class="num">3</span><span class="question-text">Which Win32 API function is used to read data from a file?<span class="score-tag">（4 分）</span></span></div>
+      <div class="input-area">
+        <div class="options">
+          <label class="option-item"><input type="radio" name="p2q3" value="A"><span class="option-text"><strong>A.</strong> ReadConsole</span></label>
+          <label class="option-item"><input type="radio" name="p2q3" value="B"><span class="option-text"><strong>B.</strong> ReadConsoleInput</span></label>
+          <label class="option-item"><input type="radio" name="p2q3" value="C"><span class="option-text"><strong>C.</strong> ReadFile</span></label>
+          <label class="option-item"><input type="radio" name="p2q3" value="D"><span class="option-text"><strong>D.</strong> LoadFile</span></label>
+        </div>
+      </div>
+      <div class="answer-area" hidden><span class="answer-label">你的答案：</span><div class="answer-display"></div></div>
+    </div>
+
+    <div class="question-card" data-q="4" data-score="4" data-type="single">
+      <div class="q-title"><span class="num">4</span><span class="question-text">Which IEEE standard defines floating-point representation used by the x86 FPU?<span class="score-tag">（4 分）</span></span></div>
+      <div class="input-area">
+        <div class="options">
+          <label class="option-item"><input type="radio" name="p2q4" value="A"><span class="option-text"><strong>A.</strong> IEEE 488</span></label>
+          <label class="option-item"><input type="radio" name="p2q4" value="B"><span class="option-text"><strong>B.</strong> IEEE 802.3</span></label>
+          <label class="option-item"><input type="radio" name="p2q4" value="C"><span class="option-text"><strong>C.</strong> IEEE 754</span></label>
+          <label class="option-item"><input type="radio" name="p2q4" value="D"><span class="option-text"><strong>D.</strong> IEEE 1394</span></label>
+        </div>
+      </div>
+      <div class="answer-area" hidden><span class="answer-label">你的答案：</span><div class="answer-display"></div></div>
+    </div>
+
+    <div class="question-card" data-q="5" data-score="4" data-type="single">
+      <div class="q-title"><span class="num">5</span><span class="question-text">Which FPU instruction stores the value in ST(0) to memory and removes it from the floating-point stack?<span class="score-tag">（4 分）</span></span></div>
+      <div class="input-area">
+        <div class="options">
+          <label class="option-item"><input type="radio" name="p2q5" value="A"><span class="option-text"><strong>A.</strong> FLD</span></label>
+          <label class="option-item"><input type="radio" name="p2q5" value="B"><span class="option-text"><strong>B.</strong> FST</span></label>
+          <label class="option-item"><input type="radio" name="p2q5" value="C"><span class="option-text"><strong>C.</strong> FSTP</span></label>
+          <label class="option-item"><input type="radio" name="p2q5" value="D"><span class="option-text"><strong>D.</strong> FFREE</span></label>
+        </div>
+      </div>
+      <div class="answer-area" hidden><span class="answer-label">你的答案：</span><div class="answer-display"></div></div>
+    </div>
+
+    <div class="question-card" data-q="6" data-score="4" data-type="single">
+      <div class="q-title"><span class="num">6</span><span class="question-text">In x86 instruction encoding, what is the primary purpose of the ModR/M byte?<span class="score-tag">（4 分）</span></span></div>
+      <div class="input-area">
+        <div class="options">
+          <label class="option-item"><input type="radio" name="p2q6" value="A"><span class="option-text"><strong>A.</strong> Store immediate data</span></label>
+          <label class="option-item"><input type="radio" name="p2q6" value="B"><span class="option-text"><strong>B.</strong> Specify addressing modes and operands</span></label>
+          <label class="option-item"><input type="radio" name="p2q6" value="C"><span class="option-text"><strong>C.</strong> Store floating-point constants</span></label>
+          <label class="option-item"><input type="radio" name="p2q6" value="D"><span class="option-text"><strong>D.</strong> Identify the executable file format</span></label>
+        </div>
+      </div>
+      <div class="answer-area" hidden><span class="answer-label">你的答案：</span><div class="answer-display"></div></div>
+    </div>
+
+    <div class="question-card" data-q="7" data-score="4" data-type="single">
+      <div class="q-title"><span class="num">7</span><span class="question-text">Which floating-point value represents an undefined or invalid numerical result?<span class="score-tag">（4 分）</span></span></div>
+      <div class="input-area">
+        <div class="options">
+          <label class="option-item"><input type="radio" name="p2q7" value="A"><span class="option-text"><strong>A.</strong> Zero</span></label>
+          <label class="option-item"><input type="radio" name="p2q7" value="B"><span class="option-text"><strong>B.</strong> Infinity</span></label>
+          <label class="option-item"><input type="radio" name="p2q7" value="C"><span class="option-text"><strong>C.</strong> NaN</span></label>
+          <label class="option-item"><input type="radio" name="p2q7" value="D"><span class="option-text"><strong>D.</strong> Bias</span></label>
+        </div>
+      </div>
+      <div class="answer-area" hidden><span class="answer-label">你的答案：</span><div class="answer-display"></div></div>
+    </div>
+
+    <div class="question-card" data-q="8" data-score="4" data-type="single">
+      <div class="q-title"><span class="num">8</span><span class="question-text">Which declaration prevents C++ from performing name mangling on an external function?<span class="score-tag">（4 分）</span></span></div>
+      <div class="input-area">
+        <div class="options">
+          <label class="option-item"><input type="radio" name="p2q8" value="A"><span class="option-text"><strong>A.</strong> extern</span></label>
+          <label class="option-item"><input type="radio" name="p2q8" value="B"><span class="option-text"><strong>B.</strong> static</span></label>
+          <label class="option-item"><input type="radio" name="p2q8" value="C"><span class="option-text"><strong>C.</strong> extern "C"</span></label>
+          <label class="option-item"><input type="radio" name="p2q8" value="D"><span class="option-text"><strong>D.</strong> volatile</span></label>
+        </div>
+      </div>
+      <div class="answer-area" hidden><span class="answer-label">你的答案：</span><div class="answer-display"></div></div>
+    </div>
+
+    <div class="question-card" data-q="9" data-score="4" data-type="single">
+      <div class="q-title"><span class="num">9</span><span class="question-text">In the C calling convention, who is responsible for removing function arguments from the runtime stack?<span class="score-tag">（4 分）</span></span></div>
+      <div class="input-area">
+        <div class="options">
+          <label class="option-item"><input type="radio" name="p2q9" value="A"><span class="option-text"><strong>A.</strong> The called function</span></label>
+          <label class="option-item"><input type="radio" name="p2q9" value="B"><span class="option-text"><strong>B.</strong> The operating system</span></label>
+          <label class="option-item"><input type="radio" name="p2q9" value="C"><span class="option-text"><strong>C.</strong> The assembler</span></label>
+          <label class="option-item"><input type="radio" name="p2q9" value="D"><span class="option-text"><strong>D.</strong> The calling function</span></label>
+        </div>
+      </div>
+      <div class="answer-area" hidden><span class="answer-label">你的答案：</span><div class="answer-display"></div></div>
+    </div>
+
+    <div class="question-card" data-q="10" data-score="4" data-type="single">
+      <div class="q-title"><span class="num">10</span><span class="question-text">Which statement about Visual C++ inline assembly is correct?<span class="score-tag">（4 分）</span></span></div>
+      <div class="input-area">
+        <div class="options">
+          <label class="option-item"><input type="radio" name="p2q10" value="A"><span class="option-text"><strong>A.</strong> General-purpose registers always contain valid values before entering an __asm block.</span></label>
+          <label class="option-item"><input type="radio" name="p2q10" value="B"><span class="option-text"><strong>B.</strong> Inline assembly cannot access C/C++ variables.</span></label>
+          <label class="option-item"><input type="radio" name="p2q10" value="C"><span class="option-text"><strong>C.</strong> Registers should be initialized before being used inside an __asm block.</span></label>
+          <label class="option-item"><input type="radio" name="p2q10" value="D"><span class="option-text"><strong>D.</strong> Inline assembly cannot call C functions.</span></label>
+        </div>
+      </div>
+      <div class="answer-area" hidden><span class="answer-label">你的答案：</span><div class="answer-display"></div></div>
+    </div>
+  </section>
+
+  <!-- Part III -->
+  <section class="part-section">
+    <h2>Part III. Essay Questions (25%，原 PDF 未標配分，重新配分為 9 / 8 / 8 分)</h2>
+
+    <div class="question-card" data-q="1" data-score="9" data-type="essay">
+      <div class="q-title"><span class="num">1</span><span class="question-text">Explain how a Windows application reads data from a file using the Win32 API.<span class="score-tag">（9 分）</span></span></div>
+      <div class="prompt">
+        <p>Your answer should include:</p>
+        <ul>
+          <li>(a) The purpose of the following API functions:
+            <ul>
+              <li>CreateFile</li>
+              <li>ReadFile</li>
+              <li>SetFilePointer</li>
+              <li>CloseHandle</li>
+            </ul>
+          </li>
+          <li>(b) The role of a HANDLE.</li>
+          <li>(c) The basic sequence of file operations.</li>
+        </ul>
+      </div>
+      <div class="input-area"><textarea class="essay-input" name="p3q1" rows="9" placeholder="請在此作答"></textarea></div>
+      <div class="answer-area" hidden><span class="answer-label">你的答案：</span><div class="answer-display"></div></div>
+    </div>
+
+    <div class="question-card" data-q="2" data-score="8" data-type="essay">
+      <div class="q-title"><span class="num">2</span><span class="question-text">Explain the IEEE 754 floating-point representation used by the x86 Floating-Point Unit (FPU).<span class="score-tag">（8 分）</span></span></div>
+      <div class="prompt">
+        <p>Your answer should include:</p>
+        <ul>
+          <li>(a) Sign bit</li>
+          <li>(b) Exponent field</li>
+          <li>(c) Significand (Mantissa)</li>
+          <li>(d) The purpose of the exponent bias</li>
+          <li>(e) The meanings of Infinity and NaN</li>
+        </ul>
+      </div>
+      <div class="input-area"><textarea class="essay-input" name="p3q2" rows="9" placeholder="請在此作答"></textarea></div>
+      <div class="answer-area" hidden><span class="answer-label">你的答案：</span><div class="answer-display"></div></div>
+    </div>
+
+    <div class="question-card" data-q="3" data-score="8" data-type="essay">
+      <div class="q-title"><span class="num">3</span><span class="question-text">Explain how C/C++ programs interface with Assembly Language.<span class="score-tag">（8 分）</span></span></div>
+      <div class="prompt">
+        <p>Your answer should include:</p>
+        <ul>
+          <li>(a) The purpose of extern "C".</li>
+          <li>(b) Name mangling (name decoration).</li>
+          <li>(c) The C calling convention.</li>
+          <li>(d) Stack parameter passing.</li>
+          <li>(e) Important considerations when writing Visual C++ inline assembly.</li>
+        </ul>
+      </div>
+      <div class="input-area"><textarea class="essay-input" name="p3q3" rows="9" placeholder="請在此作答"></textarea></div>
+      <div class="answer-area" hidden><span class="answer-label">你的答案：</span><div class="answer-display"></div></div>
+    </div>
+  </section>
+
+  <!-- Part IV -->
+  <section class="part-section">
+    <h2>Part IV. Programming Exercises (15%，原 PDF 未標配分，重新配分為 8 / 7 分)</h2>
+
+    <div class="question-card" data-q="1" data-score="8" data-type="programming">
+      <div class="q-title"><span class="num">1</span><span class="question-text">Win32 File Statistics Program<span class="score-tag">（8 分）</span></span></div>
+      <div class="prompt">
+        <p>Write an x86 assembly program (MASM with Irvine32 and Win32 API) that reads a text file and reports basic statistics.</p>
+        <p>The program should perform the following tasks:</p>
+        <ul>
+          <li>(a) Ask the user to enter a filename.</li>
+          <li>(b) Open the file using the Win32 API.</li>
+          <li>(c) Read the entire file into a buffer.</li>
+          <li>(d) Count:
+            <ul>
+              <li>Total number of characters</li>
+              <li>Total number of words</li>
+              <li>Total number of lines</li>
+            </ul>
+          </li>
+          <li>(e) Display the statistics.</li>
+          <li>(f) Close the file properly.</li>
+        </ul>
+        <p>Requirements:</p>
+        <ul>
+          <li>Use the following Win32 API functions:
+            <ul>
+              <li>CreateFile</li>
+              <li>ReadFile</li>
+              <li>CloseHandle</li>
+            </ul>
+          </li>
+          <li>Handle file-open errors correctly.</li>
+          <li>Use procedures to separate each major function.</li>
+          <li>Display results using Irvine32 output procedures.</li>
+        </ul>
+      </div>
+      <div class="input-area"><textarea class="essay-input code-input" name="p4q1" rows="14" placeholder="請在此作答（可貼上完整程式碼）"></textarea></div>
+      <div class="answer-area" hidden><span class="answer-label">你的答案：</span><div class="answer-display"></div></div>
+    </div>
+
+    <div class="question-card" data-q="2" data-score="7" data-type="programming">
+      <div class="q-title"><span class="num">2</span><span class="question-text">Floating-Point Calculator<span class="score-tag">（7 分）</span></span></div>
+      <div class="prompt">
+        <p>Write an x86 assembly program (MASM with the x87 Floating-Point Unit) that performs floating-point calculations.</p>
+        <p>The program should:</p>
+        <ul>
+          <li>(a) Read two floating-point numbers from the user.</li>
+          <li>(b) Display the results of:
+            <ul>
+              <li>Addition</li>
+              <li>Subtraction</li>
+              <li>Multiplication</li>
+              <li>Division</li>
+            </ul>
+          </li>
+          <li>(c) Compare the two floating-point values and display whether:
+            <ul>
+              <li>Number 1 &gt; Number 2</li>
+              <li>Number 1 = Number 2</li>
+              <li>Number 1 &lt; Number 2</li>
+            </ul>
+          </li>
+        </ul>
+        <p>Requirements:</p>
+        <ul>
+          <li>Use x87 floating-point instructions.</li>
+          <li>Use FLD to load operands.</li>
+          <li>Use FADD, FSUB, FMUL, and FDIV for arithmetic operations.</li>
+          <li>Use FCOMI (or FCOM with appropriate status-word handling) for comparisons.</li>
+          <li>Organize the program into procedures with descriptive comments.</li>
+        </ul>
+      </div>
+      <div class="input-area"><textarea class="essay-input code-input" name="p4q2" rows="14" placeholder="請在此作答（可貼上完整程式碼）"></textarea></div>
+      <div class="answer-area" hidden><span class="answer-label">你的答案：</span><div class="answer-display"></div></div>
+    </div>
+  </section>
+
+  <div class="actions">
+    <button class="primary" type="button" id="submit-btn">交卷</button>
+    <button class="primary" type="button" id="copy-all" hidden>📎 一鍵複製全部題目與作答</button>
+    <div id="copy-status" class="copy-status">✅ 已複製！貼給 AI 檢討吧</div>
+  </div>
+
+  <div class="footer-note">
+    交卷後僅呈現作答內容，不自動批改 · 可一鍵複製全部題目與作答
+  </div>
+</div>
+
+<script>
+  function htmlToPlainText(el) {
+    if (!el) return '';
+    const clone = el.cloneNode(true);
+
+    clone.querySelectorAll('br').forEach(br => br.replaceWith('\n'));
+
+    clone.querySelectorAll('p').forEach(p => {
+      p.insertAdjacentText('afterend', '\n\n');
+    });
+
+    clone.querySelectorAll('li').forEach(li => {
+      li.insertAdjacentText('beforebegin', '- ');
+      li.insertAdjacentText('afterend', '\n');
+    });
+
+    const supMap = {
+      "0":"⁰","1":"¹","2":"²","3":"³","4":"⁴","5":"⁵","6":"⁶","7":"⁷","8":"⁸","9":"⁹",
+      "n":"ⁿ","+":"⁺","-":"⁻","(":"⁽",")":"⁾"
+    };
+    const subMap = {
+      "0":"₀","1":"₁","2":"₂","3":"₃","4":"₄","5":"₅","6":"₆","7":"₇","8":"₈","9":"₉",
+      "+":"₊","-":"₋","(":"₍",")":"₎"
+    };
+
+    clone.querySelectorAll('sup').forEach(sup => {
+      const text = sup.textContent;
+      const allMapped = text.split('').every(c => supMap[c]);
+      if (allMapped) {
+        sup.replaceWith(text.split('').map(c => supMap[c]).join(''));
+      } else {
+        sup.replaceWith('^(' + text + ')');
+      }
+    });
+
+    clone.querySelectorAll('sub').forEach(sub => {
+      const text = sub.textContent;
+      const allMapped = text.split('').every(c => subMap[c]);
+      if (allMapped) {
+        sub.replaceWith(text.split('').map(c => subMap[c]).join(''));
+      } else {
+        sub.replaceWith('_(' + text + ')');
+      }
+    });
+
+    return clone.textContent.replace(/\n{3,}/g, '\n\n').trim();
+  }
+
+  function submitExam() {
+    document.querySelectorAll('.question-card').forEach(card => {
+      const type = card.dataset.type;
+      const inputArea = card.querySelector('.input-area');
+      const answerArea = card.querySelector('.answer-area');
+      const answerDisplay = card.querySelector('.answer-display');
+      let answer = '（未作答）';
+
+      if (type === 'truefalse' || type === 'single') {
+        const checked = card.querySelector('input[type="radio"]:checked');
+        if (checked) answer = checked.value;
+      } else {
+        const ta = card.querySelector('textarea');
+        if (ta && ta.value.trim()) answer = ta.value.trim();
+      }
+
+      answerDisplay.textContent = answer;
+      inputArea.hidden = true;
+      answerArea.hidden = false;
+    });
+
+    document.querySelectorAll('.question-card input, .question-card textarea').forEach(el => {
+      el.disabled = true;
+    });
+
+    const status = document.getElementById('exam-status');
+    status.textContent = '已交卷：以下僅呈現作答內容，不自動批改。';
+    status.hidden = false;
+
+    document.getElementById('copy-all').hidden = false;
+
+    const btn = document.getElementById('submit-btn');
+    btn.disabled = true;
+    btn.textContent = '已交卷';
+  }
+
+  async function copyAll() {
+    const parts = [];
+    parts.push('【Assembly Language HW4 作答】');
+    parts.push('總分：100 分（Part I 20%、Part II 40%、Part III 25%、Part IV 15%）');
+    parts.push('');
+
+    document.querySelectorAll('.part-section').forEach(section => {
+      const partTitleEl = section.querySelector('h2');
+      const partTitle = partTitleEl ? partTitleEl.textContent.trim() : '';
+      if (partTitle) {
+        parts.push(partTitle);
+        parts.push('');
+      }
+
+      section.querySelectorAll('.question-card').forEach(card => {
+        const no = card.dataset.q;
+        const score = card.dataset.score;
+        const questionTextEl = card.querySelector('.question-text');
+        const questionText = questionTextEl ? questionTextEl.textContent.trim() : '';
+        const promptEl = card.querySelector('.prompt');
+        const promptText = promptEl ? htmlToPlainText(promptEl) : '';
+        const options = Array.from(card.querySelectorAll('.option-item'))
+          .map(label => label.textContent.trim())
+          .join('\n');
+        const answer = card.querySelector('.answer-display')?.textContent.trim() || '（未作答）';
+
+        parts.push(`${no}.（${score} 分）`);
+        if (questionText) parts.push(questionText);
+        if (promptText) parts.push(promptText);
+        if (options) parts.push(options);
+        parts.push(`作答：${answer}`);
+        parts.push('');
+      });
+    });
+
+    const text = parts.join('\n');
+
+    try {
+      await navigator.clipboard.writeText(text);
+    } catch (e) {
+      const ta = document.createElement('textarea');
+      ta.value = text;
+      document.body.appendChild(ta);
+      ta.select();
+      document.execCommand('copy');
+      ta.remove();
+    }
+
+    const btn = document.getElementById('copy-all');
+    const old = btn.textContent;
+    btn.textContent = '已複製';
+    setTimeout(() => { btn.textContent = old; }, 1500);
+
+    const status = document.getElementById('copy-status');
+    status.classList.add('show');
+    setTimeout(() => { status.classList.remove('show'); }, 1500);
+  }
+
+  document.getElementById('submit-btn').addEventListener('click', submitExam);
+  document.getElementById('copy-all').addEventListener('click', copyAll);
+</script>
+</body>
+</html>
